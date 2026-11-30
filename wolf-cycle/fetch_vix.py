@@ -394,10 +394,14 @@ def main():
     if a.backfill:
         want = [d for d in dates[-a.backfill:]]
     else:
-        want = [dates[-1]]
+        # 增量 = 补齐全部缺失交易日（不只是最后一天）：失败日次日自动补算，
+        # 否则像 11-26 那样的单日失败会永久丢失（11-27/30 因此假跑成功）。
+        want = dates  # 全部交易日，todo 过滤出缺的
     have = {r["date"] for r in (old.get("rows") or [])}
     todo = [d for d in want if d not in have]
     log("待计算 %d 个交易日（已有 %d）" % (len(todo), len(have)))
+    if not todo and have and max(have) < dates[-1]:
+        log("警告：最新交易日 %s 无数据且无可计算项，请检查中金所 XML 与代理" % dates[-1])
     if todo:
         new = build(todo, spot)
         rows = (old.get("rows") or []) + [new[d] for d in sorted(new)]
@@ -408,7 +412,7 @@ def main():
             dedup[r["date"]] = r
         old["rows"] = [dedup[d] for d in sorted(dedup)]
     else:
-        log("无待计算日期")
+        log("无待计算日期（最新已有 %s）" % (max(have) if have else "—"))
 
     rows = old.get("rows") or []
     io_series = [(r["date"], (r.get("IO") or {}).get("vix")) for r in rows]
