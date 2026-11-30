@@ -396,7 +396,8 @@ def main():
     else:
         # 增量 = 补齐全部缺失交易日（不只是最后一天）：失败日次日自动补算，
         # 否则像 11-26 那样的单日失败会永久丢失（11-27/30 因此假跑成功）。
-        want = dates  # 全部交易日，todo 过滤出缺的
+        # 从 IO 期权上市（2019-12-23）起算——之前无期权数据，请求只会失败。
+        want = [d for d in dates if d >= "20191223"]
     have = {r["date"] for r in (old.get("rows") or [])}
     todo = [d for d in want if d not in have]
     log("待计算 %d 个交易日（已有 %d）" % (len(todo), len(have)))
@@ -414,7 +415,9 @@ def main():
     else:
         log("无待计算日期（最新已有 %s）" % (max(have) if have else "—"))
 
-    rows = old.get("rows") or []
+    rows = [r for r in (old.get("rows") or [])
+            if not (r["date"] < "20191223" and not (r.get("IO") or {}).get("vix"))]
+    old["rows"] = rows  # 过滤 IO 期权上市（2019-12-23）前的占位空行，防再积累
     io_series = [(r["date"], (r.get("IO") or {}).get("vix")) for r in rows]
     valid = [v for _, v in io_series if v]
     last = rows[-1] if rows else {}
