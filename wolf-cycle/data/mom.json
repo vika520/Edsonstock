@@ -18,7 +18,7 @@
   ],
   "license": "MIT (mihang123/mom-index)",
   "lockedBase": "2026-11-23",
-  "recordCount": 7
+  "recordCount": 8
  },
  "records": [
   {
@@ -1972,6 +1972,286 @@
      "postsUsed": 55
     }
    }
+  },
+  {
+   "date": "2026-12-02",
+   "asof": "20261202",
+   "overall": 18.6,
+   "buyAvg": 6.6,
+   "sellAvg": 11.0,
+   "sectors": {
+    "nasdaq": {
+     "index": 9.6,
+     "interpretation": "极度冷清：小白沉默，可能接近底部",
+     "details": {
+      "totalPosts": 62,
+      "validPosts": 61,
+      "spamPosts": 1,
+      "newbiePosts": 5,
+      "pureNewbie": 0,
+      "newbieRatio": 8.2,
+      "avgNewbieScore": 25.2,
+      "avgSentiment": 0.0,
+      "puritySignal": 0.0,
+      "activity": 76.2,
+      "momBuyIndex": 0.0,
+      "momSellIndex": 14.5,
+      "buySellRatio": 0.0,
+      "buyCount": 0,
+      "sellCount": 1
+     },
+     "topPosts": [
+      {
+       "title": "执行不够坚决不本来今日要尝试着做高抛，到尾盘卖了15万股，以后一定要坚决，向大佬",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "sell",
+       "signals": [
+        "知识求助"
+       ]
+      },
+      {
+       "title": "请教下，为什么纳指涨，国内纳指ETF跌？",
+       "score": 26.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": [
+        "知识求助",
+        "专业术语"
+       ]
+      },
+      {
+       "title": "今晚要跌了",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "勾主力两天白涨了",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "等你跌咋那么难，在卖点",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      }
+     ],
+     "name": "纳斯达克",
+     "etf": "513100",
+     "postsUsed": 62
+    },
+    "gold": {
+     "index": 17.8,
+     "interpretation": "极度冷清：小白沉默，可能接近底部",
+     "details": {
+      "totalPosts": 54,
+      "validPosts": 54,
+      "spamPosts": 0,
+      "newbiePosts": 6,
+      "pureNewbie": 1,
+      "newbieRatio": 11.1,
+      "avgNewbieScore": 30.0,
+      "avgSentiment": 16.7,
+      "puritySignal": 16.7,
+      "activity": 67.5,
+      "momBuyIndex": 0.0,
+      "momSellIndex": 12.8,
+      "buySellRatio": 0.0,
+      "buyCount": 0,
+      "sellCount": 1
+     },
+     "topPosts": [
+      {
+       "title": "我是刚炒股的小白，都亏了好多了。今天买的这个明天会不会涨？",
+       "score": 62.0,
+       "level": "纯小白",
+       "intent": "sell",
+       "signals": [
+        "身份自述",
+        "短期思维"
+       ]
+      },
+      {
+       "title": "现在算C浪杀跌吗？",
+       "score": 30.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "依旧下午涨",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "开盘大涨1个点了",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "我就是股神一买就跌",
+       "score": 22.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      }
+     ],
+     "name": "黄金",
+     "etf": "518880",
+     "postsUsed": 54
+    },
+    "cpo": {
+     "index": 23.6,
+     "interpretation": "正常区间：小白参与度适中",
+     "details": {
+      "totalPosts": 152,
+      "validPosts": 152,
+      "spamPosts": 0,
+      "newbiePosts": 33,
+      "pureNewbie": 0,
+      "newbieRatio": 21.7,
+      "avgNewbieScore": 25.9,
+      "avgSentiment": 42.4,
+      "puritySignal": 0.0,
+      "activity": 100,
+      "momBuyIndex": 18.3,
+      "momSellIndex": 8.8,
+      "buySellRatio": 3.0,
+      "buyCount": 9,
+      "sellCount": 3
+     },
+     "topPosts": [
+      {
+       "title": "通信ETF今天冲了一波，看板块能不能扛住了",
+       "score": 38.0,
+       "level": "偏小白",
+       "intent": "buy",
+       "signals": [
+        "决策依赖",
+        "过度乐观"
+       ]
+      },
+      {
+       "title": "明天涨停板",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": [
+        "短期思维"
+       ]
+      },
+      {
+       "title": "拉尾盘啥意思，有没有大佬帮忙翻译一下。",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": [
+        "知识求助"
+       ]
+      },
+      {
+       "title": "为啥早上要冲高，这是要抱摔吗",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "buy",
+       "signals": [
+        "过度乐观"
+       ]
+      },
+      {
+       "title": "今天可以冲进去吗",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "buy",
+       "signals": [
+        "过度乐观"
+       ]
+      }
+     ],
+     "name": "CPO通信",
+     "etf": "515880",
+     "postsUsed": 152
+    },
+    "semiconductor": {
+     "index": 23.4,
+     "interpretation": "正常区间：小白参与度适中",
+     "details": {
+      "totalPosts": 47,
+      "validPosts": 47,
+      "spamPosts": 0,
+      "newbiePosts": 13,
+      "pureNewbie": 0,
+      "newbieRatio": 27.7,
+      "avgNewbieScore": 24.8,
+      "avgSentiment": 30.8,
+      "puritySignal": 0.0,
+      "activity": 58.8,
+      "momBuyIndex": 8.0,
+      "momSellIndex": 8.0,
+      "buySellRatio": 1.0,
+      "buyCount": 1,
+      "sellCount": 1
+     },
+     "topPosts": [
+      {
+       "title": "涨到1元，都冲进去了再跌不行吗",
+       "score": 34.0,
+       "level": "中间派",
+       "intent": "buy",
+       "signals": [
+        "过度乐观"
+       ]
+      },
+      {
+       "title": "完了，被套了",
+       "score": 30.0,
+       "level": "中间派",
+       "intent": "sell",
+       "signals": [
+        "情绪恐慌"
+       ]
+      },
+      {
+       "title": "今天涨5个点不过分吧？",
+       "score": 30.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": []
+      },
+      {
+       "title": "下午直接起飞，同样剧情。",
+       "score": 26.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": [
+        "过度乐观"
+       ]
+      },
+      {
+       "title": "起飞",
+       "score": 26.0,
+       "level": "中间派",
+       "intent": "neutral",
+       "signals": [
+        "过度乐观"
+       ]
+      }
+     ],
+     "name": "半导体",
+     "etf": "512480",
+     "postsUsed": 47
+    }
+   }
   }
  ],
  "history": {
@@ -2003,6 +2283,10 @@
    {
     "date": "2026-12-01",
     "index": 20.4
+   },
+   {
+    "date": "2026-12-02",
+    "index": 9.6
    }
   ],
   "gold": [
@@ -2033,6 +2317,10 @@
    {
     "date": "2026-12-01",
     "index": 24.9
+   },
+   {
+    "date": "2026-12-02",
+    "index": 17.8
    }
   ],
   "cpo": [
@@ -2063,6 +2351,10 @@
    {
     "date": "2026-12-01",
     "index": 18.4
+   },
+   {
+    "date": "2026-12-02",
+    "index": 23.6
    }
   ],
   "semiconductor": [
@@ -2093,6 +2385,10 @@
    {
     "date": "2026-12-01",
     "index": 16.8
+   },
+   {
+    "date": "2026-12-02",
+    "index": 23.4
    }
   ],
   "overall": [
@@ -2123,65 +2419,76 @@
    {
     "date": "2026-12-01",
     "index": 20.1
+   },
+   {
+    "date": "2026-12-02",
+    "index": 18.6
    }
   ]
  },
  "latest": {
-  "date": "2026-12-01",
-  "asof": "20261201",
-  "overall": 20.1,
-  "buyAvg": 14.7,
-  "sellAvg": 9.1,
+  "date": "2026-12-02",
+  "asof": "20261202",
+  "overall": 18.6,
+  "buyAvg": 6.6,
+  "sellAvg": 11.0,
   "sectors": {
    "nasdaq": {
-    "index": 20.4,
-    "interpretation": "正常区间：小白参与度适中",
+    "index": 9.6,
+    "interpretation": "极度冷清：小白沉默，可能接近底部",
     "details": {
-     "totalPosts": 47,
-     "validPosts": 47,
-     "spamPosts": 0,
-     "newbiePosts": 4,
+     "totalPosts": 62,
+     "validPosts": 61,
+     "spamPosts": 1,
+     "newbiePosts": 5,
      "pureNewbie": 0,
-     "newbieRatio": 8.5,
-     "avgNewbieScore": 27.8,
-     "avgSentiment": 50.0,
+     "newbieRatio": 8.2,
+     "avgNewbieScore": 25.2,
+     "avgSentiment": 0.0,
      "puritySignal": 0.0,
-     "activity": 58.8,
-     "momBuyIndex": 32.3,
-     "momSellIndex": 0.0,
-     "buySellRatio": 2.0,
-     "buyCount": 2,
-     "sellCount": 0
+     "activity": 76.2,
+     "momBuyIndex": 0.0,
+     "momSellIndex": 14.5,
+     "buySellRatio": 0.0,
+     "buyCount": 0,
+     "sellCount": 1
     },
     "topPosts": [
      {
-      "title": "我一直都在买，头几天其实也跌怕了只定投没加仓，真是后悔啊，每次暴跌都不敢多加，这",
-      "score": 41.2,
-      "level": "偏小白",
-      "intent": "buy",
+      "title": "执行不够坚决不本来今日要尝试着做高抛，到尾盘卖了15万股，以后一定要坚决，向大佬",
+      "score": 34.0,
+      "level": "中间派",
+      "intent": "sell",
       "signals": [
-       "情绪恐慌",
-       "跟风行为"
+       "知识求助"
       ]
      },
      {
-      "title": "争取10连阳，一鼓作气冲上去！",
+      "title": "请教下，为什么纳指涨，国内纳指ETF跌？",
       "score": 26.0,
       "level": "中间派",
-      "intent": "buy",
+      "intent": "neutral",
       "signals": [
-       "过度乐观"
+       "知识求助",
+       "专业术语"
       ]
      },
      {
-      "title": "马上要跌了",
+      "title": "今晚要跌了",
       "score": 22.0,
       "level": "中间派",
       "intent": "neutral",
       "signals": []
      },
      {
-      "title": "赶紧跌吧，别装了",
+      "title": "勾主力两天白涨了",
+      "score": 22.0,
+      "level": "中间派",
+      "intent": "neutral",
+      "signals": []
+     },
+     {
+      "title": "等你跌咋那么难，在卖点",
       "score": 22.0,
       "level": "中间派",
       "intent": "neutral",
@@ -2190,66 +2497,62 @@
     ],
     "name": "纳斯达克",
     "etf": "513100",
-    "postsUsed": 47
+    "postsUsed": 62
    },
    "gold": {
-    "index": 24.9,
-    "interpretation": "正常区间：小白参与度适中",
+    "index": 17.8,
+    "interpretation": "极度冷清：小白沉默，可能接近底部",
     "details": {
-     "totalPosts": 31,
-     "validPosts": 31,
+     "totalPosts": 54,
+     "validPosts": 54,
      "spamPosts": 0,
      "newbiePosts": 6,
-     "pureNewbie": 0,
-     "newbieRatio": 19.4,
-     "avgNewbieScore": 28.7,
-     "avgSentiment": 50.0,
-     "puritySignal": 0.0,
-     "activity": 38.8,
+     "pureNewbie": 1,
+     "newbieRatio": 11.1,
+     "avgNewbieScore": 30.0,
+     "avgSentiment": 16.7,
+     "puritySignal": 16.7,
+     "activity": 67.5,
      "momBuyIndex": 0.0,
-     "momSellIndex": 25.5,
+     "momSellIndex": 12.8,
      "buySellRatio": 0.0,
      "buyCount": 0,
-     "sellCount": 2
+     "sellCount": 1
     },
     "topPosts": [
      {
-      "title": "精准监控全球第一，买必跌，割肉必涨",
-      "score": 46.0,
-      "level": "偏小白",
+      "title": "我是刚炒股的小白，都亏了好多了。今天买的这个明天会不会涨？",
+      "score": 62.0,
+      "level": "纯小白",
       "intent": "sell",
       "signals": [
-       "情绪恐慌",
-       "过度乐观"
+       "身份自述",
+       "短期思维"
       ]
      },
      {
-      "title": "本想博个反弹结果被套死了，躺着吧，割肉是不可能割肉离场的",
-      "score": 30.0,
-      "level": "中间派",
-      "intent": "sell",
-      "signals": [
-       "情绪恐慌"
-      ]
-     },
-     {
-      "title": "怎么又开始了，没完了",
+      "title": "现在算C浪杀跌吗？",
       "score": 30.0,
       "level": "中间派",
       "intent": "neutral",
-      "signals": [
-       "情绪恐慌"
-      ]
+      "signals": []
      },
      {
-      "title": "12.9大跌",
+      "title": "依旧下午涨",
       "score": 22.0,
       "level": "中间派",
       "intent": "neutral",
       "signals": []
      },
      {
-      "title": "跌下来，我再加点",
+      "title": "开盘大涨1个点了",
+      "score": 22.0,
+      "level": "中间派",
+      "intent": "neutral",
+      "signals": []
+     },
+     {
+      "title": "我就是股神一买就跌",
       "score": 22.0,
       "level": "中间派",
       "intent": "neutral",
@@ -2258,104 +2561,104 @@
     ],
     "name": "黄金",
     "etf": "518880",
-    "postsUsed": 31
+    "postsUsed": 54
    },
    "cpo": {
-    "index": 18.4,
-    "interpretation": "极度冷清：小白沉默，可能接近底部",
+    "index": 23.6,
+    "interpretation": "正常区间：小白参与度适中",
     "details": {
-     "totalPosts": 132,
-     "validPosts": 132,
+     "totalPosts": 152,
+     "validPosts": 152,
      "spamPosts": 0,
-     "newbiePosts": 21,
-     "pureNewbie": 1,
-     "newbieRatio": 15.9,
-     "avgNewbieScore": 30.0,
-     "avgSentiment": 19.0,
-     "puritySignal": 4.8,
+     "newbiePosts": 33,
+     "pureNewbie": 0,
+     "newbieRatio": 21.7,
+     "avgNewbieScore": 25.9,
+     "avgSentiment": 42.4,
+     "puritySignal": 0.0,
      "activity": 100,
-     "momBuyIndex": 11.0,
-     "momSellIndex": 11.0,
-     "buySellRatio": 1.0,
-     "buyCount": 2,
-     "sellCount": 2
+     "momBuyIndex": 18.3,
+     "momSellIndex": 8.8,
+     "buySellRatio": 3.0,
+     "buyCount": 9,
+     "sellCount": 3
     },
     "topPosts": [
      {
-      "title": "今天尾盘买的，明天能不能高开一下让我跑，好后悔今天买入，以为要封板，结果一买就跌",
-      "score": 70.0,
-      "level": "纯小白",
+      "title": "通信ETF今天冲了一波，看板块能不能扛住了",
+      "score": 38.0,
+      "level": "偏小白",
       "intent": "buy",
       "signals": [
        "决策依赖",
-       "情绪恐慌"
+       "过度乐观"
       ]
      },
      {
-      "title": "我好慌，怎么办，？",
-      "score": 38.0,
-      "level": "偏小白",
+      "title": "明天涨停板",
+      "score": 34.0,
+      "level": "中间派",
       "intent": "neutral",
       "signals": [
-       "情绪恐慌"
+       "短期思维"
       ]
      },
      {
-      "title": "能不能拉上去",
-      "score": 38.0,
-      "level": "偏小白",
-      "intent": "neutral",
-      "signals": [
-       "决策依赖"
-      ]
-     },
-     {
-      "title": "能不能再来四个涨停，谢谢",
-      "score": 38.0,
-      "level": "偏小白",
-      "intent": "neutral",
-      "signals": [
-       "决策依赖"
-      ]
-     },
-     {
-      "title": "有没有大佬帮我预测一下，我0.5的本什么时候才能回本呀",
+      "title": "拉尾盘啥意思，有没有大佬帮忙翻译一下。",
       "score": 34.0,
       "level": "中间派",
       "intent": "neutral",
       "signals": [
        "知识求助"
       ]
+     },
+     {
+      "title": "为啥早上要冲高，这是要抱摔吗",
+      "score": 34.0,
+      "level": "中间派",
+      "intent": "buy",
+      "signals": [
+       "过度乐观"
+      ]
+     },
+     {
+      "title": "今天可以冲进去吗",
+      "score": 34.0,
+      "level": "中间派",
+      "intent": "buy",
+      "signals": [
+       "过度乐观"
+      ]
      }
     ],
     "name": "CPO通信",
     "etf": "515880",
-    "postsUsed": 132
+    "postsUsed": 152
    },
    "semiconductor": {
-    "index": 16.8,
-    "interpretation": "极度冷清：小白沉默，可能接近底部",
+    "index": 23.4,
+    "interpretation": "正常区间：小白参与度适中",
     "details": {
-     "totalPosts": 55,
-     "validPosts": 55,
+     "totalPosts": 47,
+     "validPosts": 47,
      "spamPosts": 0,
-     "newbiePosts": 9,
+     "newbiePosts": 13,
      "pureNewbie": 0,
-     "newbieRatio": 16.4,
-     "avgNewbieScore": 23.3,
-     "avgSentiment": 22.2,
+     "newbieRatio": 27.7,
+     "avgNewbieScore": 24.8,
+     "avgSentiment": 30.8,
      "puritySignal": 0.0,
-     "activity": 68.8,
-     "momBuyIndex": 15.6,
-     "momSellIndex": 0.0,
-     "buySellRatio": 2.0,
-     "buyCount": 2,
-     "sellCount": 0
+     "activity": 58.8,
+     "momBuyIndex": 8.0,
+     "momSellIndex": 8.0,
+     "buySellRatio": 1.0,
+     "buyCount": 1,
+     "sellCount": 1
     },
     "topPosts": [
      {
-      "title": "明天给个冲高的机会我跑路",
-      "score": 26.0,
+      "title": "涨到1元，都冲进去了再跌不行吗",
+      "score": 34.0,
       "level": "中间派",
       "intent": "buy",
       "signals": [
@@ -2363,53 +2666,54 @@
       ]
      },
      {
-      "title": "继续冲啊！",
+      "title": "完了，被套了",
+      "score": 30.0,
+      "level": "中间派",
+      "intent": "sell",
+      "signals": [
+       "情绪恐慌"
+      ]
+     },
+     {
+      "title": "今天涨5个点不过分吧？",
+      "score": 30.0,
+      "level": "中间派",
+      "intent": "neutral",
+      "signals": []
+     },
+     {
+      "title": "下午直接起飞，同样剧情。",
       "score": 26.0,
       "level": "中间派",
-      "intent": "buy",
+      "intent": "neutral",
       "signals": [
        "过度乐观"
       ]
      },
      {
-      "title": "一群小白记吃不记打看ETF的评论比股票有意思多了",
+      "title": "起飞",
       "score": 26.0,
       "level": "中间派",
       "intent": "neutral",
       "signals": [
-       "身份自述",
-       "专业术语"
+       "过度乐观"
       ]
-     },
-     {
-      "title": "毁灭吧，每月都跌",
-      "score": 22.0,
-      "level": "中间派",
-      "intent": "neutral",
-      "signals": []
-     },
-     {
-      "title": "怎么涨上去的怎么跌下来",
-      "score": 22.0,
-      "level": "中间派",
-      "intent": "neutral",
-      "signals": []
      }
     ],
     "name": "半导体",
     "etf": "512480",
-    "postsUsed": 55
+    "postsUsed": 47
    }
   }
  },
  "snapshot": {
-  "asof": "20261201",
-  "date": "2026-12-01",
-  "overall": 20.1,
-  "interpretation": "正常区间：小白参与度适中",
+  "asof": "20261202",
+  "date": "2026-12-02",
+  "overall": 18.6,
+  "interpretation": "极度冷清：小白沉默，可能接近底部",
   "percentile": null,
-  "buyAvg": 14.7,
-  "sellAvg": 9.1,
-  "recordCount": 7
+  "buyAvg": 6.6,
+  "sellAvg": 11.0,
+  "recordCount": 8
  }
 }
