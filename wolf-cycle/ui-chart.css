@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background-color:var(--paper);color:var(--ink);font-family:var(--font-body)}
+html,body{margin:0;padding:0;background-color:var(--surface);color:var(--ink);font-family:var(--font-body)}
 body{font-size:var(--fs-ui);line-height:1.5}
 .app{width:100%;margin:0;padding:0 28px 56px}
 .mono{font-family:var(--font-num);font-variant-numeric:tabular-nums lining-nums}
@@ -32,13 +32,13 @@ html.embedded .quote .brand,html.embedded .quote .vline{display:none}
 .group{display:flex;background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:2px;gap:2px}
 .group button{background:transparent;border:0;color:var(--muted);font-size:12px;padding:6px 10px;
   border-radius:3px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.group button:hover{color:var(--ink);background:var(--paper)}
+.group button:hover{color:var(--ink);background:var(--surface)}
 .group button.on{background:var(--navy);color:var(--paper);font-weight:600}
 .group button.warn.on{background:var(--navy-deep);color:var(--gold-on-navy)}
 .ctl-label{font-size:12px;color:var(--muted);margin-left:4px}
 .slider{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
   background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:5px 10px;min-height:34px}
-.slider input{width:110px;accent-color:var(--navy);cursor:pointer}
+.slider input{width:110px;accent-color:var(--link);cursor:pointer}
 .slider b{color:var(--gold-on-light);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 .export{background:var(--navy);border:1px solid var(--navy);color:var(--paper);font-size:12px;
   padding:7px 12px;border-radius:4px;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -48,7 +48,7 @@ html.embedded .quote .brand,html.embedded .quote .vline{display:none}
   border:1px solid color-mix(in srgb,var(--gold) 45%,var(--hairline));
   color:var(--ink);font-size:13px;padding:10px 12px;border-radius:4px;margin-bottom:12px;line-height:1.6}
 .alert.show{display:flex}
-.chartbox{position:relative;background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));
+.chartbox{position:relative;background:var(--chart);border:1px solid color-mix(in srgb, var(--chart-ink) 35%, var(--chart));
   border-radius:2px;overflow:hidden;user-select:none}
 canvas{display:block;cursor:crosshair}
 .tip{position:absolute;pointer-events:none;display:none;z-index:5;min-width:200px;
@@ -97,13 +97,13 @@ td{font-variant-numeric:tabular-nums}
 tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 .pos{color:var(--up)}.neg{color:var(--down)}.mute{color:var(--muted)}
 .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px}
-.pill.no{background:var(--paper);color:var(--muted);border:1px solid var(--hairline)}
+.pill.no{background:var(--surface);color:var(--muted);border:1px solid var(--hairline)}
 .pill.yes{background:color-mix(in srgb,var(--up) 10%,var(--card));color:var(--up)}
-.hist-wrap{background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));border-radius:2px;padding:8px}
+.hist-wrap{background:var(--chart);border:1px solid color-mix(in srgb, var(--chart-ink) 35%, var(--chart));border-radius:2px;padding:8px}
 #hist{width:100%;height:210px;display:block;cursor:default}
 .evlist{margin-top:16px;max-height:270px;overflow:auto;border:1px solid var(--hairline);border-radius:4px}
 .evlist table{font-size:12px}
-.evlist thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.evlist thead th{position:sticky;top:0;background:var(--thead);z-index:1}
 .callout{margin-top:14px;background:color-mix(in srgb,var(--gold) 10%,var(--card));
   border:1px solid color-mix(in srgb,var(--gold) 40%,var(--hairline));
   border-radius:4px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink)}

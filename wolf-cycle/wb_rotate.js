@@ -20,7 +20,7 @@ const ranked=(key)=>{
 };
 function rowHtml(b,rk){
   const m=b.mom;
-  const qc=b.quadrant.indexOf('主线')>=0?'#c0392b':b.quadrant.indexOf('退潮')>=0?'#16804e':b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
+  const qc=b.quadrant.indexOf('主线')>=0?C.up:b.quadrant.indexOf('退潮')>=0?C.down:b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
   return '<tr data-code="'+esc(b.code)+'" class="click'+(W.sel===b.code?' sel':'')+'">'+
     '<td class="l"><span style="color:#5C6570;font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
     '<td><span class="pill" style="background:'+BTC[b.cat]+'22;color:'+BTC[b.cat]+'">'+esc(b.cat)+'</span></td>'+
@@ -85,8 +85,8 @@ function drawScatter(){
   const Y=v=>g.B-(v-ymin)/(ymax-ymin)*g.H;
   const med=[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
   // quadrant shade
-  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,'#c0392b08');
-  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),'#16804e08');
+  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,(C.up+'08'));
+  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),(C.down+'08'));
   yTicks(x,g,ymin,ymax,4,v=>f1(v)+'%');
   [xmin,(xmin+med)/2,med,(med+xmax)/2,xmax].forEach(v=>{
     vline(x,g.T,g.B,X(v),C.line,[2,4]);
@@ -94,8 +94,8 @@ function drawScatter(){
   });
   hline(x,g.L,g.L+g.W,Y(0),C.line2);
   vline(x,g.T,g.B,X(med),C.line2,[3,4]);
-  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,'#c0392b88');
-  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,'#16804e88');
+  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,(C.up+'88'));
+  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,(C.down+'88'));
   txt(x,'缩量上涨',g.L+8,g.T+12,C.dim);
   txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,C.dim);
   txt(x,'拥挤 →',g.L+g.W-6,g.T+12,C.accent,'right');

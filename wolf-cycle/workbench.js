@@ -9,7 +9,17 @@ const D = JSON.parse(document.getElementById('DATA').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const C = {up:'#c0392b',down:'#16804e',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
-  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA'};
+  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA',
+  chart:'#081E38',chip:'#0C305A',bar:'rgba(176,204,228,.42)'};
+function syncTheme(){
+  const g = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const take = (key, name) => { const v = g(name); if(v) C[key] = v; };
+  take('up','--up'); take('down','--down'); take('accent','--gold');
+  take('line','--chart-line'); take('line2','--chart-line-strong');
+  take('chart','--chart'); take('chip','--chart-chip'); take('bar','--chart-bar'); take('white','--paper');
+  const ink = g('--chart-ink'); if(ink){ C.txt = ink; C.dim = ink; C.dim2 = ink; }
+}
+syncTheme();
 const CAT_COLOR = ['#4b9fea','#f0b429','#F4F1EA','#9b7cf0','#D9D2C5','#fdd071'];
 
 const f1 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1);
@@ -35,19 +45,20 @@ function CV(id){
   el.style.width = w+'px'; el.style.height = h+'px';
   const x = el.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
+  syncTheme();
   x.clearRect(0,0,w,h);
-  x.fillStyle = '#081E38';
+  x.fillStyle = C.chart;
   x.fillRect(0,0,w,h);
-  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
+  x.font = '11px '+getComputedStyle(document.body).fontFamily;
   return {x,w,h,el};
 }
 function txt(x,s,px,py,color,align,size){
   x.fillStyle = color||C.dim;
   x.textAlign = align||'left';
   x.textBaseline = 'middle';
-  if(size) x.font = size+'px "Noto Sans SC","PingFang SC",sans-serif';
+  if(size) x.font = size+'px '+getComputedStyle(document.body).fontFamily;
   x.fillText(s,px,py);
-  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
+  x.font = '11px '+getComputedStyle(document.body).fontFamily;
 }
 function hline(x,x1,x2,y,col,dash){
   x.save(); x.strokeStyle=col||C.line; x.lineWidth=1;
@@ -365,6 +376,11 @@ let rz;
 window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   const v=location.hash.slice(1); if(MODS[v]) MODS[v].draw();
 },180);});
+document.addEventListener('edson-theme',()=>{
+  syncTheme();
+  const v=(location.hash||'#wave').slice(1);
+  if(MODS[v]) MODS[v].draw();
+});
 
 /* ==== wb_extras.js ==== */
 /* ===== 6 类补充栏目共享内核：数据、通用 KPI / 判读 / 时序图 / 横条图 ===== */
@@ -582,7 +598,7 @@ const ranked=(key)=>{
 };
 function rowHtml(b,rk){
   const m=b.mom;
-  const qc=b.quadrant.indexOf('主线')>=0?'#c0392b':b.quadrant.indexOf('退潮')>=0?'#16804e':b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
+  const qc=b.quadrant.indexOf('主线')>=0?C.up:b.quadrant.indexOf('退潮')>=0?C.down:b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
   return '<tr data-code="'+esc(b.code)+'" class="click'+(W.sel===b.code?' sel':'')+'">'+
     '<td class="l"><span style="color:#5C6570;font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
     '<td><span class="pill" style="background:'+BTC[b.cat]+'22;color:'+BTC[b.cat]+'">'+esc(b.cat)+'</span></td>'+
@@ -647,8 +663,8 @@ function drawScatter(){
   const Y=v=>g.B-(v-ymin)/(ymax-ymin)*g.H;
   const med=[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
   // quadrant shade
-  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,'#c0392b08');
-  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),'#16804e08');
+  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,(C.up+'08'));
+  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),(C.down+'08'));
   yTicks(x,g,ymin,ymax,4,v=>f1(v)+'%');
   [xmin,(xmin+med)/2,med,(med+xmax)/2,xmax].forEach(v=>{
     vline(x,g.T,g.B,X(v),C.line,[2,4]);
@@ -656,8 +672,8 @@ function drawScatter(){
   });
   hline(x,g.L,g.L+g.W,Y(0),C.line2);
   vline(x,g.T,g.B,X(med),C.line2,[3,4]);
-  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,'#c0392b88');
-  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,'#16804e88');
+  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,(C.up+'88'));
+  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,(C.down+'88'));
   txt(x,'缩量上涨',g.L+8,g.T+12,C.dim);
   txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,C.dim);
   txt(x,'拥挤 →',g.L+g.W-6,g.T+12,C.accent,'right');
@@ -800,7 +816,7 @@ function drawWindow(){
   vline(x,g.T,g.B,X(e.i),'#f0b42999',[3,3]);
   for(let i=s;i<=t;i++){
     const bx=X(i)-bw*0.34, by=YA(M.a[i]), bh=g.B-by;
-    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?'#c0392b99':'#16804e99');
+    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?(C.up+'99'):(C.down+'99'));
     rect(x,bx,by,Math.max(1,bw*0.68),bh,col);
   }
   const maPts=[];for(let i=s;i<=t;i++) if(M.ma20[i]!=null)maPts.push([X(i),YA(M.ma20[i])]);
@@ -860,7 +876,7 @@ function drawOverview(){
   const bw=Math.max(0.7,g.W/n*0.8);
   for(let i=s;i<N;i+=step){
     const y=YA(M.a[i]);
-    rect(x,X(i)-bw/2,y,bw,g.B-y,'rgba(176,204,228,.42)');
+    rect(x,X(i)-bw/2,y,bw,g.B-y,C.bar);
   }
   const mp=[];for(let i=s;i<N;i+=step) if(M.ma20[i]!=null)mp.push([X(i),YA(M.ma20[i])]);
   poly(x,mp,C.accent,1.2);
@@ -1021,7 +1037,7 @@ function drawToday(){
   vline(x,g.T,g.B,X(1),C.accent,[3,3]);
   rows.forEach((e,i)=>{
     const y=g.T+i*bh+bh*0.2,h=bh*0.6;
-    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?'#c0392b':'#16804e')+'bb');
+    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?C.up:C.down)+'bb');
     txt(x,e.name,g.L-7,y+h/2,e.core?C.txt:C.dim,'right');
     txt(x,f2(e.vr)+'×',X(e.vr)+5,y+h/2,C.txt,'left');
     txt(x,f1(e.amt)+'亿',g.L+g.W+6,y+h/2,C.dim2,'right');
@@ -1222,7 +1238,7 @@ function drawAmt(){
   const bw=Math.max(1,g.W/n*0.72);
   for(let i=s;i<M.n;i++){
     rect(x,X(i)-bw/2,Y(M.a[i]),bw,g.B-Y(M.a[i]),
-      M.chg[i]!=null&&M.chg[i]>=0?'#c0392b88':'#16804e88');
+      M.chg[i]!=null&&M.chg[i]>=0?(C.up+'88'):(C.down+'88'));
   }
   [[M.ma20,C.accent],[M.ma60,C.blue]].forEach(([arr,col])=>{
     const p=[];for(let i=s;i<M.n;i++)if(arr[i]!=null)p.push([X(i),Y(arr[i])]);
@@ -1324,7 +1340,7 @@ function drawEtfBar(){
   const X=v=>g.L+v/vmax*g.W,bh=g.H/rows.length;
   rows.forEach((e,i)=>{
     const y=g.T+i*bh+bh*0.2,h=bh*0.6;
-    rect(x,g.L,y,Math.max(1,X(e.amt60)-g.L),h,((e.trend||0)>=0?'#c0392b':'#16804e')+'aa');
+    rect(x,g.L,y,Math.max(1,X(e.amt60)-g.L),h,((e.trend||0)>=0?C.up:C.down)+'aa');
     txt(x,e.name,g.L-7,y+h/2,C.txt,'right');
     txt(x,f0(e.amt60)+'亿',X(e.amt60)+5,y+h/2,C.dim,'left');
   });
@@ -1377,16 +1393,17 @@ const RTHR={'1200':0.24,'240':0.095,'60':0.055,'30':0.042,'15':0.032};
 const MINLEN={'1200':10,'240':18,'60':22,'30':25,'15':25};
 const EVDEF=[
   ['PS','初步支撑 / Preliminary Support','下跌途中首次出现明显买盘承接，跌势开始放缓，尚不能确认底部。','#8892a0'],
-  ['SC','抛售高潮 / Selling Climax','恐慌性抛压集中释放，常伴巨量与长下影，是吸筹区间的下沿参照。','#c0392b'],
+  ['SC','抛售高潮 / Selling Climax','恐慌性抛压集中释放，常伴巨量与长下影，是吸筹区间的下沿参照。','up'],
   ['AR','自动反弹 / Automatic Rally','SC 后空头回补与主力买入推动的第一波反弹，界定区间上沿（Creek）。','#f0b429'],
   ['ST','二次测试 / Secondary Test','回踩 SC 低点附近，若量能萎缩说明抛压减弱。','#4b9fea'],
   ['LPS','最后支撑点 / Last Point of Support','区间内较高位置的缩量回踩，浮筹被逐步吸收。','#9b7cf0'],
-  ['SPRING','弹簧 / Spring','刻意跌破区间下沿后迅速收回，用于清洗止损盘；需次根不破新低才确认。','#c0392b'],
-  ['TEST','测试 / Test','Spring 后再次回踩不破前低且缩量，是吸筹接近完成的信号。','#16804e'],
-  ['SOS','强势信号 / Sign of Strength','放量收盘站上 Creek，需求压倒供给。','#c0392b'],
+  ['SPRING','弹簧 / Spring','刻意跌破区间下沿后迅速收回，用于清洗止损盘；需次根不破新低才确认。','up'],
+  ['TEST','测试 / Test','Spring 后再次回踩不破前低且缩量，是吸筹接近完成的信号。','down'],
+  ['SOS','强势信号 / Sign of Strength','放量收盘站上 Creek，需求压倒供给。','up'],
   ['BU','回踩确认 / Back-Up / JAC','突破后回踩上沿不破，确认突破有效（Jump Across the Creek）。','#4b9fea'],
 ];
 const EVC={}; EVDEF.forEach(e=>EVC[e[0]]=e[3]);
+function dye(c){return c==='up'?C.up:c==='down'?C.down:(c||C.accent);}
 const EVDESC={}; EVDEF.forEach(e=>EVDESC[e[0]]={nm:e[1],ds:e[2]});
 function covOf(tf){return (WK.coverage||{})[tf]||null;}
 function covText(tf){
@@ -1562,11 +1579,11 @@ const SCH_EV=[
   [0.735,'LPS','最后支撑'],[0.825,'SOS','强势信号'],[0.865,'BU','回踩确认'],
 ];
 const PHASES=[
-  [0.145,0.345,'A','停止下跌','#c0392b'],
+  [0.145,0.345,'A','停止下跌','up'],
   [0.345,0.620,'B','反复吸筹','#4b9fea'],
   [0.620,0.715,'C','弹簧 / 测试','#f0b429'],
   [0.715,0.895,'D','需求占优','#9b7cf0'],
-  [0.895,1.000,'E','趋势展开','#16804e'],
+  [0.895,1.000,'E','趋势展开','down'],
 ];
 function schematicPath(n){
   const pts=[];
@@ -1586,7 +1603,8 @@ function drawSchematic(){
   const g=frame(o,{l:16,r:16,t:30,b:52}),{x}=g;
   const X=u=>g.L+u*g.W, Y=v=>g.T+v*(g.H-46);
   // phase bands
-  PHASES.forEach(([a,b,nm,label,col])=>{
+  PHASES.forEach(([a,b,nm,label,raw])=>{
+    const col=dye(raw);
     rect(x,X(a),g.T,X(b)-X(a),g.H-46,col+'12');
     vline(x,g.T,g.B,X(a),C.line2);
     txt(x,'Phase '+nm,X(a)+5,g.T-14,col,'left',10);
@@ -1611,7 +1629,7 @@ function drawSchematic(){
     if(u>0.63&&u<0.68)h=0.58;
     if(u>0.79&&u<0.85)h=0.92;
     if(u>0.90)h=0.55;
-    const col=h>0.55?'#c0392b99':'rgba(176,204,228,.42)';
+    const col=h>0.55?(C.up+'99'):C.bar;
     rect(x,X(u)-2,vBot-h*(vBot-vTop),4,h*(vBot-vTop),col);
   }
   hline(x,g.L,g.L+g.W,vBot,C.line2);
@@ -1622,9 +1640,9 @@ function drawSchematic(){
     let py=null;
     const p=ANCHOR.find(a=>Math.abs(a[0]-u)<0.001);
     py=p?p[1]:0.5;
-    const px=X(u),yy=Y(py),col=EVC[code]||C.accent;
+    const px=X(u),yy=Y(py),col=dye(EVC[code]);
     x.beginPath();x.arc(px,yy,4,0,Math.PI*2);x.fillStyle=col;x.fill();
-    x.strokeStyle='#081E38';x.lineWidth=1.4;x.stroke();
+    x.strokeStyle=C.chart;x.lineWidth=1.4;x.stroke();
     // 三档垂直错开，避免 Spring / TEST / LPS / SOS / BU 密集区标签互相覆盖
     const dy=[-15,15,29][idx%3];
     txt(x,code+(S.labels?' '+cn:''),px,yy+dy,col,'center',9);
@@ -1632,7 +1650,7 @@ function drawSchematic(){
   });
   txt(x,'← 下跌趋势',g.L+4,g.B+12,C.dim2,'left',9);
   txt(x,'吸筹交易区间 TR →',X(0.5),g.B+12,C.dim,'center',9);
-  txt(x,'Markup 上涨 →',g.L+g.W-4,g.B+12,'#16804e','right',9);
+  txt(x,'Markup 上涨 →',g.L+g.W-4,g.B+12,C.down,'right',9);
   txt(x,'合成示意路径 · 非真实行情',g.L+4,g.T-14,C.dim2,'left',9);
 }
 
@@ -1697,9 +1715,9 @@ function drawChart(){
     if(sg.cur){
       // 加底色，避免区间上/下沿文字压在 K 线上看不清
       const cw=segSize*10+16, cx0=g.L+g.W-5;
-      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,'#0C305A','#f0b42955');
+      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,C.chip,'#f0b42955');
       txt(x,'CREEK '+f2(sg.hi),cx0-5,Y(sg.hi)-9,'#f0b429','right',segSize);
-      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,'#0C305A','#4b9fea55');
+      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,C.chip,'#4b9fea55');
       txt(x,'SUPPORT '+f2(sg.lo),cx0-5,Y(sg.lo)+10,'#4b9fea','right',segSize);
     }else if(viewN<=300){
       txt(x,'#'+sg.id,x1+3,g.T+10,C.dim2,'left',segSize-1);
@@ -1730,7 +1748,7 @@ function drawChart(){
 
   // 事件点（仍在 K 线上方），geo 供 tooltip 命中
   const visible=S.ev.filter(e=>e.i>=s&&e.i<=end).map(e=>({
-    e,px:X(e.i),py:Y(rows[e.i][3])-8,col:EVC[e.code]||C.accent
+    e,px:X(e.i),py:Y(rows[e.i][3])-8,col:dye(EVC[e.code])
   }));
   visible.forEach(p=>{
     x.beginPath();x.arc(p.px,p.py,p.e.cur?4.2:2.8,0,Math.PI*2);
@@ -1767,7 +1785,7 @@ function drawChart(){
       const {p,lab,cx,cy,wLab}=q;
       // 引线：从事件点垂直上行到轨道，再斜连到标签底部（错开时斜线指明归属）
       poly(x,[[p.px,p.py-6],[p.px,cy+9],[cx,cy+9]],p.col+'66',1,[3,3]);
-      pill(x,cx,cy,wLab,13,p.e.cur?'#0C305A':'#081E38',p.e.cur?p.col+'aa':p.col+'55');
+      pill(x,cx,cy,wLab,13,p.e.cur?C.chip:C.chart,p.e.cur?p.col+'aa':p.col+'55');
       txt(x,lab,cx,cy+0.5,p.e.cur?p.col:C.txt,'center',evSize);
     });
   }
@@ -1812,7 +1830,7 @@ function drawInfo(){
                       :'<span class="pill">#'+e.seg+' 历史</span>';
     return '<tr><td class="l">'+esc(tlabel(e.t,S.tf))+'</td>'+
       '<td class="l">'+segTag+'</td>'+
-      '<td class="l"><span class="pill" style="background:'+(EVC[e.code]||'#888')+'22;color:'+(EVC[e.code]||'#888')+'">'+esc(e.code)+'</span></td>'+
+      '<td class="l"><span class="pill" style="background:'+dye(EVC[e.code])+'22;color:'+dye(EVC[e.code])+'">'+esc(e.code)+'</span></td>'+
       '<td class="l" style="font-family:inherit">'+esc(d.nm)+'</td>'+
       '<td>'+f2(e.px)+'</td><td>'+f2(e.vr)+'×</td>'+
       '<td>'+(e.lag?'T+'+e.lag:'收盘')+'</td>'+
@@ -2215,8 +2233,8 @@ function drawMcc(){
   let lo=Math.min(yy.lo,-Math.abs(yy.hi)),hi=Math.max(yy.hi,Math.abs(yy.lo));
   const sy=autoY([L.sum.slice(s,e+1)],0.12);
   drawPanel('fl-mcc',{s,e,dates:L.d,y:{lo,hi,fmt:v=>f1(v)},y2:Object.assign({},sy,{fmt:v=>f0(v)}),
-    bands:[{lo:hi*0.55,hi:hi,color:'#c0392b0c'},{lo:lo,hi:lo*0.55,color:'#16804e0c'}],
-    bars:[{vals:L.osc,color:v=>v>=0?'#c0392b99':'#16804e99'}],
+    bands:[{lo:hi*0.55,hi:hi,color:(C.up+'0c')},{lo:lo,hi:lo*0.55,color:(C.down+'0c')}],
+    bars:[{vals:L.osc,color:v=>v>=0?(C.up+'99'):(C.down+'99')}],
     lines:[{vals:L.sum,color:C.blue,width:1.8,axis:'right'}],
     legend:[['OSC 柱(左)',C.accent],['SUM 合计(右)',C.blue]],
     hover:(i)=>'<b>'+dateFmt(L.d[i])+'</b>'+tipRow('RANA',f2(L.rana[i]))+
@@ -2231,7 +2249,7 @@ function drawNhnl(){
   const py=autoY([net.slice(s,e+1)],0.2);
   const lb=$('#fl-nhlabel'); if(lb) lb.textContent=w+' 日窗口';
   drawPanel('fl-nhnl',{s,e,dates:Q.d,y:yy,y2:Object.assign({},py,{fmt:v=>f0(v)}),
-    bars:[{vals:nh,color:'#c0392baa'},{vals:nl,color:'#16804eaa'}],
+    bars:[{vals:nh,color:(C.up+'aa')},{vals:nl,color:(C.down+'aa')}],
     lines:[{vals:net,color:C.accent,width:1.6,axis:'right'}],
     legend:[['NH'+w,C.up],['-NL'+w,C.down],['净额(右)',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('新高 '+w+'日',f0(gv(rows[i],'nh'+w)),C.up)+
@@ -2244,7 +2262,7 @@ function drawTrin(){
   const yy=autoY([Q.trin.slice(s,e+1).map(v=>v==null?null:Math.min(v,3)),Q.trin10.slice(s,e+1)],0.1);
   const hi=Math.max(2.0,yy.hi);
   drawPanel('fl-trin',{s,e,dates:Q.d,y:{lo:Math.max(0,yy.lo),hi,fmt:v=>f2(v)},
-    bands:[{lo:0,hi:0.8,color:'#c0392b0b'},{lo:1.2,hi:hi,color:'#16804e0b'}],
+    bands:[{lo:0,hi:0.8,color:(C.up+'0b')},{lo:1.2,hi:hi,color:(C.down+'0b')}],
     hlines:[{v:1,color:C.accent,dash:[4,4],label:'TRIN = 1'}],
     lines:[{vals:Q.trin,color:C.blue,width:1.3},{vals:Q.trin10,color:C.accent,width:1.8}],
     legend:[['TRIN',C.blue],['TRIN MA10',C.accent]],
@@ -2261,7 +2279,7 @@ function drawUdvol(){
   const udrCap=Q.udr.map(v=>v==null?null:Math.min(v,4));
   const ry=autoY([udrCap.slice(s,e+1)],0.15);
   drawPanel('fl-udvol',{s,e,dates:Q.d,y:{lo,hi,fmt:v=>f1(v)},y2:Object.assign({},ry,{fmt:v=>f2(v)+'×'}),
-    bars:[{vals:uv,color:'#c0392baa'},{vals:dv,color:'#16804eaa'}],
+    bars:[{vals:uv,color:(C.up+'aa')},{vals:dv,color:(C.down+'aa')}],
     lines:[{vals:udrCap,color:C.accent,width:1.8,axis:'right'}],
     legend:[['涨股量(亿股)',C.up],['跌股量(亿股)',C.down],['UV/DV(右)',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('上涨股成交量',f2(Q.uv[i])+' 亿股',C.up)+
@@ -2303,9 +2321,9 @@ function drawCrowd(){
   const [s,e]=bounds(Q.n);
   const yy={lo:0,hi:100,fmt:v=>f0(v)};
   drawPanel('fl-crowd',{s,e,dates:Q.d,y:yy,zero:false,
-    bands:[{lo:75,hi:100,color:'#c0392b12'},{lo:0,hi:25,color:'#16804e12'}],
-    hlines:[{v:75,color:'#c0392b66',dash:[3,3],label:'75 偏拥挤'},
-            {v:25,color:'#16804e66',dash:[3,3],label:'25 偏冷清'}],
+    bands:[{lo:75,hi:100,color:(C.up+'12')},{lo:0,hi:25,color:(C.down+'12')}],
+    hlines:[{v:75,color:(C.up+'66'),dash:[3,3],label:'75 偏拥挤'},
+            {v:25,color:(C.down+'66'),dash:[3,3],label:'25 偏冷清'}],
     lines:[{vals:COMPONENTS.crowd,color:C.accent,width:2,fill:C.accent}],
     legend:[['拥挤度综合分',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('综合分',f1(COMPONENTS.crowd[i]))+
@@ -2342,8 +2360,8 @@ function drawTmt(){
   const mean=ratio.reduce((a,b)=>a+b,0)/n;
   const hi=Math.max(60,Math.max.apply(null,ratio)*1.15,45*1.1);
   drawPanel('fl-tmt',{s:0,e:n-1,dates,y:{lo:0,hi,fmt:v=>f1(v)+'%'},zero:false,
-    bands:[{lo:45,hi:hi,color:'#c0392b10'}],
-    hlines:[{v:45,color:'#c0392b88',dash:[4,4],label:'45% 交易过热参考'},
+    bands:[{lo:45,hi:hi,color:(C.up+'10')}],
+    hlines:[{v:45,color:(C.up+'88'),dash:[4,4],label:'45% 交易过热参考'},
             {v:mean,color:C.blue,dash:[3,3],label:'样本均值 '+f2(mean)+'%'}],
     lines:[{vals:ratio,color:C.accent,width:2,fill:C.accent},
            {vals:new Array(n).fill(mean),color:C.blue,width:1.2,dash:[4,4]}],
@@ -2561,7 +2579,7 @@ function renderDetail(){
     h+='<div class="rv-sec"><div class="h"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+
        '<span class="t" style="font-size:12px;font-weight:700">'+esc(s.name)+'</span>'+
        '<span class="spacer" style="flex:1"></span>'+
-       '<span class="pill" style="background:'+(s.tone==='up'?'#c0392b22':s.tone==='down'?'#16804e22':'#4b9fea22')+
+       '<span class="pill" style="background:'+(s.tone==='up'?(C.up+'22'):s.tone==='down'?(C.down+'22'):'#4b9fea22')+
          ';color:'+(s.tone==='up'?C.up:s.tone==='down'?C.down:C.blue)+'">'+
          (s.tone==='up'?'偏强':s.tone==='down'?'偏弱':'中性')+'</span></div>'+
        '<div class="b"><div class="kpis">'+(s.kpis||[]).map(kpiChip).join('')+'</div>'+

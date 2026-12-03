@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script id="edson-theme-boot">
+(function(){
+  var t = "paper";
+  try {
+    var s = localStorage.getItem("edson-theme");
+    if (s === "dark" || s === "paper") t = s;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EdsonStock</title>
@@ -66,6 +76,18 @@
   --hairline:#D9D2C5;
   --up:#c0392b;
   --down:#16804e;
+  --surface:#F4F1EA;
+  --link:#0C305A;
+  --chrome:#0C305A;
+  --thead:#F4F1EA;
+  --chart:#081E38;
+  --chart-ink:#D9D2C5;
+  --chart-line:rgba(176,204,228,.30);
+  --chart-line-strong:rgba(176,204,228,.50);
+  --chart-cross:rgba(176,204,228,.72);
+  --chart-chip:#0C305A;
+  --chart-mark:#b7cfe4;
+  --chart-bar:rgba(176,204,228,.42);
 
   --bg:var(--paper);
   --panel:var(--card);
@@ -106,8 +128,53 @@
 }
 
 html{color-scheme:light}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --navy:#243044;
+  --navy-deep:#182231;
+  --paper:#E6EDF5;
+  --card:#11151b;
+  --gold:#f0b429;
+  --gold-on-navy:#f0b429;
+  --gold-on-light:#e6be5d;
+  --ink:#d5d9e0;
+  --muted:#8892a0;
+  --hairline:#222a35;
+  --up:#e8453c;
+  --down:#22a06b;
+  --surface:#07090c;
+  --link:#4b9fea;
+  --chrome:#0d1117;
+  --thead:#182029;
+  --chart:#0b0e11;
+  --chart-ink:#8c96a3;
+  --chart-line:rgba(255,255,255,.08);
+  --chart-line-strong:rgba(255,255,255,.18);
+  --chart-cross:rgba(210,220,235,.55);
+  --chart-chip:#2b3441;
+  --chart-mark:#dfe7f2;
+  --chart-bar:#3c4b5e;
+  --bg:#07090c;
+  --panel:#11151b;
+  --panel2:#151a22;
+  --panel3:#1b222c;
+  --line:#222a35;
+  --line2:#2e3948;
+  --txt:#d5d9e0;
+  --dim:#8892a0;
+  --dim2:#5b6470;
+  --accent:#f0b429;
+  --accent-text:#e6be5d;
+  --blue:#4b9fea;
+  --purple:#9b7cf0;
+  --font-display:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-wordmark:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num:"JetBrains Mono",Consolas,"SF Mono",Menlo,"Noto Sans SC",monospace;
+  --shadow-tip:0 8px 26px rgba(0,0,0,.55);
+}
 html,body{
-  background-color:var(--paper);
+  background-color:var(--surface);
   color:var(--ink);
   font-family:var(--font-body);
   -webkit-font-smoothing:antialiased;
@@ -119,21 +186,35 @@ body{
     repeating-linear-gradient(0deg,rgba(26,35,48,.015) 0 1px,transparent 1px 4px);
   background-attachment:fixed;
 }
+html[data-theme="dark"] body{background-image:none}
 ::selection{background:var(--gold);color:var(--navy-deep)}
 :focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .side :focus-visible,.mhead :focus-visible,.topbar :focus-visible{outline-color:var(--gold-on-navy)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:99px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:99px;border:2px solid var(--surface)}
 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--hairline) 55%,var(--muted))}
 .mono{
   font-family:var(--font-num);
   font-variant-numeric:tabular-nums lining-nums;
   font-feature-settings:"tnum" 1,"lnum" 1;
 }
+.theme-switch{display:inline-flex;align-items:stretch;border:1px solid color-mix(in srgb,var(--paper) 36%,transparent);
+  border-radius:4px;overflow:hidden;flex:0 0 auto}
+.theme-switch button{appearance:none;background:transparent;border:0;margin:0;
+  color:color-mix(in srgb,var(--paper) 78%,transparent);
+  font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.12em;
+  padding:6px 11px;cursor:pointer;line-height:1.2}
+.theme-switch button+button{border-left:1px solid color-mix(in srgb,var(--paper) 28%,transparent)}
+.theme-switch button[aria-pressed="true"]{background:var(--gold);color:#081E38}
+.theme-switch.on-surface{border-color:var(--hairline);background:var(--card)}
+.theme-switch.on-surface button{color:var(--muted)}
+.theme-switch.on-surface button+button{border-left-color:var(--hairline)}
+.theme-switch.on-surface button[aria-pressed="true"]{background:var(--chrome);color:var(--paper)}
+html.embedded .theme-switch{display:none}
 
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background-color:var(--paper);color:var(--ink);font-family:var(--font-body)}
+html,body{margin:0;padding:0;background-color:var(--surface);color:var(--ink);font-family:var(--font-body)}
 body{font-size:var(--fs-ui);line-height:1.5}
 .app{width:100%;margin:0;padding:0 28px 56px}
 .mono{font-family:var(--font-num);font-variant-numeric:tabular-nums lining-nums}
@@ -166,13 +247,13 @@ html.embedded .quote .brand,html.embedded .quote .vline{display:none}
 .group{display:flex;background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:2px;gap:2px}
 .group button{background:transparent;border:0;color:var(--muted);font-size:12px;padding:6px 10px;
   border-radius:3px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.group button:hover{color:var(--ink);background:var(--paper)}
+.group button:hover{color:var(--ink);background:var(--surface)}
 .group button.on{background:var(--navy);color:var(--paper);font-weight:600}
 .group button.warn.on{background:var(--navy-deep);color:var(--gold-on-navy)}
 .ctl-label{font-size:12px;color:var(--muted);margin-left:4px}
 .slider{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
   background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:5px 10px;min-height:34px}
-.slider input{width:110px;accent-color:var(--navy);cursor:pointer}
+.slider input{width:110px;accent-color:var(--link);cursor:pointer}
 .slider b{color:var(--gold-on-light);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 .export{background:var(--navy);border:1px solid var(--navy);color:var(--paper);font-size:12px;
   padding:7px 12px;border-radius:4px;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -182,7 +263,7 @@ html.embedded .quote .brand,html.embedded .quote .vline{display:none}
   border:1px solid color-mix(in srgb,var(--gold) 45%,var(--hairline));
   color:var(--ink);font-size:13px;padding:10px 12px;border-radius:4px;margin-bottom:12px;line-height:1.6}
 .alert.show{display:flex}
-.chartbox{position:relative;background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));
+.chartbox{position:relative;background:var(--chart);border:1px solid color-mix(in srgb, var(--chart-ink) 35%, var(--chart));
   border-radius:2px;overflow:hidden;user-select:none}
 canvas{display:block;cursor:crosshair}
 .tip{position:absolute;pointer-events:none;display:none;z-index:5;min-width:200px;
@@ -231,13 +312,13 @@ td{font-variant-numeric:tabular-nums}
 tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 .pos{color:var(--up)}.neg{color:var(--down)}.mute{color:var(--muted)}
 .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px}
-.pill.no{background:var(--paper);color:var(--muted);border:1px solid var(--hairline)}
+.pill.no{background:var(--surface);color:var(--muted);border:1px solid var(--hairline)}
 .pill.yes{background:color-mix(in srgb,var(--up) 10%,var(--card));color:var(--up)}
-.hist-wrap{background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));border-radius:2px;padding:8px}
+.hist-wrap{background:var(--chart);border:1px solid color-mix(in srgb, var(--chart-ink) 35%, var(--chart));border-radius:2px;padding:8px}
 #hist{width:100%;height:210px;display:block;cursor:default}
 .evlist{margin-top:16px;max-height:270px;overflow:auto;border:1px solid var(--hairline);border-radius:4px}
 .evlist table{font-size:12px}
-.evlist thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.evlist thead th{position:sticky;top:0;background:var(--thead);z-index:1}
 .callout{margin-top:14px;background:color-mix(in srgb,var(--gold) 10%,var(--card));
   border:1px solid color-mix(in srgb,var(--gold) 40%,var(--hairline));
   border-radius:4px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink)}
@@ -264,6 +345,10 @@ tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
     <div class="last mono" id="last">—</div>
     <div class="chg mono" id="chg">—</div>
     <div class="spacer"></div>
+    <div class="theme-switch on-surface" role="group" aria-label="主题">
+      <button type="button" data-theme="paper">纸色</button>
+      <button type="button" data-theme="dark">暗黑</button>
+    </div>
     <div class="src">数据：腾讯证券行情日线 · 通达信交叉校验 · 截至 <span id="asof">—</span></div>
   </div>
 
@@ -294,7 +379,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
   <div class="statusbar">
     <span class="lg"><i class="dot" style="background:#0e5a33"></i>上行周期 / 扩张段</span>
     <span class="lg"><i class="dot" style="background:#6b1a22"></i>下行周期 / 收缩段</span>
-    <span class="lg"><i class="dot" style="background:#c0392b"></i>红色箭头：已确认的高低转折</span>
+    <span class="lg"><i class="dot" style="background:var(--up)"></i>红色箭头：已确认的高低转折</span>
     <span class="lg"><i class="dot" style="background:#5C6570"></i>灰斜纹：相位未确认区</span>
     <div class="spacer"></div>
     <span id="statusInfo">滚轮缩放 · 拖拽平移 · 悬停查看明细</span>
@@ -343,8 +428,29 @@ function heat(v, a){
   const c = [0,1,2].map(k => Math.round(p0[1][k] + (p1[1][k]-p0[1][k])*t));
   return `rgba(${c[0]},${c[1]},${c[2]},${a===undefined?1:a})`;
 }
-const HAIR = 'rgba(176,204,228,.30)';
-const HAIR2 = 'rgba(176,204,228,.50)';
+function readChartTheme(){
+  const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  return {
+    chart:g('--chart')||'#081E38',
+    ink:g('--chart-ink')||'#D9D2C5',
+    line:g('--chart-line')||'rgba(176,204,228,.30)',
+    line2:g('--chart-line-strong')||'rgba(176,204,228,.50)',
+    cross:g('--chart-cross')||'rgba(176,204,228,.72)',
+    chip:g('--chart-chip')||'#0C305A',
+    mark:g('--chart-mark')||'#b7cfe4',
+    up:g('--up')||'#c0392b',
+    down:g('--down')||'#16804e',
+    fg:g('--paper')||'#F4F1EA'
+  };
+}
+let TH=readChartTheme();
+function useTheme(){TH=readChartTheme();return TH;}
+function hexA(hex,a){
+  const h=String(hex||'').replace('#','');
+  const n=parseInt(h.length===3?h.replace(/./g,c=>c+c):h,16);
+  if(!isFinite(n)) return hex;
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+}
 const fmt = n => n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pad2 = n => String(n).padStart(2,'0');
 function dstr(s){ return s.slice(0,4)+'/'+s.slice(4,6)+'/'+s.slice(6,8); }
@@ -471,6 +577,7 @@ function clampView(){
 /* ---------------- draw ---------------- */
 const CH = 620;
 function draw(){
+  useTheme();
   const W = box.clientWidth - 2, H = CH;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
@@ -496,15 +603,15 @@ function draw(){
   const YS = v => subTop + (1-v)*subH;
   S.geo = {pad,plotW,mainH,subTop,subH,X,Y,YS,a,b,W,H};
 
-  ctx.fillStyle = '#081E38'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = TH.chart; ctx.fillRect(0,0,W,H);
 
   // 网格
-  ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
+  ctx.strokeStyle = TH.line; ctx.lineWidth = 1;
   ctx.font = '10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textBaseline = 'middle';
   for(let g=0;g<=5;g++){
     const v = Math.exp(lgLo + (lgHi-lgLo)*g/5), y = Y(v);
     ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke();
-    ctx.fillStyle = '#D9D2C5'; ctx.textAlign = 'left';
+    ctx.fillStyle = TH.ink; ctx.textAlign = 'left';
     ctx.fillText(fmt(v), W-pad.r+10, y);
   }
   // 周期背景带
@@ -535,23 +642,23 @@ function draw(){
   if(ind.unconfirmedFrom < b && S.mode==='causal'){
     const ux = Math.max(pad.l, X(ind.unconfirmedFrom));
     ctx.save(); ctx.beginPath(); ctx.rect(ux,pad.t,(W-pad.r+4)-ux,mainH+30+subH); ctx.clip();
-    ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
+    ctx.strokeStyle = TH.line; ctx.lineWidth = 1;
     for(let x=ux-subH-mainH;x<W+200;x+=9){ ctx.beginPath(); ctx.moveTo(x,subTop+subH); ctx.lineTo(x+subH+mainH+30,pad.t); ctx.stroke(); }
     ctx.restore();
-    ctx.fillStyle = '#D9D2C5'; ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle = TH.ink; ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left';
     if((W-pad.r+4)-ux > 60) ctx.fillText('相位未确认', ux+5, pad.t+12);
   }
 
   // 副图参考线
-  ctx.strokeStyle=HAIR2; ctx.setLineDash([3,4]); ctx.lineWidth=1;
+  ctx.strokeStyle=TH.line2; ctx.setLineDash([3,4]); ctx.lineWidth=1;
   for(const v of [0,0.5,1]){ const y=YS(v); ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke(); }
   ctx.setLineDash([]);
-  ctx.fillStyle='#D9D2C5'; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.fillStyle=TH.ink; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
   ctx.fillText('1.0',pad.l+plotW-4,YS(1)+9); ctx.fillText('0.5',pad.l+plotW-4,YS(.5)); ctx.fillText('0.0',pad.l+plotW-4,YS(0)-9);
   // 副图标题放到主图左上角，避免与阶段胶囊重叠
-  ctx.textAlign='left'; ctx.fillStyle='#D9D2C5'; ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
+  ctx.textAlign='left'; ctx.fillStyle=TH.ink; ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
   ctx.fillText('周期相位（狼波指数）', pad.l+4, pad.t+8);
-  ctx.strokeStyle=HAIR2; ctx.beginPath();
+  ctx.strokeStyle=TH.line2; ctx.beginPath();
   ctx.moveTo(pad.l,pad.t+mainH+.5); ctx.lineTo(W-pad.r+4,pad.t+mainH+.5); ctx.stroke();
 
   // 主曲线 / 副图曲线：按色阶分桶批量绘制
@@ -587,7 +694,7 @@ function draw(){
   }
   for(const p of shown){
     const x = X(p.i), y = Y(p.p);
-    ctx.fillStyle = p.type==='L' ? '#26c281' : '#c0392b';
+    ctx.fillStyle = p.type==='L' ? '#26c281' : TH.up;
     ctx.beginPath(); ctx.arc(x,y,3.2,0,Math.PI*2); ctx.fill();
     drawArrow(ctx, x, y, p.type);
   }
@@ -597,8 +704,8 @@ function draw(){
   const grd = ctx.createLinearGradient(0,by+bh,0,by);
   for(const s of STOPS) grd.addColorStop(s[0], `rgb(${s[1].join(',')})`);
   ctx.fillStyle = grd; ctx.fillRect(bx,by,bw,bh);
-  ctx.strokeStyle=HAIR2; ctx.strokeRect(bx+.5,by+.5,bw,bh);
-  ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.strokeStyle=TH.line2; ctx.strokeRect(bx+.5,by+.5,bw,bh);
+  ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle=TH.ink; ctx.textAlign='left'; ctx.textBaseline='middle';
   const scl = ['0','0.25','0.5','0.75','1'];
   for(let g=0;g<=4;g++){
     const v=g/4, y=by+bh-v*bh;
@@ -607,18 +714,18 @@ function draw(){
     ctx.fillText(scl[g], bx+bw+5, y);
   }
   const cval = ind.phase[b], cy = by+bh-cval*bh;
-  ctx.fillStyle='#F4F1EA'; ctx.beginPath(); ctx.moveTo(bx-2,cy); ctx.lineTo(bx-8,cy-4); ctx.lineTo(bx-8,cy+4); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#F4F1EA'; ctx.font='bold 10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right';
+  ctx.fillStyle=TH.fg; ctx.beginPath(); ctx.moveTo(bx-2,cy); ctx.lineTo(bx-8,cy-4); ctx.lineTo(bx-8,cy+4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=TH.fg; ctx.font='bold 10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right';
   ctx.fillText(cval.toFixed(2), bx-10, Math.max(by+8,Math.min(by+bh-8,cy)));
 
   // 时间轴
-  ctx.strokeStyle=HAIR; ctx.beginPath();
+  ctx.strokeStyle=TH.line; ctx.beginPath();
   ctx.moveTo(pad.l,subTop+subH+.5); ctx.lineTo(W-pad.r+4,subTop+subH+.5); ctx.stroke();
   const ticks = Math.max(3, Math.min(9, Math.floor(plotW/130)));
-  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textBaseline='top';
+  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle=TH.ink; ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i = Math.round(a + span*g/ticks), x = X(i);
-    ctx.strokeStyle=HAIR; ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
+    ctx.strokeStyle=TH.line; ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
     const d = rows[i].d;
     const lab = (S.range==='1y'||S.tf!=='day') ? d.slice(0,4)+'/'+d.slice(4,6) : d.slice(0,4);
     ctx.textAlign = g===0?'left':(g===ticks?'right':'center');
@@ -626,32 +733,32 @@ function draw(){
   }
 
   // 水印
-  ctx.save(); ctx.globalAlpha=.075; ctx.fillStyle='#b7cfe4';
+  ctx.save(); ctx.globalAlpha=.075; ctx.fillStyle=TH.mark;
   ctx.font='bold 40px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText('狼波周期指数 · A股大盘', pad.l+plotW/2, pad.t+mainH*0.45); ctx.restore();
 
   // 十字光标
   if(S.hover >= a && S.hover <= b){
     const i=S.hover, x=X(i), y=Y(rows[i].c), sy=YS(ind.phase[i]);
-    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(176,204,228,.72)'; ctx.lineWidth=1;
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle=TH.cross; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle='#081E38'; ctx.strokeStyle=heat(ind.phase[i]); ctx.lineWidth=2;
+    ctx.fillStyle=TH.chart; ctx.strokeStyle=heat(ind.phase[i]); ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(x,sy,3.5,0,Math.PI*2); ctx.fillStyle=heat(ind.phase[i]); ctx.fill();
     // 右侧价格标签
-    ctx.fillStyle='#0C305A'; ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
-    ctx.fillStyle='#F4F1EA'; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillStyle=TH.chip; ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
+    ctx.fillStyle=TH.fg; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
     ctx.fillText(fmt(rows[i].c), W-pad.r+10, y);
     // 底部日期标签
     const dl = dstr(rows[i].d), dw = 74;
-    ctx.fillStyle='#0C305A'; ctx.fillRect(Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2)),subTop+subH+2,dw,17);
-    ctx.fillStyle='#F4F1EA'; ctx.textAlign='center'; ctx.fillText(dl, Math.min(W-pad.r+4-dw/2,Math.max(pad.l,x-dw/2))+dw/2, subTop+subH+11);
+    ctx.fillStyle=TH.chip; ctx.fillRect(Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2)),subTop+subH+2,dw,17);
+    ctx.fillStyle=TH.fg; ctx.textAlign='center'; ctx.fillText(dl, Math.min(W-pad.r+4-dw/2,Math.max(pad.l,x-dw/2))+dw/2, subTop+subH+11);
   }
 }
 function drawArrow(c,x,y,type){
-  c.save(); c.strokeStyle='#c0392b'; c.lineWidth=2.1; c.lineCap='round'; c.lineJoin='round';
+  c.save(); c.strokeStyle=TH.up; c.lineWidth=2.1; c.lineCap='round'; c.lineJoin='round';
   if(type==='L'){
     c.beginPath(); c.moveTo(x-30,y+40); c.quadraticCurveTo(x-30,y+9,x-7,y+7); c.stroke();
     c.beginPath(); c.moveTo(x-7,y+7); c.lineTo(x-16,y+3); c.moveTo(x-7,y+7); c.lineTo(x-14,y+14); c.stroke();
@@ -708,7 +815,7 @@ function showTip(px,py){
   tip.innerHTML =
     `<div class="d">${dstr(r.d)}　${['周日','周一','周二','周三','周四','周五','周六'][dObj(r.d).getDay()]}</div>`+
     `<div class="r"><span>收盘</span><b class="mono">${fmt(r.c)}</b></div>`+
-    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?'#c0392b':'#16804e'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
+    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?TH.up:TH.down}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
     `<div class="r"><span>高 / 低</span><b class="mono">${fmt(r.h)} / ${fmt(r.l)}</b></div>`+
     `<div class="hr"></div>`+
     `<div class="r"><span>周期指数</span><b class="mono" style="color:${heat(v)}">${v.toFixed(3)}</b></div>`+
@@ -784,8 +891,49 @@ cv.addEventListener('wheel', e=>{
   clampView(); draw();
 }, {passive:false});
 window.addEventListener('resize', ()=>draw());
+window.addEventListener('edson-theme', ()=>draw());
 
 rebuild();
+})();
+</script>
+<script id="edson-theme-runtime">
+(function(){
+  var KEY = "edson-theme";
+  function current(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "paper";
+  }
+  function paint(){
+    var t = current();
+    var nodes = document.querySelectorAll(".theme-switch button");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute("aria-pressed", nodes[i].getAttribute("data-theme") === t ? "true" : "false");
+    }
+  }
+  function apply(t, persist){
+    if (t !== "dark" && t !== "paper") t = "paper";
+    document.documentElement.setAttribute("data-theme", t);
+    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+    paint();
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      try {
+        var doc = frames[i].contentDocument;
+        if (!doc) continue;
+        doc.documentElement.setAttribute("data-theme", t);
+        frames[i].contentWindow.dispatchEvent(new Event("edson-theme"));
+      } catch (e) {}
+    }
+    document.dispatchEvent(new Event("edson-theme"));
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest(".theme-switch button") : null;
+    if (!b) return;
+    apply(b.getAttribute("data-theme"), true);
+  });
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY && (e.newValue === "dark" || e.newValue === "paper")) apply(e.newValue, false);
+  });
+  paint();
 })();
 </script>
 </body>

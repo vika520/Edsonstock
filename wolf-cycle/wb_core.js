@@ -4,7 +4,17 @@ const D = JSON.parse(document.getElementById('DATA').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const C = {up:'#c0392b',down:'#16804e',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
-  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA'};
+  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA',
+  chart:'#081E38',chip:'#0C305A',bar:'rgba(176,204,228,.42)'};
+function syncTheme(){
+  const g = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const take = (key, name) => { const v = g(name); if(v) C[key] = v; };
+  take('up','--up'); take('down','--down'); take('accent','--gold');
+  take('line','--chart-line'); take('line2','--chart-line-strong');
+  take('chart','--chart'); take('chip','--chart-chip'); take('bar','--chart-bar'); take('white','--paper');
+  const ink = g('--chart-ink'); if(ink){ C.txt = ink; C.dim = ink; C.dim2 = ink; }
+}
+syncTheme();
 const CAT_COLOR = ['#4b9fea','#f0b429','#F4F1EA','#9b7cf0','#D9D2C5','#fdd071'];
 
 const f1 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1);
@@ -30,19 +40,20 @@ function CV(id){
   el.style.width = w+'px'; el.style.height = h+'px';
   const x = el.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
+  syncTheme();
   x.clearRect(0,0,w,h);
-  x.fillStyle = '#081E38';
+  x.fillStyle = C.chart;
   x.fillRect(0,0,w,h);
-  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
+  x.font = '11px '+getComputedStyle(document.body).fontFamily;
   return {x,w,h,el};
 }
 function txt(x,s,px,py,color,align,size){
   x.fillStyle = color||C.dim;
   x.textAlign = align||'left';
   x.textBaseline = 'middle';
-  if(size) x.font = size+'px "Noto Sans SC","PingFang SC",sans-serif';
+  if(size) x.font = size+'px '+getComputedStyle(document.body).fontFamily;
   x.fillText(s,px,py);
-  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
+  x.font = '11px '+getComputedStyle(document.body).fontFamily;
 }
 function hline(x,x1,x2,y,col,dash){
   x.save(); x.strokeStyle=col||C.line; x.lineWidth=1;
@@ -360,3 +371,8 @@ let rz;
 window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   const v=location.hash.slice(1); if(MODS[v]) MODS[v].draw();
 },180);});
+document.addEventListener('edson-theme',()=>{
+  syncTheme();
+  const v=(location.hash||'#wave').slice(1);
+  if(MODS[v]) MODS[v].draw();
+});

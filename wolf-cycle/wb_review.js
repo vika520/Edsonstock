@@ -82,7 +82,7 @@ function renderDetail(){
     h+='<div class="rv-sec"><div class="h"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+
        '<span class="t" style="font-size:12px;font-weight:700">'+esc(s.name)+'</span>'+
        '<span class="spacer" style="flex:1"></span>'+
-       '<span class="pill" style="background:'+(s.tone==='up'?'#c0392b22':s.tone==='down'?'#16804e22':'#4b9fea22')+
+       '<span class="pill" style="background:'+(s.tone==='up'?(C.up+'22'):s.tone==='down'?(C.down+'22'):'#4b9fea22')+
          ';color:'+(s.tone==='up'?C.up:s.tone==='down'?C.down:C.blue)+'">'+
          (s.tone==='up'?'偏强':s.tone==='down'?'偏弱':'中性')+'</span></div>'+
        '<div class="b"><div class="kpis">'+(s.kpis||[]).map(kpiChip).join('')+'</div>'+

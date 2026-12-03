@@ -34,7 +34,10 @@ def render(r):
     h = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',
          '<meta name="viewport" content="width=device-width,initial-scale=1">',
          '<title>%s · 每日复盘</title><style>%s</style></head><body><div class="wrap">' % (E(r["date"]), CSS)]
-    h.append('<div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div>')
+    h.append('<div class="toprow"><div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div>'
+             '<div class="theme-switch on-surface" role="group" aria-label="主题">'
+             '<button type="button" data-theme="paper">纸色</button>'
+             '<button type="button" data-theme="dark">暗黑</button></div></div>')
     h.append('<h1>%s</h1>' % E(r["title"]))
     h.append('<div class="meta">%s（%s）盘后 · 生成于 %s · 数据截止 %s · %s</div>' %
              (E(r["date"]), E(r["weekday"]), E(r["createdAt"][:16].replace("T", " ")),
@@ -91,7 +94,10 @@ def render(r):
     h.append('<ul>')
     h.extend('<li>%s</li>' % E(x) for x in (m.get("caveat") or []))
     h.append('</ul></div>')
-    import hosts  # 本地私有配置（不入库）
+    try:
+        import hosts  # 本地私有配置（不入库）；公开构建没有这份文件
+    except ImportError:
+        hosts = None
     # 产物中的链接写成占位符：公开仓库不含内网地址；本地部署时由 stage() 替换为真实站点 URL
     _site = "<NAS_HOST>"
     h.append('<div class="foot">本文件由 build_review.py / build_review_page.py 自动生成，可离线打开 / 打印。'

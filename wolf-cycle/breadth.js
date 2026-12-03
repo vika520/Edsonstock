@@ -20,8 +20,29 @@ function heat(v){ // 0 冷(蓝绿) → 1 热(红)
   const c=[0,1,2].map(k=>Math.round(S[i][1][k]+(S[i+1][1][k]-S[i][1][k])*t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
-const HAIR = 'rgba(176,204,228,.30)';
-const HAIR2 = 'rgba(176,204,228,.50)';
+function readChartTheme(){
+  const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  return {
+    chart:g('--chart')||'#081E38',
+    ink:g('--chart-ink')||'#D9D2C5',
+    line:g('--chart-line')||'rgba(176,204,228,.30)',
+    line2:g('--chart-line-strong')||'rgba(176,204,228,.50)',
+    cross:g('--chart-cross')||'rgba(176,204,228,.72)',
+    chip:g('--chart-chip')||'#0C305A',
+    mark:g('--chart-mark')||'#b7cfe4',
+    up:g('--up')||'#c0392b',
+    down:g('--down')||'#16804e',
+    fg:g('--paper')||'#F4F1EA'
+  };
+}
+let TH=readChartTheme();
+function useTheme(){TH=readChartTheme();return TH;}
+function hexA(hex,a){
+  const h=String(hex||'').replace('#','');
+  const n=parseInt(h.length===3?h.replace(/./g,c=>c+c):h,16);
+  if(!isFinite(n)) return hex;
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+}
 
 const S = {mode:'abs', thr:4000, streak:2, range:'3y',
            view:{start:0,end:N-1}, hover:-1, drag:null, geo:null, sig:null, ev:null};
@@ -106,6 +127,7 @@ function clampView(){
 /* ---------- 主图 ---------- */
 const CH=720;
 function draw(){
+  useTheme();
   const W=box.clientWidth-2,H=CH,dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   cv.style.width=W+'px';cv.style.height=H+'px';
@@ -129,44 +151,44 @@ function draw(){
   const YT=v=>tTop+tH-v/100*tH;
   S.geo={pad,plotW,mainH,bTop,bH,tTop,tH,X,Y,YB,YT,a,b,W,H};
 
-  ctx.fillStyle='#081E38';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=TH.chart;ctx.fillRect(0,0,W,H);
 
   // 网格 & 刻度
   ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textBaseline='middle';
-  ctx.strokeStyle=HAIR;ctx.lineWidth=1;
+  ctx.strokeStyle=TH.line;ctx.lineWidth=1;
   for(let g=0;g<=4;g++){
     const v=Math.exp(lgLo+(lgHi-lgLo)*g/4),y=Y(v);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
-    ctx.fillStyle='#D9D2C5';ctx.textAlign='left';ctx.fillText(fmt2(v),W-pad.r+10,y);
+    ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.fillText(fmt2(v),W-pad.r+10,y);
   }
   for(let g=0;g<=3;g++){
     const v=maxCnt*g/3,y=YB(v);
-    ctx.strokeStyle=HAIR;
+    ctx.strokeStyle=TH.line;
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
-    ctx.fillStyle='#D9D2C5';ctx.textAlign='left';ctx.fillText(fmt(v),W-pad.r+10,y);
+    ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.fillText(fmt(v),W-pad.r+10,y);
   }
   for(const v of [0,25,50,75,100]){
     const y=YT(v);
-    ctx.strokeStyle=v===50?HAIR2:HAIR;
+    ctx.strokeStyle=v===50?TH.line2:TH.line;
     ctx.setLineDash(v===50?[3,4]:[]);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
     ctx.setLineDash([]);
   }
-  ctx.fillStyle='#D9D2C5';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.textAlign='left';
   for(const v of [0,50,100]) ctx.fillText(v+'%',W-pad.r+10,YT(v));
 
   // 阈值线
   const thrY=S.mode==='abs'?YB(S.thr):null;
   if(thrY!==null){
-    ctx.strokeStyle='rgba(192,57,43,.55)';ctx.setLineDash([5,4]);
+    ctx.strokeStyle=hexA(TH.up,.55);ctx.setLineDash([5,4]);
     ctx.beginPath();ctx.moveTo(pad.l,thrY);ctx.lineTo(W-pad.r+4,thrY);ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle='#c0392b';ctx.textAlign='left';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
+    ctx.fillStyle=TH.up;ctx.textAlign='left';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
     ctx.fillText('冰点/沸点阈值 '+fmt(S.thr)+' 家',pad.l+5,thrY-8);
   }
   // 相对口径：动态阈值（按当日分母换算成家数）
   if(S.mode==='ratio'){
-    ctx.strokeStyle='rgba(192,57,43,.35)';ctx.beginPath();
+    ctx.strokeStyle=hexA(TH.up,.35);ctx.beginPath();
     for(let i=a;i<=b;i++){const y=YB(S.thr/100*denom(i));i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
     ctx.stroke();
   }
@@ -174,7 +196,7 @@ function draw(){
   // 情绪温度带的冰点/沸点底色
   for(let i=a;i<b;i++){
     const x1=X(i),x2=X(i+1);
-    if(S.sig.ice[i]){ctx.fillStyle='rgba(192,57,43,.13)';ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
+    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.13);ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
     else if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.10)';ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
   }
 
@@ -182,16 +204,16 @@ function draw(){
   for(const k of S.sig.dbl){
     if(k<a||k>b) continue;
     const x=X(k),w=Math.max(2,plotW/span*1.3);
-    ctx.fillStyle='rgba(192,57,43,.22)';ctx.fillRect(x-w/2,pad.t,w,mainH);
-    ctx.strokeStyle='rgba(255,90,80,.45)';ctx.lineWidth=1;
+    ctx.fillStyle=hexA(TH.up,.22);ctx.fillRect(x-w/2,pad.t,w,mainH);
+    ctx.strokeStyle=hexA(TH.up,.45);ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
-    ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(x,pad.t+2);ctx.lineTo(x-4,pad.t-5);ctx.lineTo(x+4,pad.t-5);ctx.closePath();ctx.fill();
+    ctx.fillStyle=TH.up;ctx.beginPath();ctx.moveTo(x,pad.t+2);ctx.lineTo(x-4,pad.t-5);ctx.lineTo(x+4,pad.t-5);ctx.closePath();ctx.fill();
   }
   const bw=Math.max(1,plotW/span);
   for(let i=a;i<=b;i++){
     const x=X(i);
     if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.8)';ctx.fillRect(x-bw/2,pad.t+mainH-7,bw,3);}
-    if(S.sig.ice[i]){ctx.fillStyle='rgba(192,57,43,.85)';ctx.fillRect(x-bw/2,pad.t+mainH-4,bw,3);}
+    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.85);ctx.fillRect(x-bw/2,pad.t+mainH-4,bw,3);}
   }
 
   // 主图：按情绪温度着色的上证曲线
@@ -211,17 +233,17 @@ function draw(){
     for(let i=a;i<=b;i++){const x=X(i),y=YB(D[key][i]);i===a?ctx.moveTo(x,y):ctx.lineTo(x,y);}
     ctx.stroke();
   };
-  drawLine('dn','#16804e');   // 绿=下跌
-  drawLine('up','#c0392b');   // 红=上涨
+  drawLine('dn',TH.down);   // 绿=下跌
+  drawLine('up',TH.up);   // 红=上涨
   // 总品种数（淡灰，显示分母扩容）
-  ctx.strokeStyle='#b7cfe4';ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
+  ctx.strokeStyle=TH.mark;ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
   ctx.beginPath();for(let i=a;i<=b;i++){const y=YB(D.tt[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}ctx.stroke();
   ctx.setLineDash([]);
   // 上涨家数 MA20：看情绪的趋势而不是逐日毛刺
   ctx.strokeStyle='rgba(235,242,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let i=a;i<=b;i++){const y=YB(MA_UP[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
   ctx.stroke();
-  ctx.fillStyle='#D9D2C5';ctx.textAlign='left';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
+  ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
   ctx.fillText('涨跌家数 · 红涨 / 绿跌 / 灰虚线=总品种 / 白线=上涨MA20',pad.l+5,bTop+11);
 
   // 副图2：情绪温度
@@ -236,28 +258,28 @@ function draw(){
   ctx.strokeStyle='rgba(235,242,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let i=a;i<=b;i++){const y=YT(MA_T[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
   ctx.stroke();
-  ctx.fillStyle='#D9D2C5';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
   ctx.fillText('情绪温度 = 上涨占比 · 白线=MA20',pad.l+5,tTop+11);
   if(S.mode==='ratio'){
     const y=YT((1-S.thr/100)*100);
-    ctx.strokeStyle='rgba(192,57,43,.5)';ctx.setLineDash([5,4]);
+    ctx.strokeStyle=hexA(TH.up,.5);ctx.setLineDash([5,4]);
     ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r+4,y);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#c0392b';ctx.textAlign='right';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
+    ctx.fillStyle=TH.up;ctx.textAlign='right';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
     ctx.fillText('冰点线 '+(100-S.thr)+'%',W-pad.r,y-7);
   }
 
   // 分区标题 & 分隔
-  ctx.fillStyle='#D9D2C5';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
   ctx.fillText('上证指数（对数）· 红带 = 双冰点',pad.l+5,pad.t+10);
-  ctx.strokeStyle=HAIR2;
+  ctx.strokeStyle=TH.line2;
   for(const y of [pad.t+mainH,bTop+bH]){ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();}
 
   // 时间轴
   const ticks=Math.max(3,Math.min(9,Math.floor(plotW/130)));
-  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.fillStyle='#D9D2C5';ctx.textBaseline='top';
+  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.fillStyle=TH.ink;ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i=Math.round(a+span*g/ticks),x=X(i);
-    ctx.strokeStyle=HAIR;ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
+    ctx.strokeStyle=TH.line;ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     const d=D.d[i],lab=d.slice(0,4)+'/'+d.slice(4,6);
     ctx.textAlign=g===0?'left':(g===ticks?'right':'center');
     ctx.fillText(lab,x,tTop+tH+7);
@@ -266,21 +288,21 @@ function draw(){
   // 十字光标
   if(S.hover>=a&&S.hover<=b){
     const i=S.hover,x=X(i),y=Y(D.px[i]);
-    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(176,204,228,.72)';ctx.lineWidth=1;
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=TH.cross;ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();ctx.restore();
-    ctx.fillStyle='#081E38';ctx.strokeStyle=heat(tone(i));ctx.lineWidth=2;
+    ctx.fillStyle=TH.chart;ctx.strokeStyle=heat(tone(i));ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.stroke();
     for(const yy of [YB(D.dn[i]),YB(D.up[i]),YT(temp(i))]){
       ctx.beginPath();ctx.arc(x,yy,3,0,Math.PI*2);ctx.fillStyle=heat(tone(i));ctx.fill();
     }
-    ctx.fillStyle='#0C305A';ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
-    ctx.fillStyle='#F4F1EA';ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillStyle=TH.chip;ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
+    ctx.fillStyle=TH.fg;ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.fillText(fmt2(D.px[i]),W-pad.r+10,y);
     const dl=dstr(D.d[i]),dw=78;
     const dx=Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2));
-    ctx.fillStyle='#0C305A';ctx.fillRect(dx,tTop+tH+2,dw,17);
-    ctx.fillStyle='#F4F1EA';ctx.textAlign='center';ctx.fillText(dl,dx+dw/2,tTop+tH+11);
+    ctx.fillStyle=TH.chip;ctx.fillRect(dx,tTop+tH+2,dw,17);
+    ctx.fillStyle=TH.fg;ctx.textAlign='center';ctx.fillText(dl,dx+dw/2,tTop+tH+11);
   }
 }
 
@@ -296,7 +318,7 @@ function showTip(px,py){
   tip.innerHTML=
     `<div class="d">${dstr(D.d[i])}　${['周日','周一','周二','周三','周四','周五','周六'][dObj(D.d[i]).getDay()]}</div>`+
     `<div class="r"><span>上证收盘</span><b class="mono">${fmt2(D.px[i])}</b></div>`+
-    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?'#c0392b':'#16804e'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
+    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?TH.up:TH.down}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
     `<div class="hr"></div>`+
     `<div class="r"><span>上涨家数</span><b class="mono" style="color:#c0392b">${fmt(D.up[i])}</b></div>`+
     `<div class="r"><span>下跌家数</span><b class="mono" style="color:#16804e">${fmt(D.dn[i])}</b></div>`+
@@ -309,10 +331,11 @@ function showTip(px,py){
   tip.style.top=Math.max(6,Math.min(CH-th-6,py-th/2))+'px';
 }
 function drawHist(){
+  useTheme();
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const W=hcv.clientWidth||420,H=210;
   hcv.width=W*dpr;hcv.height=H*dpr;hctx.setTransform(dpr,0,0,dpr,0,0);
-  hctx.fillStyle='#081E38';hctx.fillRect(0,0,W,H);
+  hctx.fillStyle=TH.chart;hctx.fillRect(0,0,W,H);
   const vals=S.ev.ev[5].vals, all=[];
   for(let i=0;i+5<N;i++) all.push(fwd(i,5));
   if(vals.length<3) return;
@@ -321,27 +344,27 @@ function drawHist(){
   const be=bin(vals),ba=bin(all);
   const pad={l:34,r:12,t:26,b:26},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
   const mx=Math.max(...be,...ba)*1.12;
-  hctx.strokeStyle=HAIR;
+  hctx.strokeStyle=TH.line;
   for(let g=0;g<=3;g++){const y=pad.t+ph*g/3;hctx.beginPath();hctx.moveTo(pad.l,y+.5);hctx.lineTo(W-pad.r,y+.5);hctx.stroke();}
   const bwid=pw/NB;
   for(let k=0;k<NB;k++){
     const x=pad.l+k*bwid,y=pad.t+ph-be[k]/mx*ph;
-    hctx.fillStyle='rgba(192,57,43,.62)';hctx.fillRect(x+1,y,bwid-2,pad.t+ph-y);
+    hctx.fillStyle=hexA(TH.up,.62);hctx.fillRect(x+1,y,bwid-2,pad.t+ph-y);
   }
-  hctx.strokeStyle='#b7cfe4';hctx.lineWidth=1.6;hctx.beginPath();
+  hctx.strokeStyle=TH.mark;hctx.lineWidth=1.6;hctx.beginPath();
   for(let k=0;k<NB;k++){
     const x=pad.l+(k+.5)*bwid,y=pad.t+ph-ba[k]/mx*ph;
     k===0?hctx.moveTo(x,y):hctx.lineTo(x,y);
   }
   hctx.stroke();
-  hctx.strokeStyle=HAIR2;hctx.beginPath();
+  hctx.strokeStyle=TH.line2;hctx.beginPath();
   const zx=pad.l+(0-lo)/(hi-lo)*pw;hctx.moveTo(zx,pad.t);hctx.lineTo(zx,pad.t+ph);hctx.stroke();
-  hctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle='#D9D2C5';hctx.textAlign='center';hctx.textBaseline='top';
+  hctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle=TH.ink;hctx.textAlign='center';hctx.textBaseline='top';
   for(const v of [-10,-5,0,5,10]) hctx.fillText((v>0?'+':'')+v+'%',pad.l+(v-lo)/(hi-lo)*pw,pad.t+ph+6);
-  hctx.textAlign='left';hctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle='#D9D2C5';
+  hctx.textAlign='left';hctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle=TH.ink;
   hctx.fillText('T+5 收益分布（频率）',pad.l-26,7);
-  hctx.fillStyle='#c0392b';hctx.fillText('■ 双冰点',pad.l+120,7);
-  hctx.fillStyle='#b7cfe4';hctx.fillText('— 全样本',pad.l+190,7);
+  hctx.fillStyle=TH.up;hctx.fillText('■ 双冰点',pad.l+120,7);
+  hctx.fillStyle=TH.mark;hctx.fillText('— 全样本',pad.l+190,7);
 }
 function updatePanels(){
   const i=N-1, t=temp(i), sig=S.sig, ev=S.ev;
@@ -452,6 +475,7 @@ cv.addEventListener('wheel',e=>{
   clampView();draw();
 },{passive:false});
 window.addEventListener('resize',()=>{draw();drawHist();});
+window.addEventListener('edson-theme',()=>{draw();drawHist();});
 $('#thrVal').textContent='4000';
 setRange();refresh();
 })();

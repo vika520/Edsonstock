@@ -55,7 +55,7 @@ function drawWindow(){
   vline(x,g.T,g.B,X(e.i),'#f0b42999',[3,3]);
   for(let i=s;i<=t;i++){
     const bx=X(i)-bw*0.34, by=YA(M.a[i]), bh=g.B-by;
-    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?'#c0392b99':'#16804e99');
+    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?(C.up+'99'):(C.down+'99'));
     rect(x,bx,by,Math.max(1,bw*0.68),bh,col);
   }
   const maPts=[];for(let i=s;i<=t;i++) if(M.ma20[i]!=null)maPts.push([X(i),YA(M.ma20[i])]);
@@ -115,7 +115,7 @@ function drawOverview(){
   const bw=Math.max(0.7,g.W/n*0.8);
   for(let i=s;i<N;i+=step){
     const y=YA(M.a[i]);
-    rect(x,X(i)-bw/2,y,bw,g.B-y,'rgba(176,204,228,.42)');
+    rect(x,X(i)-bw/2,y,bw,g.B-y,C.bar);
   }
   const mp=[];for(let i=s;i<N;i+=step) if(M.ma20[i]!=null)mp.push([X(i),YA(M.ma20[i])]);
   poly(x,mp,C.accent,1.2);

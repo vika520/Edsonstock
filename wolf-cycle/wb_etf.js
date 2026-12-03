@@ -104,7 +104,7 @@ function drawToday(){
   vline(x,g.T,g.B,X(1),C.accent,[3,3]);
   rows.forEach((e,i)=>{
     const y=g.T+i*bh+bh*0.2,h=bh*0.6;
-    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?'#c0392b':'#16804e')+'bb');
+    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?C.up:C.down)+'bb');
     txt(x,e.name,g.L-7,y+h/2,e.core?C.txt:C.dim,'right');
     txt(x,f2(e.vr)+'×',X(e.vr)+5,y+h/2,C.txt,'left');
     txt(x,f1(e.amt)+'亿',g.L+g.W+6,y+h/2,C.dim2,'right');
