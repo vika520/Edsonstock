@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background-color:var(--paper);color:var(--ink);font-family:var(--font-body)}
 body{font-size:var(--fs-ui);line-height:1.5}
-.app{max-width:1680px;margin:0 auto;padding:0 28px 56px}
+.app{width:100%;margin:0;padding:0 28px 56px}
 .mono{font-family:var(--font-num);font-variant-numeric:tabular-nums lining-nums}
 .topbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;
   margin:0 -28px 8px;padding:22px 28px 18px;background:var(--navy);color:var(--paper);min-height:96px}
@@ -65,7 +65,10 @@ canvas{display:block;cursor:crosshair}
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .metric .s{font-size:12px;color:var(--muted);margin-top:4px}
 .notes{background:transparent;border:0;border-top:1px solid var(--hairline);border-radius:0;
-  padding:28px 0 8px;font-size:15px;line-height:1.75;color:var(--ink);max-width:72ch}
+  padding:28px 0 8px;font-size:15px;line-height:1.75;color:var(--ink);
+  column-width:68ch;column-gap:48px}
+.notes h3{break-after:avoid-column}
+.notes p,.notes .foot{break-inside:avoid-column}
 .notes h3{font-family:var(--font-display);font-size:1.2rem;color:var(--ink);margin:0 0 8px;font-weight:600}
 .notes h3:not(:first-child){margin-top:28px}
 .notes h3::after{content:"";display:block;width:28px;height:2px;margin-top:8px;background:var(--gold)}
