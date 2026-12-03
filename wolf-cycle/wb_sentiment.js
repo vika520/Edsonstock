@@ -24,8 +24,7 @@ function dec(){
     '<span style="color:#5C6570">晋级率＝今日连板家数 / 昨日涨停家数。涨停 / 连板 / 晋级率已用同花顺历史接口按日回补 <b>'+
     HR.length+'</b> 个交易日（下方两张图）；炸板率、跌停家数因东财 date 参数失效、同花顺无对应历史池、'+
     '逐股缓存无最高价，<b>确实无法回补</b>，仍只有当日快照，不插值、不伪造。</span>';
-  XDEC('ST_DEC','今日结构判读 · 短线情绪',level,tone,body,
-    ['<span class="tag real">涨跌停池真实</span>','<span class="tag proxy">晋级率需累积</span>','<span class="tag na">非投资建议</span>']);
+  XDEC('ST_DEC','今日结构判读 · 短线情绪',level,tone,body);
 }
 function kpi(){
   XKPI('ST_KPI',[

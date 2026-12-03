@@ -454,8 +454,7 @@ function drawInfo(){
   const cv=covOf(S.tf);
   const curN=S.ev.filter(e=>e.cur).length;
   $('#WY_INFO').innerHTML=
-    '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span><span class="spacer"></span>'+
-    '<span class="tag proxy">结构解读，非交易信号</span></div>'+
+    '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
     '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+(S.invalid?C.down:(S.phaseCode==='D'?C.up:C.accent))+';margin-top:6px">'+esc(S.phase)+'</div>'+

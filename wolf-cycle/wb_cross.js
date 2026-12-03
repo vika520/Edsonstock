@@ -22,8 +22,7 @@ function dec(){
     '跨市场读数只用于给 A 股当日结构补一层外部语境，<b>不能当成 A 股次日方向的领先信号</b>。<br>'+
     '<span style="color:#5C6570">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
     '因此这不是同步快照，也不是盘中实时数据。</span>';
-  XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body,
-    ['<span class="tag real">外盘 / 汇率 / 中债真实</span>','<span class="tag proxy">跨时区</span>','<span class="tag na">非盘中实时</span>']);
+  XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body);
 }
 function kpi(){
   XKPI('CR_KPI',[

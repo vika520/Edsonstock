@@ -27,8 +27,7 @@ function dec(){
     '<span style="color:#5C6570">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
     '（东财行业估值报表，127 个行业，2017 年起可回溯）；注意该序列与上方 KPI 的 219 个二级行业板块口径不同，'+
     '<b>绝对值不可直接比较，只看趋势</b>。</span>';
-  XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body,
-    ['<span class="tag real">行业 PE 真实</span>','<span class="tag proxy">预期修正为代理</span>','<span class="tag na">横截面口径</span>']);
+  XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body);
 }
 function kpi(){
   XKPI('VA_KPI',[

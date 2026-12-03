@@ -108,9 +108,7 @@ function drawKpi(){
 
 /* ---------- 判读卡：档位 / 通道 / 建议（数值全锁定） ---------- */
 function drawDec(){
-  let h='<div class="card-h"><span class="t">当日档位判读 · '+esc(dtFmt(SNAP.asof))+'</span>'+
-    '<span class="spacer"></span><span class="tag blue">数值已锁定 · 页面只读</span>'+
-    '<span class="tag proxy">固定口径，不做参数寻优</span></div><div class="card-b">';
+  let h='<div class="card-h"><span class="t">当日档位判读 · '+esc(dtFmt(SNAP.asof))+'</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px">'+
     '<span style="font:600 27px Noto Sans SC,sans-serif;color:var(--accent)">'+esc(raw(SNAP.tier))+'</span>'+
     '<span style="font-size:12px;color:var(--dim)">ERP '+raw(SNAP.erp)+' 位于全样本 '+raw(SNAP.historyPercentile)+'% 分位</span>'+

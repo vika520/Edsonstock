@@ -26,8 +26,7 @@ function XKPI(id, items) {
 function XDEC(id, title, level, tone, body, tags) {
   const el = document.getElementById(id); if (!el) return;
   el.innerHTML =
-    '<div class="card-h"><span class="t">' + title + '</span><span class="spacer"></span>' +
-    (tags || []).join(' ') + '</div>' +
+    '<div class="card-h"><span class="t">' + title + '</span></div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
     '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
     '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +

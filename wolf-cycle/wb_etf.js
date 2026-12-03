@@ -57,10 +57,7 @@ function verdict(){
     '腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；东财 <span class="mono">RPT_FUND_ETFLIST</span> 的 DEC_TOTALSHARE 也只是当前快照。'+
     '因此只能从 2026-11-13 起逐日累积，<b>不插值、不伪造回补</b>。<br>'+
     '<span style="color:#5C6570">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
-  $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span>'+
-    '<span class="spacer"></span><span class="tag real">日度量价 '+N+' 日真实</span>'+
-    '<span class="tag real">季度申赎真实</span><span class="tag proxy">日度份额为估计</span>'+
-    '<span class="tag na">日度官方份额历史不可得</span></div>'+
+  $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span></div>'+
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
     '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">判定结论</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+tone+';margin-top:7px;line-height:1.45">'+level+'</div>'+

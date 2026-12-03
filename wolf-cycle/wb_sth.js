@@ -83,8 +83,7 @@ function dec(){
         '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+(f60.sig?'<b style="color:'+C.accent+'">60日显著</b>':'<b>均不显著</b>')+
         '。注意：−2σ 是逆势信号，持续阴跌中会连续触发连续失效（2026-09 宁德即为例）。'
       : '样本不足');
-  XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body,
-    ['<span class="tag real">新浪日线/东财股本真实</span>','<span class="tag proxy">筹码分布为模型推算</span>','<span class="tag na">非链上可验证口径</span>']);
+  XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body);
 }
 function kpi(){
   const s=SNAP[CUR]||{}, t=T();
