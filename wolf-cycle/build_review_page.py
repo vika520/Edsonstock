@@ -36,7 +36,7 @@ def render(r):
          '<title>%s · 每日复盘</title><style>%s</style></head><body><div class="wrap">' % (E(r["date"]), CSS)]
     h.append('<div class="toprow"><div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div>'
              '<div class="theme-switch on-surface" role="group" aria-label="主题">'
-             '<button type="button" data-theme="paper">纸色</button>'
+             '<button type="button" data-theme="paper">军蓝</button>'
              '<button type="button" data-theme="dark">暗黑</button></div></div>')
     h.append('<h1>%s</h1>' % E(r["title"]))
     h.append('<div class="meta">%s（%s）盘后 · 生成于 %s · 数据截止 %s · %s</div>' %
