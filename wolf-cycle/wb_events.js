@@ -23,8 +23,7 @@ function dec(){
     '龙虎榜只说明个股达到交易所异动阈值，公开的是席位成交金额，<b>不能识别买方身份或资金性质</b>。<br>'+
     '<span style="color:#5C6570">本栏三类事件均为公开披露的真实数据，但都属于「条件」而非「因果」：'+
     '事件日前后收益分布在本工作台未做样本外因果检验，不据此给方向判断。</span>';
-  XDEC('EV_DEC','今日结构判读 · 筹码供给',level,tone,body,
-    ['<span class="tag real">解禁 / 龙虎榜真实</span>','<span class="tag na">无 Level-2</span>','<span class="tag proxy">事件≠因果</span>']);
+  XDEC('EV_DEC','今日结构判读 · 筹码供给',level,tone,body);
 }
 function kpi(){
   const cap=U.reduce((s,x)=>s+(xnum(x.cap)||0),0);

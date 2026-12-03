@@ -256,25 +256,25 @@ const B=(()=>{
 /* ---- 导航 ---- */
 const MODS={};
 const HEAD={
-  wave:['VIEW 01','狼波周期指数',['<span class="tag real">指数日线真实</span>','<span class="tag proxy">公式为等价复刻</span>']],
-  breadth:['VIEW 04','双冰点情绪',['<span class="tag real">涨跌家数真实</span>','<span class="tag proxy">阈值口径可切换</span>']],
-  rotate:['VIEW 14','板块轮动',['<span class="tag real">板块快照真实</span>','<span class="tag proxy">周度动量为代理</span>']],
-  volume:['VIEW 09','放量信号',['<span class="tag real">成交额真实</span>','<span class="tag proxy">事件研究含样本重叠</span>']],
-  etf:['VIEW 10','ETF 日度申赎',['<span class="tag real">季度申赎真实</span>','<span class="tag proxy">日度份额为估计</span>','<span class="tag na">不做买方身份归因</span>']],
-  daily:['VIEW 11','日度全景',['<span class="tag real">成交额真实</span>','<span class="tag proxy">净流入为代理</span>']],
-  wyckoff:['VIEW 02','威科夫吸筹结构',['<span class="tag real">多周期 K 线真实</span>','<span class="tag proxy">事件为算法标注</span>']],
-  sth:['VIEW 03','STH 成本基础',['<span class="tag real">日线与股本真实</span>','<span class="tag proxy">筹码分布为模型推算</span>','<span class="tag na">非链上可验证口径</span>']],
-  mom:['VIEW 08','散户反向指数',['<span class="tag real">股吧帖子真实</span>','<span class="tag proxy">词库判定为规则近似</span>','<span class="tag na">历史不可回补</span>']],
-  flow:['VIEW 05','市场宽度与拥挤度',['<span class="tag real">逐股日线全市场</span>','<span class="tag real">TMT 行业成交额真实</span>','<span class="tag na">非真实资金流</span>']],
-  erp:['VIEW 15','股债利差(ERP)区间',['<span class="tag blue">数值锁定只读</span>','<span class="tag real">PE / 国债 / 指数真实</span>','<span class="tag na">不构成投资建议</span>']],
-  derivatives:['VIEW 12','衍生品 / 对冲压力',['<span class="tag real">中金所行情真实</span>','<span class="tag real">会员持仓真实</span>','<span class="tag na">IV / skew 未接入</span>']],
-  leverage:['VIEW 13','杠杆与真实资金',['<span class="tag real">两融全历史真实</span>','<span class="tag real">ETF 季度申赎真实</span>','<span class="tag proxy">T+1 披露</span>']],
-  sentiment:['VIEW 06','短线情绪与连板',['<span class="tag real">涨跌停池真实</span>','<span class="tag real">涨停/连板已回补 250 日</span>','<span class="tag na">炸板率历史不可得</span>']],
-  vix:['VIEW 07','波动率与恐慌指数',['<span class="tag real">中金所结算价真实</span>','<span class="tag proxy">自编 EdsonVIX · 方法同 CBOE</span>','<span class="tag na">非官方复刻</span>']],
-  valuation:['VIEW 16','行业估值与预期修正',['<span class="tag real">行业 PE 真实</span>','<span class="tag proxy">预期修正为业绩预告代理</span>']],
-  events:['VIEW 17','筹码供给与事件',['<span class="tag real">解禁 / 龙虎榜真实</span>','<span class="tag na">无 Level-2 委托</span>']],
-  cross:['VIEW 18','跨市场与宏观',['<span class="tag real">外盘 / 汇率 / 中债真实</span>','<span class="tag proxy">非盘中实时</span>']],
-  review:['VIEW 19','每日复盘',['<span class="tag real">九栏数据同源</span>','<span class="tag proxy">固定规则生成</span>','<span class="tag na">非投资建议</span>']],
+  wave:['VIEW 01','狼波周期指数',[]],
+  breadth:['VIEW 04','双冰点情绪',[]],
+  rotate:['VIEW 14','板块轮动',[]],
+  volume:['VIEW 09','放量信号',[]],
+  etf:['VIEW 10','ETF 日度申赎',[]],
+  daily:['VIEW 11','日度全景',[]],
+  wyckoff:['VIEW 02','威科夫吸筹结构',[]],
+  sth:['VIEW 03','STH 成本基础',[]],
+  mom:['VIEW 08','散户反向指数',[]],
+  flow:['VIEW 05','市场宽度与拥挤度',[]],
+  erp:['VIEW 15','股债利差(ERP)区间',[]],
+  derivatives:['VIEW 12','衍生品 / 对冲压力',[]],
+  leverage:['VIEW 13','杠杆与真实资金',[]],
+  sentiment:['VIEW 06','短线情绪与连板',[]],
+  vix:['VIEW 07','波动率与恐慌指数',[]],
+  valuation:['VIEW 16','行业估值与预期修正',[]],
+  events:['VIEW 17','筹码供给与事件',[]],
+  cross:['VIEW 18','跨市场与宏观',[]],
+  review:['VIEW 19','每日复盘',[]],
 };
 /* ---- 动态栏目顺序 ----------------------------------------------------
    VIEW_ORDER 由 build_workbench.py 从 views.json 注入。
@@ -340,7 +340,6 @@ function switchView(v){
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='V_'+v));
   const h=HEAD[v];
   $('#HD_EYEBROW').textContent=h[0]; $('#HD_TITLE').textContent=h[1];
-  $('#HD_TAGS').innerHTML=h[2].join(' ');
   if(v==='wave'||v==='breadth'){
     if(!frameLoaded[v]){ $('#FRAME_'+v).srcdoc=b64Html(PAGE_B64[v]); frameLoaded[v]=1; }
   }else if(MODS[v]){
@@ -411,8 +410,7 @@ function XKPI(id, items) {
 function XDEC(id, title, level, tone, body, tags) {
   const el = document.getElementById(id); if (!el) return;
   el.innerHTML =
-    '<div class="card-h"><span class="t">' + title + '</span><span class="spacer"></span>' +
-    (tags || []).join(' ') + '</div>' +
+    '<div class="card-h"><span class="t">' + title + '</span></div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
     '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
     '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +
@@ -990,10 +988,7 @@ function verdict(){
     '腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；东财 <span class="mono">RPT_FUND_ETFLIST</span> 的 DEC_TOTALSHARE 也只是当前快照。'+
     '因此只能从 2026-11-13 起逐日累积，<b>不插值、不伪造回补</b>。<br>'+
     '<span style="color:#5C6570">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
-  $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span>'+
-    '<span class="spacer"></span><span class="tag real">日度量价 '+N+' 日真实</span>'+
-    '<span class="tag real">季度申赎真实</span><span class="tag proxy">日度份额为估计</span>'+
-    '<span class="tag na">日度官方份额历史不可得</span></div>'+
+  $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span></div>'+
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
     '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">判定结论</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+tone+';margin-top:7px;line-height:1.45">'+level+'</div>'+
@@ -1836,8 +1831,7 @@ function drawInfo(){
   const cv=covOf(S.tf);
   const curN=S.ev.filter(e=>e.cur).length;
   $('#WY_INFO').innerHTML=
-    '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span><span class="spacer"></span>'+
-    '<span class="tag proxy">结构解读，非交易信号</span></div>'+
+    '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
     '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+(S.invalid?C.down:(S.phaseCode==='D'?C.up:C.accent))+';margin-top:6px">'+esc(S.phase)+'</div>'+
@@ -2205,8 +2199,7 @@ function drawDec(){
   const names=['Up/Down 量比','NH% (60日)','麦克莱伦合计','TRIN 反向','小盘相对强度'];
   const state=cw==null?'样本不足':(cw>=75?'偏拥挤 / 一致性过强':cw>=55?'温和偏热':cw>=45?'中性':cw>25?'温和偏冷':'偏冷清 / 广度低迷');
   const col=cw==null?C.dim:(cw>=75?C.up:cw<=25?C.down:C.accent);
-  let h='<div class="card-h"><span class="t">当日结构判读 · '+dateFmt(Q.d[i])+'</span><span class="spacer"></span>'+
-    '<span class="tag proxy">分位为扩展窗口（只用历史，无未来函数）</span></div><div class="card-b">';
+  let h='<div class="card-h"><span class="t">当日结构判读 · '+dateFmt(Q.d[i])+'</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">'+
     '<span style="font:600 26px Noto Sans SC,sans-serif;color:'+col+'">'+(cw==null?'—':f1(cw))+'</span>'+
     '<span style="font-size:13px;color:'+col+'">'+state+'</span>'+
@@ -2782,9 +2775,7 @@ function drawKpi(){
 
 /* ---------- 判读卡：档位 / 通道 / 建议（数值全锁定） ---------- */
 function drawDec(){
-  let h='<div class="card-h"><span class="t">当日档位判读 · '+esc(dtFmt(SNAP.asof))+'</span>'+
-    '<span class="spacer"></span><span class="tag blue">数值已锁定 · 页面只读</span>'+
-    '<span class="tag proxy">固定口径，不做参数寻优</span></div><div class="card-b">';
+  let h='<div class="card-h"><span class="t">当日档位判读 · '+esc(dtFmt(SNAP.asof))+'</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px">'+
     '<span style="font:600 27px Noto Sans SC,sans-serif;color:var(--accent)">'+esc(raw(SNAP.tier))+'</span>'+
     '<span style="font-size:12px;color:var(--dim)">ERP '+raw(SNAP.erp)+' 位于全样本 '+raw(SNAP.historyPercentile)+'% 分位</span>'+
@@ -3109,8 +3100,7 @@ function dec(){
         '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+(f60.sig?'<b style="color:'+C.accent+'">60日显著</b>':'<b>均不显著</b>')+
         '。注意：−2σ 是逆势信号，持续阴跌中会连续触发连续失效（2026-09 宁德即为例）。'
       : '样本不足');
-  XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body,
-    ['<span class="tag real">新浪日线/东财股本真实</span>','<span class="tag proxy">筹码分布为模型推算</span>','<span class="tag na">非链上可验证口径</span>']);
+  XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body);
 }
 function kpi(){
   const s=SNAP[CUR]||{}, t=T();
@@ -3339,8 +3329,7 @@ function dec(){
     '<span style="color:#5C6570">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
     '越低＝散户沉默，历史上更接近底部区域。<b>这是研究性观察指标，不是买卖指令</b>——'+
     '关键词规则为 v0.1 可读基线，未经充分实证验证，请与狼波/STH/EdsonVIX 合读。';
-  XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body,
-    ['<span class="tag real">股吧帖子真实</span>','<span class="tag proxy">词库判定为规则近似</span>','<span class="tag na">历史不可回补</span>']);
+  XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body);
 }
 function kpi(){
   const last=M.latest||{}, s=last.sectors||{};
@@ -3462,8 +3451,7 @@ function dec(){
     ((rank.net||0)<0?C.down:C.up)+'">'+((rank.net||0)>0?'+':'')+xf0(rank.net)+' 手</b>。'+
     '这是会员排名口径，不含全市场账户，也不代表方向预测。<br>'+
     '<span style="color:#5C6570">真实隐含波动率 IV / IV skew 需要期权定价与市场报价，中金所 XML 只有 delta、结算价与持仓，本栏<b>未接入 IV，不做推算冒充</b>。</span>';
-  XDEC('DV_DEC','今日结构判读 · '+dateFmt(dates[dates.length-1]||''),level,tone,body,
-    ['<span class="tag real">中金所真实</span>','<span class="tag na">IV 未接入</span>']);
+  XDEC('DV_DEC','今日结构判读 · '+dateFmt(dates[dates.length-1]||''),level,tone,body);
 }
 const OPT_NAME={IO:'沪深300',HO:'上证50',MO:'中证1000'};
 
@@ -3588,8 +3576,7 @@ function dec(){
     '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
     '交易所公布的日度申赎份额无免费公开源；第 07 栏的日度份额为量价反推估计，两者不可混用，'+
     '也不做任何「国家队」买方归因。</span>';
-  XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body,
-    ['<span class="tag real">两融真实</span>','<span class="tag proxy">T+1 披露</span>','<span class="tag na">无买方识别</span>']);
+  XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body);
 }
 function kpi(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];
@@ -3696,8 +3683,7 @@ function dec(){
     '<span style="color:#5C6570">晋级率＝今日连板家数 / 昨日涨停家数。涨停 / 连板 / 晋级率已用同花顺历史接口按日回补 <b>'+
     HR.length+'</b> 个交易日（下方两张图）；炸板率、跌停家数因东财 date 参数失效、同花顺无对应历史池、'+
     '逐股缓存无最高价，<b>确实无法回补</b>，仍只有当日快照，不插值、不伪造。</span>';
-  XDEC('ST_DEC','今日结构判读 · 短线情绪',level,tone,body,
-    ['<span class="tag real">涨跌停池真实</span>','<span class="tag proxy">晋级率需累积</span>','<span class="tag na">非投资建议</span>']);
+  XDEC('ST_DEC','今日结构判读 · 短线情绪',level,tone,body);
 }
 function kpi(){
   XKPI('ST_KPI',[
@@ -3825,8 +3811,7 @@ function dec(){
       ? '历史触发 '+xf0(causal.entries||0)+' 次，其后 5 日胜率 '+xf(c5.winRate,1)+'%（基准 '+xf(c5.baseline,1)+'%，p='+c5.p+'）、20 日 '+xf(c20.winRate,1)+'%（p='+c20.p+'）'+
         (c20.sig?'<b style="color:'+C.accent+'">20 日显著</b>':'<b>均不显著</b>——恐慌见底反弹在本样本不构成可靠规律')
       : '样本不足或序列过短');
-  XDEC('VX_DEC','恐慌指数判读 · '+dateFmt(last.date||''),level,tone,body,
-    ['<span class="tag real">中金所结算价真实</span>','<span class="tag proxy">自编指数 · 方法同 CBOE</span>','<span class="tag na">非官方 iVIX 复刻</span>']);
+  XDEC('VX_DEC','恐慌指数判读 · '+dateFmt(last.date||''),level,tone,body);
 }
 function kpi(){
   const last=rows[rows.length-1]||{}, io=last.IO||{};
@@ -3949,8 +3934,7 @@ function dec(){
     '<span style="color:#5C6570">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
     '（东财行业估值报表，127 个行业，2017 年起可回溯）；注意该序列与上方 KPI 的 219 个二级行业板块口径不同，'+
     '<b>绝对值不可直接比较，只看趋势</b>。</span>';
-  XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body,
-    ['<span class="tag real">行业 PE 真实</span>','<span class="tag proxy">预期修正为代理</span>','<span class="tag na">横截面口径</span>']);
+  XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body);
 }
 function kpi(){
   XKPI('VA_KPI',[
@@ -4060,8 +4044,7 @@ function dec(){
     '龙虎榜只说明个股达到交易所异动阈值，公开的是席位成交金额，<b>不能识别买方身份或资金性质</b>。<br>'+
     '<span style="color:#5C6570">本栏三类事件均为公开披露的真实数据，但都属于「条件」而非「因果」：'+
     '事件日前后收益分布在本工作台未做样本外因果检验，不据此给方向判断。</span>';
-  XDEC('EV_DEC','今日结构判读 · 筹码供给',level,tone,body,
-    ['<span class="tag real">解禁 / 龙虎榜真实</span>','<span class="tag na">无 Level-2</span>','<span class="tag proxy">事件≠因果</span>']);
+  XDEC('EV_DEC','今日结构判读 · 筹码供给',level,tone,body);
 }
 function kpi(){
   const cap=U.reduce((s,x)=>s+(xnum(x.cap)||0),0);
@@ -4138,8 +4121,7 @@ function dec(){
     '跨市场读数只用于给 A 股当日结构补一层外部语境，<b>不能当成 A 股次日方向的领先信号</b>。<br>'+
     '<span style="color:#5C6570">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
     '因此这不是同步快照，也不是盘中实时数据。</span>';
-  XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body,
-    ['<span class="tag real">外盘 / 汇率 / 中债真实</span>','<span class="tag proxy">跨时区</span>','<span class="tag na">非盘中实时</span>']);
+  XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body);
 }
 function kpi(){
   XKPI('CR_KPI',[

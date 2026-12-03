@@ -40,8 +40,7 @@ function dec(){
       ? '历史触发 '+xf0(causal.entries||0)+' 次，其后 5 日胜率 '+xf(c5.winRate,1)+'%（基准 '+xf(c5.baseline,1)+'%，p='+c5.p+'）、20 日 '+xf(c20.winRate,1)+'%（p='+c20.p+'）'+
         (c20.sig?'<b style="color:'+C.accent+'">20 日显著</b>':'<b>均不显著</b>——恐慌见底反弹在本样本不构成可靠规律')
       : '样本不足或序列过短');
-  XDEC('VX_DEC','恐慌指数判读 · '+dateFmt(last.date||''),level,tone,body,
-    ['<span class="tag real">中金所结算价真实</span>','<span class="tag proxy">自编指数 · 方法同 CBOE</span>','<span class="tag na">非官方 iVIX 复刻</span>']);
+  XDEC('VX_DEC','恐慌指数判读 · '+dateFmt(last.date||''),level,tone,body);
 }
 function kpi(){
   const last=rows[rows.length-1]||{}, io=last.IO||{};

@@ -26,8 +26,7 @@ function dec(){
     '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
     '交易所公布的日度申赎份额无免费公开源；第 07 栏的日度份额为量价反推估计，两者不可混用，'+
     '也不做任何「国家队」买方归因。</span>';
-  XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body,
-    ['<span class="tag real">两融真实</span>','<span class="tag proxy">T+1 披露</span>','<span class="tag na">无买方识别</span>']);
+  XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body);
 }
 function kpi(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];

@@ -208,8 +208,7 @@ function drawDec(){
   const names=['Up/Down 量比','NH% (60日)','麦克莱伦合计','TRIN 反向','小盘相对强度'];
   const state=cw==null?'样本不足':(cw>=75?'偏拥挤 / 一致性过强':cw>=55?'温和偏热':cw>=45?'中性':cw>25?'温和偏冷':'偏冷清 / 广度低迷');
   const col=cw==null?C.dim:(cw>=75?C.up:cw<=25?C.down:C.accent);
-  let h='<div class="card-h"><span class="t">当日结构判读 · '+dateFmt(Q.d[i])+'</span><span class="spacer"></span>'+
-    '<span class="tag proxy">分位为扩展窗口（只用历史，无未来函数）</span></div><div class="card-b">';
+  let h='<div class="card-h"><span class="t">当日结构判读 · '+dateFmt(Q.d[i])+'</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">'+
     '<span style="font:600 26px Noto Sans SC,sans-serif;color:'+col+'">'+(cw==null?'—':f1(cw))+'</span>'+
     '<span style="font-size:13px;color:'+col+'">'+state+'</span>'+

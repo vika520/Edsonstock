@@ -37,8 +37,7 @@ function dec(){
     '<span style="color:#5C6570">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
     '越低＝散户沉默，历史上更接近底部区域。<b>这是研究性观察指标，不是买卖指令</b>——'+
     '关键词规则为 v0.1 可读基线，未经充分实证验证，请与狼波/STH/EdsonVIX 合读。';
-  XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body,
-    ['<span class="tag real">股吧帖子真实</span>','<span class="tag proxy">词库判定为规则近似</span>','<span class="tag na">历史不可回补</span>']);
+  XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body);
 }
 function kpi(){
   const last=M.latest||{}, s=last.sectors||{};
