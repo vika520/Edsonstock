@@ -55,7 +55,7 @@ function drawWindow(){
   vline(x,g.T,g.B,X(e.i),'#f0b42999',[3,3]);
   for(let i=s;i<=t;i++){
     const bx=X(i)-bw*0.34, by=YA(M.a[i]), bh=g.B-by;
-    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?'#e8453c99':'#22a06b99');
+    const col=i===e.i?C.accent:(M.chg[i]!=null&&M.chg[i]>=0?'#c0392b99':'#16804e99');
     rect(x,bx,by,Math.max(1,bw*0.68),bh,col);
   }
   const maPts=[];for(let i=s;i<=t;i++) if(M.ma20[i]!=null)maPts.push([X(i),YA(M.ma20[i])]);
@@ -132,7 +132,7 @@ function drawTable(){
   $('#vol-count').textContent=ev.length+' 次';
   $('#vol-tab tbody').innerHTML=ev.map(e=>
     '<tr data-i="'+e.i+'" class="click'+(W.sel&&W.sel.i===e.i?' sel':'')+'">'+
-    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:#f0b429">段首</span>':'')+'</td>'+
+    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:#8f6110">段首</span>':'')+'</td>'+
     '<td>'+f1(e.amt)+'</td><td>'+f1(e.ma)+'</td><td class="amber">'+f2(e.vr)+'×</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td>'+
     '<td>'+f0(e.up)+' / '+f0(e.dn)+'</td>'+

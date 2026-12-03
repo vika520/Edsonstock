@@ -11,13 +11,13 @@ const RTHR={'1200':0.24,'240':0.095,'60':0.055,'30':0.042,'15':0.032};
 const MINLEN={'1200':10,'240':18,'60':22,'30':25,'15':25};
 const EVDEF=[
   ['PS','初步支撑 / Preliminary Support','下跌途中首次出现明显买盘承接，跌势开始放缓，尚不能确认底部。','#8892a0'],
-  ['SC','抛售高潮 / Selling Climax','恐慌性抛压集中释放，常伴巨量与长下影，是吸筹区间的下沿参照。','#e8453c'],
+  ['SC','抛售高潮 / Selling Climax','恐慌性抛压集中释放，常伴巨量与长下影，是吸筹区间的下沿参照。','#c0392b'],
   ['AR','自动反弹 / Automatic Rally','SC 后空头回补与主力买入推动的第一波反弹，界定区间上沿（Creek）。','#f0b429'],
   ['ST','二次测试 / Secondary Test','回踩 SC 低点附近，若量能萎缩说明抛压减弱。','#4b9fea'],
   ['LPS','最后支撑点 / Last Point of Support','区间内较高位置的缩量回踩，浮筹被逐步吸收。','#9b7cf0'],
-  ['SPRING','弹簧 / Spring','刻意跌破区间下沿后迅速收回，用于清洗止损盘；需次根不破新低才确认。','#e8453c'],
-  ['TEST','测试 / Test','Spring 后再次回踩不破前低且缩量，是吸筹接近完成的信号。','#22a06b'],
-  ['SOS','强势信号 / Sign of Strength','放量收盘站上 Creek，需求压倒供给。','#e8453c'],
+  ['SPRING','弹簧 / Spring','刻意跌破区间下沿后迅速收回，用于清洗止损盘；需次根不破新低才确认。','#c0392b'],
+  ['TEST','测试 / Test','Spring 后再次回踩不破前低且缩量，是吸筹接近完成的信号。','#16804e'],
+  ['SOS','强势信号 / Sign of Strength','放量收盘站上 Creek，需求压倒供给。','#c0392b'],
   ['BU','回踩确认 / Back-Up / JAC','突破后回踩上沿不破，确认突破有效（Jump Across the Creek）。','#4b9fea'],
 ];
 const EVC={}; EVDEF.forEach(e=>EVC[e[0]]=e[3]);
@@ -196,11 +196,11 @@ const SCH_EV=[
   [0.735,'LPS','最后支撑'],[0.825,'SOS','强势信号'],[0.865,'BU','回踩确认'],
 ];
 const PHASES=[
-  [0.145,0.345,'A','停止下跌','#e8453c'],
+  [0.145,0.345,'A','停止下跌','#c0392b'],
   [0.345,0.620,'B','反复吸筹','#4b9fea'],
   [0.620,0.715,'C','弹簧 / 测试','#f0b429'],
   [0.715,0.895,'D','需求占优','#9b7cf0'],
-  [0.895,1.000,'E','趋势展开','#22a06b'],
+  [0.895,1.000,'E','趋势展开','#16804e'],
 ];
 function schematicPath(n){
   const pts=[];
@@ -245,7 +245,7 @@ function drawSchematic(){
     if(u>0.63&&u<0.68)h=0.58;
     if(u>0.79&&u<0.85)h=0.92;
     if(u>0.90)h=0.55;
-    const col=h>0.55?'#e8453c99':'#3d4b5e';
+    const col=h>0.55?'#c0392b99':'#3d4b5e';
     rect(x,X(u)-2,vBot-h*(vBot-vTop),4,h*(vBot-vTop),col);
   }
   hline(x,g.L,g.L+g.W,vBot,'#33404f');
@@ -266,7 +266,7 @@ function drawSchematic(){
   });
   txt(x,'← 下跌趋势',g.L+4,g.B+12,C.dim2,'left',9);
   txt(x,'吸筹交易区间 TR →',X(0.5),g.B+12,C.dim,'center',9);
-  txt(x,'Markup 上涨 →',g.L+g.W-4,g.B+12,'#22a06b','right',9);
+  txt(x,'Markup 上涨 →',g.L+g.W-4,g.B+12,'#16804e','right',9);
   txt(x,'合成示意路径 · 非真实行情',g.L+4,g.T-14,C.dim2,'left',9);
 }
 
@@ -413,7 +413,7 @@ function drawInfo(){
   const r=S.rng, rows=S.rows, last=rows[rows.length-1];
   if(!last){
     $('#WY_INFO').innerHTML='<div class="card-h"><span class="t">当前判读</span></div>'+
-      '<div class="card-b" style="color:#8892a0">该标的 / 周期无可用 K 线数据。</div>';
+      '<div class="card-b" style="color:#5C6570">该标的 / 周期无可用 K 线数据。</div>';
     $('#wy-evtab tbody').innerHTML='';$('#wy-evcount').textContent='0 个事件';return;
   }
   const pos=r?((last[4]-r.lo)/(r.hi-r.lo||1)*100):null;
@@ -425,24 +425,24 @@ function drawInfo(){
     '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span><span class="spacer"></span>'+
     '<span class="tag proxy">结构解读，非交易信号</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
-    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5b6470">阶段判定</div>'+
+    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+(S.phase.indexOf('D')>=0?C.up:C.accent)+';margin-top:6px">'+esc(S.phase)+'</div>'+
-    '<div style="font-size:11px;color:#8892a0;margin-top:8px">最新收盘 <b style="color:#eef2f7">'+f2(last[4])+'</b>'+
+    '<div style="font-size:11px;color:#5C6570;margin-top:8px">最新收盘 <b style="color:#1A2330">'+f2(last[4])+'</b>'+
     (pos!=null?' · 位于区间 <b>'+f1(pos)+'%</b> 分位（0%=支撑 / 100%=上沿）':'')+'</div></div>'+
-    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:#8892a0">'+
-    '区间内宽度 <b style="color:#eef2f7">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
-    '横盘判定阈值 <b style="color:#eef2f7">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
-    '当前段长度 <b style="color:#eef2f7">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
-    '识别区间 <b style="color:#eef2f7">'+f0((S.segs||[]).length)+' 段</b><br>'+
-    '全历史事件 <b style="color:#eef2f7">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
-    '数据范围 <b style="color:#eef2f7">'+f0(rows.length)+' 根</b><br>'+
-    (cv?'覆盖 <b style="color:#eef2f7">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
+    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:#5C6570">'+
+    '区间内宽度 <b style="color:#1A2330">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
+    '横盘判定阈值 <b style="color:#1A2330">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
+    '当前段长度 <b style="color:#1A2330">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
+    '识别区间 <b style="color:#1A2330">'+f0((S.segs||[]).length)+' 段</b><br>'+
+    '全历史事件 <b style="color:#1A2330">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
+    '数据范围 <b style="color:#1A2330">'+f0(rows.length)+' 根</b><br>'+
+    (cv?'覆盖 <b style="color:#1A2330">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
       '<span style="color:'+(cv.meets3y?C.up:C.accent)+'">'+f1(cv.years)+' 年 · '+
       (cv.meets3y?'≥3 年':'不足 3 年（接口上限）')+'</span>':'')+
     '</div></div></div>';
   const evRows=S.ev.slice().reverse().map(e=>{
     const d=EVDESC[e.code]||{nm:'',ds:''};
-    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:#f0b429">#'+e.seg+' 当前</span>'
+    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:#8f6110">#'+e.seg+' 当前</span>'
                       :'<span class="pill">#'+e.seg+' 历史</span>';
     return '<tr><td class="l">'+esc(tlabel(e.t,S.tf))+'</td>'+
       '<td class="l">'+segTag+'</td>'+
@@ -450,15 +450,15 @@ function drawInfo(){
       '<td class="l" style="font-family:inherit">'+esc(d.nm)+'</td>'+
       '<td>'+f2(e.px)+'</td><td>'+f2(e.vr)+'×</td>'+
       '<td>'+(e.lag?'T+'+e.lag:'收盘')+'</td>'+
-      '<td class="l" style="font-family:inherit;color:#8892a0">'+esc(e.note)+'</td></tr>';
+      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e.note)+'</td></tr>';
   }).join('');
-  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:#8892a0">当前参数下未识别到事件</td></tr>';
+  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:#5C6570">当前参数下未识别到事件</td></tr>';
   $('#wy-evcount').textContent=S.ev.length+' 个事件 / '+(S.segs||[]).length+' 段';
 }
 function drawLegend(){
   $('#wy-legend').innerHTML=EVDEF.map(e=>
     '<tr><td class="l"><span class="pill" style="background:'+e[3]+'22;color:'+e[3]+'">'+esc(e[0])+'</span></td>'+
-    '<td class="l" style="font-family:inherit;color:#8892a0">'+esc(e[1])+'</td>'+
+    '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
     '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>').join('');
 }
 function caveat(){
@@ -501,7 +501,7 @@ bindHover('wy-schematic',(mx,my)=>{
   S.schGeo.forEach(p=>{const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;best=p;}});
   if(!best||bd>14*14)return null;
   const d=EVDESC[best.code]||{};
-  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:#8892a0">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
+  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:#5C6570">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
 });
 bindHover('wy-chart',(mx,my)=>{
   const g=S.geo;if(!g)return null;
@@ -513,11 +513,11 @@ bindHover('wy-chart',(mx,my)=>{
   });
   if(best){
     const e=best.e,d=EVDESC[e.code]||{};
-    const tag=e.cur?'<span style="color:#f0b429">#'+e.seg+' 当前段</span>'
-                   :'<span style="color:#8892a0">#'+e.seg+' 历史段</span>';
+    const tag=e.cur?'<span style="color:#8f6110">#'+e.seg+' 当前段</span>'
+                   :'<span style="color:#5C6570">#'+e.seg+' 历史段</span>';
     return '<b>'+esc(e.code)+' · '+esc(d.nm||'')+'</b> '+tag+'<br>'+esc(tlabel(e.t,S.tf))+' · 收盘 '+f2(e.px)+
-      ' · 量比 '+f2(e.vr)+'×<br><span style="color:#f0b429">'+esc(e.note)+'</span>'+
-      '<br><span style="color:#8892a0">'+esc(d.ds||'')+'</span>';
+      ' · 量比 '+f2(e.vr)+'×<br><span style="color:#8f6110">'+esc(e.note)+'</span>'+
+      '<br><span style="color:#5C6570">'+esc(d.ds||'')+'</span>';
   }
   const i=clamp(Math.round((mx-g.L)/g.W*g.viewN-0.5)+g.s,g.s,g.end);
   const r=g.rows[i];

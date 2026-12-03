@@ -12,6 +12,8 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 ROOT = os.path.dirname(HERE)
+THEME_CSS = os.path.join(HERE, "theme.css")
+CHART_CSS = os.path.join(HERE, "ui-chart.css")
 
 TITLE = "EdsonStock"
 LOGO_PNG = os.path.join(ASSETS, "edsonstock-logo.png")
@@ -52,6 +54,10 @@ def apply(html):
         html = html.replace("</head>", favicon_link() + "\n</head>", 1)
     html = html.replace("__LOGO__", logo_href())
     html = html.replace("__MARK__", mark_href())
+    if "/*__THEME__*/" in html:
+        html = html.replace("/*__THEME__*/", open(THEME_CSS, encoding="utf-8").read())
+    if "/*__CHART_UI__*/" in html:
+        html = html.replace("/*__CHART_UI__*/", open(CHART_CSS, encoding="utf-8").read())
     return html
 
 

@@ -211,16 +211,16 @@ function drawDec(){
   let h='<div class="card-h"><span class="t">当日结构判读 · '+dateFmt(Q.d[i])+'</span><span class="spacer"></span>'+
     '<span class="tag proxy">分位为扩展窗口（只用历史，无未来函数）</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">'+
-    '<span style="font:600 26px JetBrains Mono,monospace;color:'+col+'">'+(cw==null?'—':f1(cw))+'</span>'+
+    '<span style="font:600 26px Noto Sans SC,sans-serif;color:'+col+'">'+(cw==null?'—':f1(cw))+'</span>'+
     '<span style="font-size:13px;color:'+col+'">'+state+'</span>'+
     '<span style="font-size:10.5px;color:var(--dim2)">0–100，5 个分项历史分位等权合成；≥75 偏拥挤，≤25 偏冷清</span></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">';
   names.forEach((nm,k)=>{
     const v=ps[k],w=v==null?0:v*100;
     h+='<div><div style="font-size:10px;color:var(--dim2);margin-bottom:5px">'+nm+'</div>'+
-      '<div style="height:7px;background:#1b2431;border-radius:4px;overflow:hidden">'+
+      '<div style="height:7px;background:#D9D2C5;border-radius:4px;overflow:hidden">'+
       '<div style="height:100%;width:'+f1(w)+'%;background:'+(v==null?C.dim2:(v>=0.75?C.up:v<=0.25?C.down:C.blue))+'"></div></div>'+
-      '<div style="font:600 11px JetBrains Mono,monospace;margin-top:4px;color:var(--dim)">'+(v==null?'—':f0(w)+' 分位')+'</div></div>';
+      '<div style="font:600 11px Noto Sans SC,sans-serif;margin-top:4px;color:var(--dim)">'+(v==null?'—':f0(w)+' 分位')+'</div></div>';
   });
   h+='</div>';
   // 背离提示
@@ -269,8 +269,8 @@ function drawMcc(){
   let lo=Math.min(yy.lo,-Math.abs(yy.hi)),hi=Math.max(yy.hi,Math.abs(yy.lo));
   const sy=autoY([L.sum.slice(s,e+1)],0.12);
   drawPanel('fl-mcc',{s,e,dates:L.d,y:{lo,hi,fmt:v=>f1(v)},y2:Object.assign({},sy,{fmt:v=>f0(v)}),
-    bands:[{lo:hi*0.55,hi:hi,color:'#e8453c0c'},{lo:lo,hi:lo*0.55,color:'#22a06b0c'}],
-    bars:[{vals:L.osc,color:v=>v>=0?'#e8453c99':'#22a06b99'}],
+    bands:[{lo:hi*0.55,hi:hi,color:'#c0392b0c'},{lo:lo,hi:lo*0.55,color:'#16804e0c'}],
+    bars:[{vals:L.osc,color:v=>v>=0?'#c0392b99':'#16804e99'}],
     lines:[{vals:L.sum,color:C.blue,width:1.8,axis:'right'}],
     legend:[['OSC 柱(左)',C.accent],['SUM 合计(右)',C.blue]],
     hover:(i)=>'<b>'+dateFmt(L.d[i])+'</b>'+tipRow('RANA',f2(L.rana[i]))+
@@ -285,7 +285,7 @@ function drawNhnl(){
   const py=autoY([net.slice(s,e+1)],0.2);
   const lb=$('#fl-nhlabel'); if(lb) lb.textContent=w+' 日窗口';
   drawPanel('fl-nhnl',{s,e,dates:Q.d,y:yy,y2:Object.assign({},py,{fmt:v=>f0(v)}),
-    bars:[{vals:nh,color:'#e8453caa'},{vals:nl,color:'#22a06baa'}],
+    bars:[{vals:nh,color:'#c0392baa'},{vals:nl,color:'#16804eaa'}],
     lines:[{vals:net,color:C.accent,width:1.6,axis:'right'}],
     legend:[['NH'+w,C.up],['-NL'+w,C.down],['净额(右)',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('新高 '+w+'日',f0(gv(rows[i],'nh'+w)),C.up)+
@@ -298,7 +298,7 @@ function drawTrin(){
   const yy=autoY([Q.trin.slice(s,e+1).map(v=>v==null?null:Math.min(v,3)),Q.trin10.slice(s,e+1)],0.1);
   const hi=Math.max(2.0,yy.hi);
   drawPanel('fl-trin',{s,e,dates:Q.d,y:{lo:Math.max(0,yy.lo),hi,fmt:v=>f2(v)},
-    bands:[{lo:0,hi:0.8,color:'#e8453c0b'},{lo:1.2,hi:hi,color:'#22a06b0b'}],
+    bands:[{lo:0,hi:0.8,color:'#c0392b0b'},{lo:1.2,hi:hi,color:'#16804e0b'}],
     hlines:[{v:1,color:C.accent,dash:[4,4],label:'TRIN = 1'}],
     lines:[{vals:Q.trin,color:C.blue,width:1.3},{vals:Q.trin10,color:C.accent,width:1.8}],
     legend:[['TRIN',C.blue],['TRIN MA10',C.accent]],
@@ -315,7 +315,7 @@ function drawUdvol(){
   const udrCap=Q.udr.map(v=>v==null?null:Math.min(v,4));
   const ry=autoY([udrCap.slice(s,e+1)],0.15);
   drawPanel('fl-udvol',{s,e,dates:Q.d,y:{lo,hi,fmt:v=>f1(v)},y2:Object.assign({},ry,{fmt:v=>f2(v)+'×'}),
-    bars:[{vals:uv,color:'#e8453caa'},{vals:dv,color:'#22a06baa'}],
+    bars:[{vals:uv,color:'#c0392baa'},{vals:dv,color:'#16804eaa'}],
     lines:[{vals:udrCap,color:C.accent,width:1.8,axis:'right'}],
     legend:[['涨股量(亿股)',C.up],['跌股量(亿股)',C.down],['UV/DV(右)',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('上涨股成交量',f2(Q.uv[i])+' 亿股',C.up)+
@@ -357,9 +357,9 @@ function drawCrowd(){
   const [s,e]=bounds(Q.n);
   const yy={lo:0,hi:100,fmt:v=>f0(v)};
   drawPanel('fl-crowd',{s,e,dates:Q.d,y:yy,zero:false,
-    bands:[{lo:75,hi:100,color:'#e8453c12'},{lo:0,hi:25,color:'#22a06b12'}],
-    hlines:[{v:75,color:'#e8453c66',dash:[3,3],label:'75 偏拥挤'},
-            {v:25,color:'#22a06b66',dash:[3,3],label:'25 偏冷清'}],
+    bands:[{lo:75,hi:100,color:'#c0392b12'},{lo:0,hi:25,color:'#16804e12'}],
+    hlines:[{v:75,color:'#c0392b66',dash:[3,3],label:'75 偏拥挤'},
+            {v:25,color:'#16804e66',dash:[3,3],label:'25 偏冷清'}],
     lines:[{vals:COMPONENTS.crowd,color:C.accent,width:2,fill:C.accent}],
     legend:[['拥挤度综合分',C.accent]],
     hover:(i)=>'<b>'+dateFmt(Q.d[i])+'</b>'+tipRow('综合分',f1(COMPONENTS.crowd[i]))+
@@ -396,8 +396,8 @@ function drawTmt(){
   const mean=ratio.reduce((a,b)=>a+b,0)/n;
   const hi=Math.max(60,Math.max.apply(null,ratio)*1.15,45*1.1);
   drawPanel('fl-tmt',{s:0,e:n-1,dates,y:{lo:0,hi,fmt:v=>f1(v)+'%'},zero:false,
-    bands:[{lo:45,hi:hi,color:'#e8453c10'}],
-    hlines:[{v:45,color:'#e8453c88',dash:[4,4],label:'45% 交易过热参考'},
+    bands:[{lo:45,hi:hi,color:'#c0392b10'}],
+    hlines:[{v:45,color:'#c0392b88',dash:[4,4],label:'45% 交易过热参考'},
             {v:mean,color:C.blue,dash:[3,3],label:'样本均值 '+f2(mean)+'%'}],
     lines:[{vals:ratio,color:C.accent,width:2,fill:C.accent},
            {vals:new Array(n).fill(mean),color:C.blue,width:1.2,dash:[4,4]}],

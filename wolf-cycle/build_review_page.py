@@ -17,65 +17,8 @@ NCOL = len([v for v in _VIEWS["order"] if v != "review"])
 REVNO = NCOL + 1
 
 E = lambda s: html.escape(str(s if s is not None else "—"), quote=True)
-CSS = """
-:root{--ink:#1f2430;--dim:#5d6675;--line:#e3e7ed;--up:#c0392b;--down:#178a5a;--acc:#b7791f}
-*{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:var(--ink);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
- font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased}
-.wrap{max-width:920px;margin:28px auto;background:#fff;padding:40px 46px 46px;
- border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 28px #1f24300d}
-.eyebrow{font:600 11px "JetBrains Mono",Consolas,monospace;color:var(--acc);letter-spacing:2px}
-h1{font-size:22px;line-height:1.65;margin:12px 0 8px;font-weight:700;letter-spacing:.2px}
-.meta{font-size:12px;color:var(--dim);border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
-.tags span{display:inline-block;font-size:10.5px;color:var(--dim);border:1px solid var(--line);
- border-radius:4px;padding:2px 7px;margin:0 5px 5px 0}
-h2{font-size:15px;margin:26px 0 12px;padding-left:10px;border-left:4px solid var(--acc)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px}
-.kpi{background:#f8f9fb;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
-.kpi .k{font-size:10.5px;color:var(--dim)}
-.kpi .v{font:600 17px "JetBrains Mono",Consolas,monospace;margin-top:4px}
-.kpi .v.up{color:var(--up)}.kpi .v.down{color:var(--down)}
-.sum{background:#fdf9ee;border-left:4px solid var(--acc);padding:13px 16px;border-radius:0 6px 6px 0;
- font-size:13px;line-height:1.95;color:#4a463c;margin-bottom:8px}
-.sec{border:1px solid var(--line);border-radius:7px;margin:10px 0;overflow:hidden}
-.sec .h{display:flex;align-items:center;gap:9px;padding:9px 13px;background:#f7f8fa;border-bottom:1px solid var(--line)}
-.sec .h .n{font:700 10px "JetBrains Mono",Consolas,monospace;color:var(--acc);
- border:1px solid #e0c98f;border-radius:3px;padding:1px 5px;background:#fff}
-.sec .h .t{font-size:13px;font-weight:700}
-.sec .h .q{margin-left:auto;font-size:10.5px;color:var(--dim)}
-.sec .b{padding:11px 13px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
-.chip{background:#f2f4f7;border-radius:4px;padding:3px 8px;font-size:11px;color:var(--dim)}
-.chip b{color:var(--ink);font-family:"JetBrains Mono",Consolas,monospace;margin-left:5px}
-.sec p{margin:0;font-size:12.5px;line-height:1.95;color:#4a5260}
-.adv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.adv .box{border:1px solid var(--line);border-radius:7px;padding:14px;background:#fbfcfd}
-.adv .box h3{font-size:13.5px;margin:0 0 4px}
-.adv .box .st{font-size:11px;color:var(--acc);margin-bottom:8px}
-.adv .lbl{font-size:10.5px;color:var(--acc);letter-spacing:.6px;margin:10px 0 3px;font-weight:600}
-.adv ul{margin:0;padding-left:17px}
-.adv li{font-size:11.5px;line-height:1.85;color:#4a5260;margin:3px 0}
-.note{background:#f7f8fa;border:1px solid var(--line);border-radius:7px;padding:13px 16px;
- font-size:11.5px;line-height:1.9;color:var(--dim)}
-.note ul{margin:6px 0 0;padding-left:18px}
-.hist-intro{background:#fdf9ee;border-left:4px solid var(--acc);padding:10px 14px;border-radius:0 6px 6px 0;
- font-size:11.5px;line-height:1.9;color:#4a463c;margin-bottom:10px}
-.hist{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hist .col{border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.hist .ch{padding:9px 13px;font-size:12.5px;font-weight:700;border-bottom:1px solid var(--line)}
-.hist .ok .ch{background:#e9f6ef;color:#178a5a}
-.hist .no .ch{background:#fbecea;color:#c0392b}
-.hist .row{padding:9px 13px;border-bottom:1px dashed var(--line);font-size:11.5px;line-height:1.75;color:#4a5260}
-.hist .row:last-child{border-bottom:0}
-.hist .row b{color:var(--ink)}
-.hist .row .d{font:600 11px "JetBrains Mono",Consolas,monospace;color:var(--acc)}
-.hist .row .s{display:block;color:var(--dim);font-size:11px;margin-top:2px}
-.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim)}
-@media(max-width:760px){.wrap{margin:0;padding:22px 18px;border:0;border-radius:0}
- .kpis,.adv{grid-template-columns:1fr}h1{font-size:18px}}
-@media print{body{background:#fff}.wrap{box-shadow:none;border:0;margin:0;max-width:none}}
-"""
+CSS = open(os.path.join(HERE, "theme.css"), encoding="utf-8").read() + "\n" + open(
+    os.path.join(HERE, "ui-review.css"), encoding="utf-8").read()
 
 
 def render(r):
@@ -138,12 +81,12 @@ def render(r):
         for x in histm.get("unavailable") or []:
             h.append('<div class="row"><b>%s</b><span class="s">%s</span>' %
                      (E(x.get("item")), E(x.get("reason"))) +
-                     '<span class="s" style="color:#178a5a">替代：%s</span></div>' % E(x.get("alternative")))
+                     '<span class="s" style="color:#8f6110">替代：%s</span></div>' % E(x.get("alternative")))
         h.append('</div></div>')
     h.append('<h2>四、生成机制与免责</h2><div class="note">')
     h.append('<div>数据源：%s</div>' % E("、".join(m.get("sources") or [])))
     if m.get("degraded"):
-        h.append('<div style="color:#b7791f">注意：数据降级，各源截止日期 %s</div>' %
+        h.append('<div style="color:#8f6110">注意：数据降级，各源截止日期 %s</div>' %
                  E(json.dumps(m.get("dataAsOf") or {}, ensure_ascii=False)))
     h.append('<ul>')
     h.extend('<li>%s</li>' % E(x) for x in (m.get("caveat") or []))
@@ -152,9 +95,8 @@ def render(r):
     # 产物中的链接写成占位符：公开仓库不含内网地址；本地部署时由 stage() 替换为真实站点 URL
     _site = "<NAS_HOST>"
     h.append('<div class="foot">本文件由 build_review.py / build_review_page.py 自动生成，可离线打开 / 打印。'
-             '局域网在线版：<a href="%s/review-latest.html" '
-             'style="color:var(--acc)">最新一篇</a> · '
-             '<a href="%s/#review" style="color:var(--acc)">工作台第 %d 栏</a></div>'
+             '局域网在线版：<a href="%s/review-latest.html">最新一篇</a> · '
+             '<a href="%s/#review">工作台第 %d 栏</a></div>'
              % (_site, _site, (r.get("meta") or {}).get("reviewViewNo", REVNO)))
     h.append('</div></body></html>')
     import brand

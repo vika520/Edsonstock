@@ -1,0 +1,125 @@
+/* EdsonStock 色彩与字体。由 brand.apply 内联进根目录 HTML，字体相对路径指向 /fonts。
+   Noto Sans SC / Noto Serif SC / Cinzel 为 SIL OFL 子集，许可见 fonts/OFL.txt。 */
+
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:500;font-display:swap;
+  src:url("fonts/cinzel-500.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/cinzel-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-400.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-400.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-700.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-700.woff2") format("woff2")}
+
+:root{
+  --navy:#0C305A;
+  --navy-deep:#081E38;
+  --paper:#F4F1EA;
+  --card:#FFFDF8;
+  --gold:#f0b429;
+  --gold-on-navy:#fdd071;
+  --gold-on-light:#8f6110;
+  --ink:#1A2330;
+  --muted:#5C6570;
+  --hairline:#D9D2C5;
+  --up:#c0392b;
+  --down:#16804e;
+
+  --bg:var(--paper);
+  --panel:var(--card);
+  --panel2:color-mix(in srgb,var(--paper) 72%,var(--card));
+  --panel3:color-mix(in srgb,var(--hairline) 42%,var(--card));
+  --line:var(--hairline);
+  --line2:color-mix(in srgb,var(--hairline) 48%,var(--muted));
+  --txt:var(--ink);
+  --dim:var(--muted);
+  --dim2:var(--muted);
+  --accent:var(--gold);
+  --accent-text:var(--gold-on-light);
+  --blue:var(--navy);
+  --purple:var(--navy-deep);
+
+  --font-display:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  --font-body:"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-wordmark:"Cinzel","Noto Serif SC",serif;
+  --font-num:"Noto Sans SC","PingFang SC",sans-serif;
+
+  --fs-display:2rem;
+  --fs-title:1.125rem;
+  --fs-body:0.9375rem;
+  --fs-ui:0.8125rem;
+  --fs-caption:0.75rem;
+  --fs-label:0.6875rem;
+  --fs-kpi:1.75rem;
+
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --radius:6px;
+  --shadow-tip:0 10px 28px rgba(8,30,56,.14);
+}
+
+html{color-scheme:light}
+html,body{
+  background-color:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{
+  background-image:
+    linear-gradient(180deg,rgba(255,253,248,.78),rgba(244,241,234,0) 240px),
+    repeating-linear-gradient(0deg,rgba(26,35,48,.015) 0 1px,transparent 1px 4px);
+  background-attachment:fixed;
+}
+::selection{background:var(--gold);color:var(--navy-deep)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.side :focus-visible,.mhead :focus-visible,.topbar :focus-visible{outline-color:var(--gold-on-navy)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:99px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--hairline) 55%,var(--muted))}
+.mono{
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}

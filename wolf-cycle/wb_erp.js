@@ -112,15 +112,15 @@ function drawDec(){
     '<span class="spacer"></span><span class="tag blue">数值已锁定 · 页面只读</span>'+
     '<span class="tag proxy">固定口径，不做参数寻优</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px">'+
-    '<span style="font:600 27px JetBrains Mono,monospace;color:var(--accent)">'+esc(raw(SNAP.tier))+'</span>'+
+    '<span style="font:600 27px Noto Sans SC,sans-serif;color:var(--accent)">'+esc(raw(SNAP.tier))+'</span>'+
     '<span style="font-size:12px;color:var(--dim)">ERP '+raw(SNAP.erp)+' 位于全样本 '+raw(SNAP.historyPercentile)+'% 分位</span>'+
     '<span style="font-size:11px;color:var(--dim2)">沪深300 收盘 '+raw(SNAP.close)+' 点</span></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">';
   [['1250 日中枢',SNAP.channelMid],['标准差 σ',SNAP.channelSigma],['+2σ 上轨',SNAP.channelUpper],
    ['−2σ 下轨',SNAP.channelLower],['当前 σ 偏离',SNAP.sigmaDev]].forEach(z=>{
-    h+='<div style="background:#1b2431;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px JetBrains Mono,monospace;margin-top:5px;color:#eef2f7">'+raw(z[1])+'</div></div>';
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+raw(z[1])+'</div></div>';
   });
   h+='</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">';
@@ -185,7 +185,7 @@ function drawPoint(){
   const {x,w,h}=o;
   const L=178,Rr=18,T=30,B=26,W=w-L-Rr,H=h-T-B;
   x.clearRect(0,0,w,h);
-  x.font='10px "JetBrains Mono",Consolas,monospace';
+  x.font='11px "Noto Sans SC","PingFang SC",sans-serif';
   const cur=num(SNAP.close);
   const gaps=TH.map(t=>Math.abs(num(t.gapPct)||0));
   const mx=Math.max(1,...gaps)*1.18;
@@ -260,20 +260,20 @@ function drawEvent(){
   let h='<div class="card-h"><span class="t">本轮区间事件进度</span><span class="spacer"></span>'+
     '<span class="d">'+esc(raw(EV.definition))+'</span></div><div class="card-b">';
   h+='<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px">'+
-    '<span style="font:600 22px JetBrains Mono,monospace;color:'+(inEv?C.up:C.dim)+'">'+
+    '<span style="font:600 22px Noto Sans SC,sans-serif;color:'+(inEv?C.up:C.dim)+'">'+
     (inEv?'已持续 '+raw(EV.runDays)+' 个交易日':'当前未进入区间')+'</span>'+
     '<span style="font-size:11px;color:var(--dim)">触发线 ERP ≥ '+raw(EV.thresholdErp)+
     '（90 分位），当前 ERP '+raw(SNAP.erp)+'</span></div>';
   const barW=p==null?0:clamp(p,0,100);
-  h+='<div style="height:10px;background:#1b2431;border-radius:5px;overflow:hidden;margin-bottom:10px">'+
+  h+='<div style="height:10px;background:#D9D2C5;border-radius:5px;overflow:hidden;margin-bottom:10px">'+
     '<div style="height:100%;width:'+f1(barW)+'%;background:'+(inEv?C.up:C.dim2)+'"></div></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">';
   [['当前进度',EV.progressPct,'%'],['历史区间次数',EV.eventCount,'次'],
    ['历史中位长度',EV.histMedianDays,'日'],['历史最长',EV.histMaxDays,'日'],
    ['距进入还差',EV.toEnterGap,'ERP 百分点']].forEach(z=>{
-    h+='<div style="background:#1b2431;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px JetBrains Mono,monospace;margin-top:5px;color:#eef2f7">'+
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+
       raw(z[1])+(z[1]==null?'':' <span style="font-size:10px;color:var(--dim2)">'+z[2]+'</span>')+'</div></div>';
   });
   h+='</div><div class="hint">进度 = 本轮已持续天数 ÷ 历史区间中位长度 × 100%；'+

@@ -3,10 +3,9 @@
 const D = JSON.parse(document.getElementById('DATA').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-const C = {up:'#e8453c',down:'#22a06b',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
-  txt:'#d5d9e0',dim:'#8892a0',dim2:'#5b6470',line:'#222a35',line2:'#33404f',white:'#eef3fa'};
-const CAT_COLOR = ['#e8453c','#f0b429','#4b9fea','#9b7cf0','#22a06b','#e07b39','#4fc3c7',
-  '#d35fa8','#8fa84b','#6f8fd0','#c9a24c','#7e8fa5','#b45a5a','#52a89a'];
+const C = {up:'#c0392b',down:'#16804e',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
+  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(244,241,234,.14)',line2:'rgba(244,241,234,.32)',white:'#F4F1EA'};
+const CAT_COLOR = ['#4b9fea','#f0b429','#F4F1EA','#9b7cf0','#D9D2C5','#fdd071'];
 
 const f1 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1);
 const f2 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(2);
@@ -32,16 +31,16 @@ function CV(id){
   const x = el.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
   x.clearRect(0,0,w,h);
-  x.font = '10px "JetBrains Mono",Consolas,monospace';
+  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
   return {x,w,h,el};
 }
 function txt(x,s,px,py,color,align,size){
   x.fillStyle = color||C.dim;
   x.textAlign = align||'left';
   x.textBaseline = 'middle';
-  if(size) x.font = size+'px "JetBrains Mono",Consolas,monospace';
+  if(size) x.font = size+'px "Noto Sans SC","PingFang SC",sans-serif';
   x.fillText(s,px,py);
-  x.font = '10px "JetBrains Mono",Consolas,monospace';
+  x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
 }
 function hline(x,x1,x2,y,col,dash){
   x.save(); x.strokeStyle=col||C.line; x.lineWidth=1;

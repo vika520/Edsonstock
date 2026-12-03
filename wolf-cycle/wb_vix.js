@@ -35,7 +35,7 @@ function dec(){
     'Skew（90%K Put IV − 110%K Call IV）＝ <b>'+xf(io.skew,2)+'</b>'+(io.skew!=null&&io.skew>3?'（尾部保护偏贵）':'')+'。'+
     '对照：<b>HO</b> '+xf((last.HO||{}).vix,2)+' / <b>MO</b> '+xf((last.MO||{}).vix,2)+
     '（'+UNDER_NAME.HO+'低、'+UNDER_NAME.MO+'高为常态结构）。<br>'+
-    '<span style="color:#8892a0">因果检验（expanding 90 分位、首次进入去重）：</span>'+
+    '<span style="color:#5C6570">因果检验（expanding 90 分位、首次进入去重）：</span>'+
     (c5&&c20
       ? '历史触发 '+xf0(causal.entries||0)+' 次，其后 5 日胜率 '+xf(c5.winRate,1)+'%（基准 '+xf(c5.baseline,1)+'%，p='+c5.p+'）、20 日 '+xf(c20.winRate,1)+'%（p='+c20.p+'）'+
         (c20.sig?'<b style="color:'+C.accent+'">20 日显著</b>':'<b>均不显著</b>——恐慌见底反弹在本样本不构成可靠规律')

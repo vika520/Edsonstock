@@ -82,7 +82,7 @@ function renderDetail(){
     h+='<div class="rv-sec"><div class="h"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+
        '<span class="t" style="font-size:12px;font-weight:700">'+esc(s.name)+'</span>'+
        '<span class="spacer" style="flex:1"></span>'+
-       '<span class="pill" style="background:'+(s.tone==='up'?'#e8453c22':s.tone==='down'?'#22a06b22':'#4b9fea22')+
+       '<span class="pill" style="background:'+(s.tone==='up'?'#c0392b22':s.tone==='down'?'#16804e22':'#4b9fea22')+
          ';color:'+(s.tone==='up'?C.up:s.tone==='down'?C.down:C.blue)+'">'+
          (s.tone==='up'?'偏强':s.tone==='down'?'偏弱':'中性')+'</span></div>'+
        '<div class="b"><div class="kpis">'+(s.kpis||[]).map(kpiChip).join('')+'</div>'+
@@ -96,7 +96,7 @@ function renderDetail(){
   const hm=(r.meta||{}).history||{};
   if(hm.available&&hm.available.length){
     h+='<div style="font-size:11px;color:var(--accent);margin:16px 0 8px;letter-spacing:.6px">三、长历史数据可得性清单（实测结论）</div>';
-    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:#c9a24c">'+esc(hm.note||'')+'</p>'+
+    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:#8f6110">'+esc(hm.note||'')+'</p>'+
        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
        '<div><div style="font-size:11px;font-weight:700;color:'+C.down+';margin-bottom:6px">已按日回补 · 现在就有历史</div>'+
        hm.available.map(z=>'<div style="font-size:11px;line-height:1.7;margin:0 0 7px;padding-left:9px;border-left:2px solid '+C.down+'">'+
@@ -112,7 +112,7 @@ function renderDetail(){
   h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:8px">'+esc((r.meta||{}).engine||'')+
      '；数据源：'+esc(((r.meta||{}).sources||[]).join('、'))+'。</p>'+
      ((r.meta||{}).degraded
-       ? '<p style="margin-bottom:8px;color:#e6be5d">注意：数据降级，各源截止日期 '+
+       ? '<p style="margin-bottom:8px;color:#8f6110">注意：数据降级，各源截止日期 '+
          esc(JSON.stringify(r.meta.dataAsOf||{}))+'，对应栏目读数沿用上一版。</p>' : '')+
      '<ul style="margin:0;padding-left:16px">'+
      ((r.meta||{}).caveat||[]).map(z=>'<li style="font-size:11px;line-height:1.85;color:var(--dim);margin:3px 0">'+esc(z)+'</li>').join('')+

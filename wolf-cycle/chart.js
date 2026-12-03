@@ -167,15 +167,15 @@ function draw(){
   const YS = v => subTop + (1-v)*subH;
   S.geo = {pad,plotW,mainH,subTop,subH,X,Y,YS,a,b,W,H};
 
-  ctx.fillStyle = '#0b0e11'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#081E38'; ctx.fillRect(0,0,W,H);
 
   // 网格
   ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 1;
-  ctx.font = '10px Consolas,monospace'; ctx.textBaseline = 'middle';
+  ctx.font = '10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textBaseline = 'middle';
   for(let g=0;g<=5;g++){
     const v = Math.exp(lgLo + (lgHi-lgLo)*g/5), y = Y(v);
     ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke();
-    ctx.fillStyle = '#6f7986'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#D9D2C5'; ctx.textAlign = 'left';
     ctx.fillText(fmt(v), W-pad.r+10, y);
   }
   // 周期背景带
@@ -198,7 +198,7 @@ function draw(){
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.roundRect(tx,ty,tw,15,3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = bd.dir > 0 ? '#7ee0ae' : '#f0a09c';
-      ctx.textAlign = 'center'; ctx.font = '9.5px "Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.font = '9.5px "Noto Sans SC","PingFang SC",sans-serif';
       ctx.fillText(label, tx+tw/2, ty+8);
     }
   }
@@ -209,7 +209,7 @@ function draw(){
     ctx.strokeStyle = 'rgba(150,165,185,.09)'; ctx.lineWidth = 1;
     for(let x=ux-subH-mainH;x<W+200;x+=9){ ctx.beginPath(); ctx.moveTo(x,subTop+subH); ctx.lineTo(x+subH+mainH+30,pad.t); ctx.stroke(); }
     ctx.restore();
-    ctx.fillStyle = 'rgba(190,200,215,.55)'; ctx.font='9.5px "Microsoft YaHei",sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle = 'rgba(190,200,215,.55)'; ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left';
     if((W-pad.r+4)-ux > 60) ctx.fillText('相位未确认', ux+5, pad.t+12);
   }
 
@@ -217,10 +217,10 @@ function draw(){
   ctx.strokeStyle='rgba(255,255,255,.09)'; ctx.setLineDash([3,4]); ctx.lineWidth=1;
   for(const v of [0,0.5,1]){ const y=YS(v); ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke(); }
   ctx.setLineDash([]);
-  ctx.fillStyle='#6f7986'; ctx.font='10px Consolas,monospace'; ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.fillStyle='#D9D2C5'; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
   ctx.fillText('1.0',pad.l+plotW-4,YS(1)+9); ctx.fillText('0.5',pad.l+plotW-4,YS(.5)); ctx.fillText('0.0',pad.l+plotW-4,YS(0)-9);
   // 副图标题放到主图左上角，避免与阶段胶囊重叠
-  ctx.textAlign='left'; ctx.fillStyle='#8c96a3'; ctx.font='10.5px "Microsoft YaHei",sans-serif';
+  ctx.textAlign='left'; ctx.fillStyle='#D9D2C5'; ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
   ctx.fillText('周期相位（狼波指数）', pad.l+4, pad.t+8);
   ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.beginPath();
   ctx.moveTo(pad.l,pad.t+mainH+.5); ctx.lineTo(W-pad.r+4,pad.t+mainH+.5); ctx.stroke();
@@ -258,7 +258,7 @@ function draw(){
   }
   for(const p of shown){
     const x = X(p.i), y = Y(p.p);
-    ctx.fillStyle = p.type==='L' ? '#26c281' : '#ff5a4e';
+    ctx.fillStyle = p.type==='L' ? '#26c281' : '#c0392b';
     ctx.beginPath(); ctx.arc(x,y,3.2,0,Math.PI*2); ctx.fill();
     drawArrow(ctx, x, y, p.type);
   }
@@ -269,24 +269,24 @@ function draw(){
   for(const s of STOPS) grd.addColorStop(s[0], `rgb(${s[1].join(',')})`);
   ctx.fillStyle = grd; ctx.fillRect(bx,by,bw,bh);
   ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.strokeRect(bx+.5,by+.5,bw,bh);
-  ctx.font='9.5px Consolas,monospace'; ctx.fillStyle='#7d8794'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textAlign='left'; ctx.textBaseline='middle';
   const scl = ['0','0.25','0.5','0.75','1'];
   for(let g=0;g<=4;g++){
     const v=g/4, y=by+bh-v*bh;
     ctx.beginPath(); ctx.moveTo(bx+bw,y+.5); ctx.lineTo(bx+bw+4,y+.5); ctx.stroke();
-    ctx.font = '9px Consolas,monospace';
+    ctx.font = '9px "Noto Sans SC","PingFang SC",sans-serif';
     ctx.fillText(scl[g], bx+bw+5, y);
   }
   const cval = ind.phase[b], cy = by+bh-cval*bh;
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(bx-2,cy); ctx.lineTo(bx-8,cy-4); ctx.lineTo(bx-8,cy+4); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#e8edf5'; ctx.font='bold 10px Consolas,monospace'; ctx.textAlign='right';
+  ctx.fillStyle='#F4F1EA'; ctx.beginPath(); ctx.moveTo(bx-2,cy); ctx.lineTo(bx-8,cy-4); ctx.lineTo(bx-8,cy+4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#F4F1EA'; ctx.font='bold 10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right';
   ctx.fillText(cval.toFixed(2), bx-10, Math.max(by+8,Math.min(by+bh-8,cy)));
 
   // 时间轴
   ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.beginPath();
   ctx.moveTo(pad.l,subTop+subH+.5); ctx.lineTo(W-pad.r+4,subTop+subH+.5); ctx.stroke();
   const ticks = Math.max(3, Math.min(9, Math.floor(plotW/130)));
-  ctx.font='10px Consolas,monospace'; ctx.fillStyle='#6f7986'; ctx.textBaseline='top';
+  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i = Math.round(a + span*g/ticks), x = X(i);
     ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
@@ -298,7 +298,7 @@ function draw(){
 
   // 水印
   ctx.save(); ctx.globalAlpha=.075; ctx.fillStyle='#dfe7f2';
-  ctx.font='bold 40px "Microsoft YaHei",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='bold 40px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText('狼波周期指数 · A股大盘', pad.l+plotW/2, pad.t+mainH*0.45); ctx.restore();
 
   // 十字光标
@@ -308,21 +308,21 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle='#0b0e11'; ctx.strokeStyle=heat(ind.phase[i]); ctx.lineWidth=2;
+    ctx.fillStyle='#081E38'; ctx.strokeStyle=heat(ind.phase[i]); ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(x,sy,3.5,0,Math.PI*2); ctx.fillStyle=heat(ind.phase[i]); ctx.fill();
     // 右侧价格标签
-    ctx.fillStyle='#2b3441'; ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
-    ctx.fillStyle='#fff'; ctx.font='10px Consolas,monospace'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillStyle='#0C305A'; ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
+    ctx.fillStyle='#F4F1EA'; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
     ctx.fillText(fmt(rows[i].c), W-pad.r+10, y);
     // 底部日期标签
     const dl = dstr(rows[i].d), dw = 74;
-    ctx.fillStyle='#2b3441'; ctx.fillRect(Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2)),subTop+subH+2,dw,17);
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(dl, Math.min(W-pad.r+4-dw/2,Math.max(pad.l,x-dw/2))+dw/2, subTop+subH+11);
+    ctx.fillStyle='#0C305A'; ctx.fillRect(Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2)),subTop+subH+2,dw,17);
+    ctx.fillStyle='#F4F1EA'; ctx.textAlign='center'; ctx.fillText(dl, Math.min(W-pad.r+4-dw/2,Math.max(pad.l,x-dw/2))+dw/2, subTop+subH+11);
   }
 }
 function drawArrow(c,x,y,type){
-  c.save(); c.strokeStyle='#ff4d45'; c.lineWidth=2.1; c.lineCap='round'; c.lineJoin='round';
+  c.save(); c.strokeStyle='#c0392b'; c.lineWidth=2.1; c.lineCap='round'; c.lineJoin='round';
   if(type==='L'){
     c.beginPath(); c.moveTo(x-30,y+40); c.quadraticCurveTo(x-30,y+9,x-7,y+7); c.stroke();
     c.beginPath(); c.moveTo(x-7,y+7); c.lineTo(x-16,y+3); c.moveTo(x-7,y+7); c.lineTo(x-14,y+14); c.stroke();
@@ -379,13 +379,13 @@ function showTip(px,py){
   tip.innerHTML =
     `<div class="d">${dstr(r.d)}　${['周日','周一','周二','周三','周四','周五','周六'][dObj(r.d).getDay()]}</div>`+
     `<div class="r"><span>收盘</span><b class="mono">${fmt(r.c)}</b></div>`+
-    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?'#ff6b61':'#3ecf8e'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
+    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?'#c0392b':'#16804e'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
     `<div class="r"><span>高 / 低</span><b class="mono">${fmt(r.h)} / ${fmt(r.l)}</b></div>`+
     `<div class="hr"></div>`+
     `<div class="r"><span>周期指数</span><b class="mono" style="color:${heat(v)}">${v.toFixed(3)}</b></div>`+
     `<div class="r"><span>阶段</span><b style="color:${dir>0?'#5fd39a':'#f08a86'}">${dir>0?'上行周期':'下行周期'}</b></div>`+
     `<div class="r"><span>本轮起点</span><b class="mono">${lastP?dstr(S.rows[lastP.i].d):'—'}</b></div>`+
-    `<div class="r"><span>相位状态</span><b style="color:${unconf?'#f0b429':'#8ea0b8'}">${unconf?'未确认（外推）':'已确认'}</b></div>`;
+    `<div class="r"><span>相位状态</span><b style="color:${unconf?'#8f6110':'#5C6570'}">${unconf?'未确认（外推）':'已确认'}</b></div>`;
   tip.style.display='block';
   const tw=tip.offsetWidth, th=tip.offsetHeight;
   tip.style.left = Math.min(box.clientWidth-tw-8, px+16)+'px';

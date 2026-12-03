@@ -20,7 +20,7 @@ function dec(){
     '中债 10 年期国债收益率 <b>'+xf(y10,4)+'%</b>（'+dateFmt(BOND.date||'')+'）。<br>'+
     '中债 10Y 与第 12 栏 ERP 的固定口径同源：ERP＝100/沪深300 PE-TTM − 中债 10Y。'+
     '跨市场读数只用于给 A 股当日结构补一层外部语境，<b>不能当成 A 股次日方向的领先信号</b>。<br>'+
-    '<span style="color:#8892a0">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
+    '<span style="color:#5C6570">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
     '因此这不是同步快照，也不是盘中实时数据。</span>';
   XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body,
     ['<span class="tag real">外盘 / 汇率 / 中债真实</span>','<span class="tag proxy">跨时区</span>','<span class="tag na">非盘中实时</span>']);
@@ -67,7 +67,7 @@ function drawTab(){
   rows.push({n:'中债 10Y',p:xnum(BOND.y10),c:null,k:'国债收益率 % · '+dateFmt(BOND.date||'')});
   $('#cr-tabsub')&&($('#cr-tabsub').textContent=rows.length+' 项读数');
   XTAB('cr-tab',rows.map(x=>'<tr><td class="l">'+esc(x.n)+'</td><td>'+xf(x.p,4)+'</td>'+
-    '<td class="'+xcls(x.c)+'">'+xsgn(x.c)+'</td><td class="l" style="color:#8892a0">'+esc(x.k)+'</td></tr>'));
+    '<td class="'+xcls(x.c)+'">'+xsgn(x.c)+'</td><td class="l" style="color:#5C6570">'+esc(x.k)+'</td></tr>'));
 }
 function caveat(){
   XCAV('CR_CAVEAT','口径与边界',[

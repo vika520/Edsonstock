@@ -29,10 +29,10 @@ function XDEC(id, title, level, tone, body, tags) {
     '<div class="card-h"><span class="t">' + title + '</span><span class="spacer"></span>' +
     (tags || []).join(' ') + '</div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5b6470">结构判读</div>' +
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
     '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +
     ';margin-top:7px;line-height:1.45">' + level + '</div></div>' +
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#c3cbd6">' + body +
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">' + body +
     '</div></div>';
 }
 function XCAV(id, title, list) {
