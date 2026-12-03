@@ -722,6 +722,16 @@ def deploy():
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError("scp 同步失败:\n%s\n%s" % (r.stdout, r.stderr))
+    # 主题字体（纸色/海军蓝 PR 引入）：CSS 里是相对路径 fonts/*.woff2，
+    # 需同步整个目录到站点根，否则 NAS 上字体 404（本地有、线上没有）。
+    fonts_src = os.path.join(ROOT, "fonts")
+    if os.path.isdir(fonts_src):
+        rf = subprocess.run(["scp", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                             fonts_src, "%s:%s/" % (NAS, NAS_HTML)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if rf.returncode != 0:
+            raise RuntimeError("字体目录同步失败:\n%s\n%s" % (rf.stdout, rf.stderr))
+        log("已同步主题字体目录 fonts/")
     log("已同步 %d 个文件到 %s:%s" % (len(names), NAS, NAS_HTML))
     # 远端校验
     chk = subprocess.run(
