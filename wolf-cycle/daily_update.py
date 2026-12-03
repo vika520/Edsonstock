@@ -428,7 +428,8 @@ def fetch_mom_index_snapshot():
 
 def fetch_sth_snapshot(full=False):
     """第 03 栏 STH 成本基础：新浪日线+东财股本 → 筹码衰减模型，幂等累积。
-    --incremental 只更新单股（约 1 分钟，篮子沿用）；--full 含 3 篮子×15 成员约 50 分钟。"""
+    篮子已进程池并行（8 workers），--full 全量约 8 分钟 → 盘后每天直接跑全量，
+    篮子不再有周中空窗；--incremental 仅供应急（只更新单股、篮子沿用）。"""
     try:
         r = subprocess.run([PY, os.path.join(HERE, "fetch_sth.py"),
                             "--full" if full else "--incremental"],
@@ -949,7 +950,7 @@ def main():
         fetch_tmt_snapshot()       # 依赖 merge() 写回的 workbench.json（两市成交额）
         fetch_extras_snapshot()    # 6 类补充数据，复盘与工作台新增栏目都依赖它
         fetch_vix_snapshot()       # 第 07 栏 EdsonVIX（中金所期权 XML，盘后可得）
-        fetch_sth_snapshot()       # 第 03 栏 STH 成本基础（新浪日线+东财股本，约 1-3 分钟增量）
+        fetch_sth_snapshot(full=True)  # 第 03 栏 STH：进程池并行全量（约 10 分钟），篮子每日更新
         # 第 08 栏 MOM 由晚间独立任务 --only-mom 采集（股吧全天讨论更完整），此处不重复
         backfill_history_step()    # 长历史增量回补，工作台 12/13/15 栏的趋势图依赖它
         generate_review(asof)      # 依赖上面全部已更新的数据，顺序不能提前

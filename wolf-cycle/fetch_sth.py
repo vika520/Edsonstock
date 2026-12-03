@@ -70,28 +70,55 @@ BASKET_KCB = ["688981", "688041", "688256", "688111", "688008", "688012", "68803
               "688396"]  # 科创板权重代表（等权代理，非官方科创50 加权）；688126 澜起替重（原 688111 重复）
 
 
+STH_WORKERS = 8  # 进程池并发度（12 核，CPU 密集 simulate），全量 38 分钟 → ~8 分钟
+
+def member_worker(mc):
+    """单成员完整计算（进程池 worker，模块顶层以便 Windows spawn pickle）。"""
+    try:
+        sina = sina_daily(mc)
+        if len(sina) < BURN_IN + 150:
+            return mc, None, "数据不足（%d）" % len(sina)
+        em = em_shares_full(mc)
+        if not em:
+            return mc, None, "无股本报表"
+        daily = build_daily(sina, em)
+        if len(daily) < BURN_IN + 100:
+            return mc, None, "对齐后不足（%d）" % len(daily)
+        dates, close, sth, _ = simulate(daily)
+        return mc, {"dates": dates, "sth80": sth[str(N_MAIN)], "close": close}, None
+    except Exception as e:
+        return mc, None, "异常 %s" % str(e)[:80]
+
+
 def process_basket(basket_key="hs300top", members=None, label="沪深300篮子"):
     """等权篮子：逐成员计算 STH80，按日期对齐取均值。"""
     members = members or (BASKET_HS300 if basket_key == "hs300top" else
                           (BASKET_CYB if basket_key == "cybtop" else BASKET_KCB))
     per = {}
-    for mc in members:
-        sina = sina_daily(mc)
-        if len(sina) < BURN_IN + 150:
-            log("  成员 %s 数据不足（%d），跳过" % (mc, len(sina)))
-            continue
-        em = em_shares_full(mc)
-        if not em:
-            log("  成员 %s 无股本报表，跳过" % mc)
-            continue
-        daily = build_daily(sina, em)
-        if len(daily) < BURN_IN + 100:
-            log("  成员 %s 对齐后不足（%d），跳过" % (mc, len(daily)))
-            continue
-        dates, close, sth, _ = simulate(daily)
-        per[mc] = {"dates": dates, "sth80": sth[str(N_MAIN)], "close": close}
-        log("  成员 %s 完成（%d 日）" % (mc, len(dates)))
-        time.sleep(0.8)
+    t0 = time.time()
+    try:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=STH_WORKERS) as ex:
+            for mc, v, err in ex.map(member_worker, members):
+                if v:
+                    per[mc] = v
+                    log("  成员 %s 完成（%d 日）" % (mc, len(v["dates"])))
+                else:
+                    log("  成员 %s %s，跳过" % (mc, err))
+        log("  %s 并行完成 %d/%d 成员，耗时 %.1f 秒" %
+            (basket_key, len(per), len(members), time.time() - t0))
+    except Exception as e:
+        # 进程池不可用时回退串行（不阻断定时任务）
+        log("  进程池失败（%s），回退串行" % str(e)[:100])
+        per = {}
+        for mc in members:
+            _, v, err = member_worker(mc)
+            if v:
+                per[mc] = v
+                log("  成员 %s 完成（%d 日）" % (mc, len(v["dates"])))
+            else:
+                log("  成员 %s %s，跳过" % (mc, err))
+            time.sleep(0.8)
     if not per:
         return None
     # 收益率合成（修复等权价格平均失真）：各成员 close 与 sth80 先各自归一到基期=1
