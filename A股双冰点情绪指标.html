@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EdsonStock</title>
+<script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
 <style>
 /* EdsonStock 色彩与字体。由 brand.apply 内联进根目录 HTML，字体相对路径指向 /fonts。
    Noto Sans SC / Noto Serif SC / Cinzel 为 SIL OFL 子集，许可见 fonts/OFL.txt。 */
@@ -136,8 +137,14 @@ html,body{margin:0;padding:0;background-color:var(--paper);color:var(--ink);font
 body{font-size:var(--fs-ui);line-height:1.5}
 .app{width:100%;margin:0;padding:0 28px 56px}
 .mono{font-family:var(--font-num);font-variant-numeric:tabular-nums lining-nums}
-.topbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;
-  margin:0 -28px 8px;padding:22px 28px 18px;background:var(--navy);color:var(--paper);min-height:96px}
+.quote{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0 2px;color:var(--ink)}
+.quote .brand{font-family:var(--font-body);font-size:1.25rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.quote .brand::after{display:none}
+.quote .vline{background:var(--hairline);height:22px}
+.quote .sym,.quote .sym small{color:var(--ink)}
+.quote .sym small{color:var(--gold-on-light)}
+.quote .src{color:var(--muted);padding-bottom:0}
+html.embedded .quote .brand,html.embedded .quote .vline{display:none}
 .brand{font-family:var(--font-display);font-size:1.75rem;font-weight:600;letter-spacing:-.01em;
   color:var(--paper);line-height:1.15;white-space:nowrap}
 .brand .tag{font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.08em;
@@ -239,9 +246,8 @@ tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 @media(max-width:900px){
   .metrics{grid-template-columns:repeat(3,1fr)}
   .src{display:none}
-  .brand{font-size:1.4rem}
+  .quote .brand{font-size:1.15rem}
   .app{padding:0 16px 40px}
-  .topbar{margin:0 -16px 8px;padding:18px 16px 14px}
 }
 @media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
 
@@ -252,7 +258,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 <body>
 <div class="app">
 
-  <div class="topbar">
+  <div class="quote">
     <div class="brand">双冰点情绪指标<span class="tag">A股全市场</span></div>
     <div class="vline"></div>
     <div class="sym" id="sym">上证指数 <small>000001</small></div>
