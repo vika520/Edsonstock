@@ -56,6 +56,18 @@ DEFAULT = {
     "cooldown": 20, "horizon": HORIZON,
 }
 
+# 页面 wb_wyckoff.js 的周期自适应参数（等价性验证用；回测仍固定用 DEFAULT 日线口径）
+TF_REV = {"1200": 0.05, "240": 0.025, "60": 0.015, "30": 0.012, "15": 0.008}
+TF_RTHR = {"1200": 0.24, "240": 0.095, "60": 0.055, "30": 0.042, "15": 0.032}
+TF_MINLEN = {"1200": 10, "240": 18, "60": 22, "30": 25, "15": 25}
+
+def cfg_for(tf):
+    c = dict(DEFAULT)
+    c["rev"] = TF_REV.get(tf, 0.025)
+    c["rthr"] = TF_RTHR.get(tf, 0.095)
+    c["minlen"] = TF_MINLEN.get(tf, 18)
+    return c
+
 
 # ---------------------------------------------------------------- 基础工具
 def clamp(v, a, b):
@@ -117,10 +129,50 @@ def precompute_flat(rows, cfg):
 
 
 # ---------------------------------------------------------------- 事件判定
+# ---- 区间生命周期规则（页面 wb_wyckoff.js 与复盘引擎共用同一套，勿单边修改）----
+# 失效容差：最新收盘跌破箱体下沿超过 3% 视为「区间失效」——防单日插针误判，
+# 且与 DEFAULT 的 win/rev/volK 参数无关（不是参数调优，是生命周期判定）。
+BREAK_TOL = 0.03
+# 事件窗口延伸：区间结束后最多再看 max(win,40) 根 K，不再搜到最新一根。
+def event_end(end, win, n):
+    return min(n - 1, end + max(win, 40))
+
+def select_segments(flat, win, minlen, n):
+    """统一选段：全历史连续横盘段 → 只留够长的 → 取最后一段。
+    与页面 wb_wyckoff.js 的 segs 扫描完全一致；复盘引擎不再「抓最近一段过短直接失败」。"""
+    segs, p = [], win
+    while p < n:
+        if not flat[p]:
+            p += 1
+            continue
+        st = p
+        while p < n and flat[p]:
+            p += 1
+        en = p - 1
+        if en - st >= minlen:
+            segs.append((st, en))
+    return segs
+
+def range_status(hist, rng, n):
+    """区间失效判定：只用 hist 内部数据（回测逐日截断时亦为因果）。
+    返回 (invalid, reason, range_pos)。"""
+    lo, hi, end = rng["lo"], rng["hi"], rng["end"]
+    last = hist[-1][4]
+    pos = (last - lo) / (hi - lo) * 100 if hi > lo else None
+    brk = lo * (1 - BREAK_TOL)
+    # 区间结束后至少 3 根 K 才判失效，避免刚结束时的瞬时波动
+    if n - 1 > end + 3 and last < brk:
+        return True, ("最新收盘 %.2f 跌破箱体下沿 %.2f 达 %.1f%%，区间已结束且未收回"
+                      % (last, lo, (brk - last) / lo * 100)), pos
+    return False, None, pos
+
+
 def compute(hist, cfg, flat_pre=None, win_pre=None):
-    """只用 hist 内部数据；调用方必须保证 hist 不含未来 K 线。"""
+    """只用 hist 内部数据；调用方必须保证 hist 不含未来 K 线。
+    选段/事件窗口/失效判定规则与页面 wb_wyckoff.js 一致（见 BREAK_TOL 注释）。"""
     n = len(hist)
-    res = {"code": "N", "label": "数据不足", "rng": None, "events": [], "vr": []}
+    res = {"code": "N", "label": "数据不足", "rng": None, "events": [],
+           "vr": [], "invalid": False, "reason": None, "rangePos": None}
     if n < 80:
         return res
 
@@ -129,25 +181,18 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
     else:
         flat, win = precompute_flat(hist, cfg)
 
-    last = -1
-    for i in range(n - 1, win - 1, -1):
-        if flat[i]:
-            last = i
-            break
-    if last < 0:
-        res["label"] = "最近窗口未识别到横盘吸筹区间（可放宽窗口或换周期）"
+    segs = select_segments(flat, win, cfg["minlen"], n)
+    if not segs:
+        res["label"] = "未识别到横盘吸筹区间（可放宽窗口或换周期）"
         return res
-    start = last
-    while start > win and flat[start - 1]:
-        start -= 1
-    if last - start < cfg["minlen"]:
-        res["label"] = "横盘区间过短，不足以判读"
-        return res
+    start, last = segs[-1]
 
     hs = [hist[i][2] for i in range(start, last + 1)]
     ls = [hist[i][3] for i in range(start, last + 1)]
     hi, lo = quantile(hs, 0.92), quantile(ls, 0.08)
-    rng = {"start": start, "end": last, "hi": hi, "lo": lo, "w": (hi - lo) / lo}
+    E = event_end(last, win, n)          # 事件窗口上限：不再搜到最新一根 K
+    rng = {"start": start, "end": last, "hi": hi, "lo": lo,
+           "w": (hi - lo) / lo, "E": E}
     res["rng"] = rng
 
     vol = [r[5] for r in hist]
@@ -158,7 +203,7 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
     events = []
 
     def add(i, code, note, lag=0):
-        if i is None or i < 0 or i >= n:
+        if i is None or i < 0 or i > E:      # 窗口外事件一律丢弃
             return
         if any(e["i"] == i and e["code"] == code for e in events):
             return
@@ -178,7 +223,7 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
         add(sc, "SC", "量能同步放大" if vr[sc] >= cfg["volK"] * 0.85
             else "量能未显著放大，SC 偏弱")
 
-    piv = zigzag(hist, max(start, sc + 1), n, cfg["rev"])
+    piv = zigzag(hist, max(start, sc + 1), E + 1, cfg["rev"])
     ar = next((p for p in piv if p["t"] == "H" and p["i"] > sc
                and p["p"] > lo + 0.45 * (hi - lo)), None)
     if ar:
@@ -186,13 +231,13 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
         add(ar["i"], "AR", "于第 %d 根确认（滞后 %d 根）" % (lag, lag), lag)
 
     if ar:
-        for i in range(ar["i"] + 2, min(n - 1, last + win // 2) + 1):
+        for i in range(ar["i"] + 2, min(E, last + win // 2) + 1):
             if hist[i][3] <= lo + 0.28 * (hi - lo) and vr[i] < 1.05:
                 add(i, "ST", "缩量回踩 SC 区域")
                 break
 
     spring, spring_low = -1, None
-    for i in range(start + 5, n - 1):
+    for i in range(start + 5, E):
         if (hist[i][3] < lo * 0.997 and hist[i][4] > lo
                 and hist[i + 1][3] >= hist[i][3] * 0.998):
             spring, spring_low = i, hist[i][3]
@@ -200,7 +245,7 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
         add(spring, "SPRING", "次根未破新低，于 T+1 确认", 1)
 
     if spring >= 0:
-        for i in range(spring + 2, n):
+        for i in range(spring + 2, E + 1):
             if (hist[i][3] <= spring_low * 1.012 and hist[i][4] > lo
                     and vr[i] < 1.15):
                 add(i, "TEST", "缩量不破 Spring 低点")
@@ -218,14 +263,14 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
             lps += 1
 
     sos = -1
-    for i in range(max(last - 5, start + 10), n):
+    for i in range(max(last - 5, start + 10), E + 1):
         if hist[i][4] > hi and vr[i] >= cfg["volK"]:
             sos = i
     if sos >= 0:
         add(sos, "SOS", "收盘站上上沿且量比 %.2f×" % vr[sos])
 
     if sos >= 0:
-        for i in range(sos + 1, n):
+        for i in range(sos + 1, E + 1):
             if hist[i][3] <= hi * 1.012 and hist[i][4] > lo + 0.4 * (hi - lo):
                 add(i, "BU", "回踩 Creek 不破")
                 break
@@ -233,9 +278,23 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
     events.sort(key=lambda e: e["i"])
     res["events"] = events
     has = lambda c: any(e["code"] == c for e in events)
-    if has("SOS"):
-        res["code"] = "D"
-        res["label"] = "Phase D→E：强势出现，趋势展开（SOS/BU 已确认）"
+
+    # ---- 区间失效 + 阶段降级（不再因历史出现过 SOS/SPRING 永久锁定）----
+    invalid, reason, pos = range_status(hist, rng, n)
+    res["invalid"], res["reason"], res["rangePos"] = invalid, reason, pos
+    if invalid:
+        res["code"] = "X"
+        res["label"] = "区间已失效：跌破箱体下沿，吸筹/趋势判读作废"
+    elif has("SOS"):
+        # 突破失败降级：SOS 之后价格跌回箱体内并逼近下沿 → D→E 不成立
+        failed = any(hist[i][4] < hi and hist[i][4] <= lo * 1.02
+                     for i in range(sos + 1, E + 1))
+        if failed:
+            res["code"] = "C"
+            res["label"] = "Phase C：突破失败回落（SOS 未延续，已降级）"
+        else:
+            res["code"] = "D"
+            res["label"] = "Phase D→E：强势出现，趋势展开（SOS/BU 已确认）"
     elif has("SPRING"):
         res["code"] = "C"
         res["label"] = "Phase C：弹簧与测试（吸筹末段）"
@@ -448,22 +507,32 @@ def leak_tests(rows, cfg, eval_i):
 
 
 def verify_equivalence(cfg):
-    """用页面同源的 320 根新浪日线，验证 Python 移植与 JS 规则一致。"""
+    """规则自洽检查（不锁具体事件日期——数据每日推进，硬编码 expected 会过期）。
+    跨实现一致性（页面 JS vs Python）由 preview_wyckoff_equiv.py 用浏览器逐标的验证。
+    这里检查：选段与窗口口径、失效判定、事件不越界、分位计算自洽。"""
     w = json.load(open(PAGE, encoding="utf-8"))
     rows = [[r[0].replace("-", ""), r[1], r[2], r[3], r[4], r[5]]
             for r in w["bars"]["sh000001"]["240"]]
     r = compute(rows, cfg)
-    ev = {e["code"]: e["t"] for e in r["events"]}
+    rng = r["rng"] or {}
+    E = rng.get("E")
+    checks = {
+        "has_range": rng != {},
+        "code_valid": r["code"] in ("A", "B", "B0", "C", "D", "X", "N"),
+        "events_within_window": all(e["i"] <= E for e in r["events"]) if E is not None else False,
+        "invalid_matches_break": (r["invalid"] ==
+            (rows[-1][4] < rng.get("lo", 0) * (1 - BREAK_TOL))),
+        "range_pos_matches": (r["rangePos"] is None or abs(
+            r["rangePos"] - (rows[-1][4] - rng["lo"]) / (rng["hi"] - rng["lo"]) * 100) < 1e-6),
+    }
     return {
-        "source": "data/wyckoff.json（与页面同源，320 根）",
+        "source": "data/wyckoff.json（与页面同源）",
         "phase_code": r["code"], "phase_label": r["label"],
         "event_count": len(r["events"]),
         "events": [{"code": e["code"], "date": e["t"], "vr": round(e["vr"], 2)}
                    for e in r["events"]],
-        "expected": {"phase_code": "C", "event_count": 6,
-                     "SPRING": "20261103", "TEST": "20261106"},
-        "passed": (r["code"] == "C" and len(r["events"]) == 6
-                   and ev.get("SPRING") == "20261103" and ev.get("TEST") == "20261106"),
+        "checks": checks,
+        "passed": all(checks.values()),
     }
 
 

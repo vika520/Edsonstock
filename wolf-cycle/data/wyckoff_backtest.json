@@ -36,10 +36,10 @@
     "tradability": "指数不可直接交易，未计成本/滑点；结论为结构统计，不是策略收益"
   },
   "equivalence": {
-    "source": "data/wyckoff.json（与页面同源，320 根）",
+    "source": "data/wyckoff.json（与页面同源）",
     "phase_code": "C",
     "phase_label": "Phase C：弹簧与测试（吸筹末段）",
-    "event_count": 6,
+    "event_count": 5,
     "events": [
       {
         "code": "PS",
@@ -63,20 +63,16 @@
       },
       {
         "code": "SPRING",
-        "date": "20261103",
-        "vr": 1.17
-      },
-      {
-        "code": "TEST",
-        "date": "20261106",
-        "vr": 0.99
+        "date": "20261127",
+        "vr": 1.31
       }
     ],
-    "expected": {
-      "phase_code": "C",
-      "event_count": 6,
-      "SPRING": "20261103",
-      "TEST": "20261106"
+    "checks": {
+      "has_range": true,
+      "code_valid": true,
+      "events_within_window": true,
+      "invalid_matches_break": true,
+      "range_pos_matches": true
     },
     "passed": true
   },
@@ -697,12 +693,12 @@
     },
     {
       "label": "横盘阈值 0.075",
-      "signal_count": 5,
-      "complete_count": 5,
-      "sos_rate": 0.0,
-      "win20": 0.4,
-      "diff": -0.12974504249291785,
-      "avg_ret20": -0.011480250696033912
+      "signal_count": 8,
+      "complete_count": 7,
+      "sos_rate": 0.14285714285714285,
+      "win20": 0.5714285714285714,
+      "diff": 0.041683528935653524,
+      "avg_ret20": 0.015979800150062333
     },
     {
       "label": "横盘阈值 0.115",
@@ -715,21 +711,21 @@
     },
     {
       "label": "滚动窗口 45",
-      "signal_count": 6,
-      "complete_count": 6,
-      "sos_rate": 0.3333333333333333,
-      "win20": 0.5,
-      "diff": -0.029745042492917873,
-      "avg_ret20": 0.012393406153360506
+      "signal_count": 9,
+      "complete_count": 8,
+      "sos_rate": 0.375,
+      "win20": 0.625,
+      "diff": 0.09525495750708213,
+      "avg_ret20": 0.028400549139148704
     },
     {
       "label": "滚动窗口 80",
-      "signal_count": 7,
-      "complete_count": 7,
-      "sos_rate": 0.14285714285714285,
-      "win20": 0.42857142857142855,
-      "diff": -0.10117361392148932,
-      "avg_ret20": -0.014817783740794723
+      "signal_count": 8,
+      "complete_count": 8,
+      "sos_rate": 0.25,
+      "win20": 0.5,
+      "diff": -0.029745042492917873,
+      "avg_ret20": 0.0030000126633497326
     },
     {
       "label": "ZigZag rev 0.020",
@@ -765,7 +761,7 @@
       "sos_rate": 0.18181818181818182,
       "win20": 0.6363636363636364,
       "diff": 0.10661859387071848,
-      "avg_ret20": 0.02076836786593105
+      "avg_ret20": 0.02073951721506819
     },
     {
       "label": "冷却期 10",
@@ -792,7 +788,7 @@
     "future_poison_invariant": true,
     "negative_control_changed": true,
     "page_fullsample_state_original": "C",
-    "page_fullsample_state_after_future_poison": "N",
+    "page_fullsample_state_after_future_poison": "X",
     "page_fullsample_changed": true,
     "note": "前两项为回测引擎必须成立；第3项证明检测器能抓到未来函数；第4项展示页面原式为何不能当回测依据。"
   },

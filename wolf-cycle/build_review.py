@@ -332,11 +332,14 @@ def read_wyckoff(wy, bt):
     lo, hi = rng.get("lo"), rng.get("hi")
     pos = ((rows[-1][4] - lo) / (hi - lo) * 100) if (lo and hi and hi > lo) else None
     m = bt.get("main", {})
+    # 区间失效时如实说明「原吸筹判读作废」，不再用旧的 SOS/BU 措辞
+    state_note = ("区间已失效，跌破箱体下沿，原吸筹/趋势判读作废" if res.get("invalid")
+                  else ("SOS/BU 尚未确认" if res.get("code") == "C" else "以页面事件表为准"))
     txt = ("当前判读「%s」，识别 %d 个事件；最新收盘位于区间 %s 分位，%s。"
            "近三年严格因果回测：%d 次信号，20 日内结构兑现率 %s，方向胜率 %s vs 基准 %s，"
            "单尾二项 p=%.3f、bootstrap 差值 CI 跨 0 —— 不显著，不能据此下注。" %
            (res.get("label", "—"), len(ev), fmt(pos, 1, "%"),
-            "SOS/BU 尚未确认" if res.get("code") == "C" else "以页面事件表为准",
+            state_note,
             m.get("signal_count", 0), fmt((m.get("sos_rate") or 0) * 100, 1, "%"),
             fmt((m.get("win20") or 0) * 100, 1, "%"),
             fmt((m.get("baseline_win20") or 0) * 100, 1, "%"),
@@ -876,7 +879,7 @@ def build(asof):
     ice_word = ("触发双冰点" if s["breadth"]["double"] else
                 "单日冰点" if s["breadth"]["ice"] else "情绪未极")
     wy_word = {"C": "Phase C 候选", "D": "Phase D→E", "B": "Phase B",
-               "B0": "Phase B", "A": "Phase A"}.get(s["wyckoff"]["code"], "结构不明")
+               "B0": "Phase B", "A": "Phase A", "X": "区间失效"}.get(s["wyckoff"]["code"], "结构不明")
     main_word = s["rotate"]["main"][0]["name"] if s["rotate"]["main"] else "主线不明"
     etf_word = s["etf"]["level"].split("，")[0]
     summary_word = ("广度与量能双弱，结构仍在确认期"
