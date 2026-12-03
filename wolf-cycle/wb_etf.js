@@ -56,16 +56,16 @@ function verdict(){
     '<b>为什么日度份额没有历史（已实测）：</b>交易所日度申赎份额无免费公开源；东财 <span class="mono">f116</span> 只有当日快照、无历史接口；'+
     '腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；东财 <span class="mono">RPT_FUND_ETFLIST</span> 的 DEC_TOTALSHARE 也只是当前快照。'+
     '因此只能从 2026-11-13 起逐日累积，<b>不插值、不伪造回补</b>。<br>'+
-    '<span style="color:#8892a0">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
+    '<span style="color:#5C6570">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
   $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span>'+
     '<span class="spacer"></span><span class="tag real">日度量价 '+N+' 日真实</span>'+
     '<span class="tag real">季度申赎真实</span><span class="tag proxy">日度份额为估计</span>'+
     '<span class="tag na">日度官方份额历史不可得</span></div>'+
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5b6470">判定结论</div>'+
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">判定结论</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+tone+';margin-top:7px;line-height:1.45">'+level+'</div>'+
-    '<div class="mono" style="font-size:11px;color:#8892a0;margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#c3cbd6">'+desc+'</div></div>';
+    '<div class="mono" style="font-size:11px;color:#5C6570;margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">'+desc+'</div></div>';
 }
 function drawKpi(){
   XKPI('ETF_KPI',[
@@ -104,7 +104,7 @@ function drawToday(){
   vline(x,g.T,g.B,X(1),C.accent,[3,3]);
   rows.forEach((e,i)=>{
     const y=g.T+i*bh+bh*0.2,h=bh*0.6;
-    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?'#e8453c':'#22a06b')+'bb');
+    rect(x,g.L,y,Math.max(1,X(e.vr)-g.L),h,(e.chg>=0?C.up:C.down)+'bb');
     txt(x,e.name,g.L-7,y+h/2,e.core?C.txt:C.dim,'right');
     txt(x,f2(e.vr)+'×',X(e.vr)+5,y+h/2,C.txt,'left');
     txt(x,f1(e.amt)+'亿',g.L+g.W+6,y+h/2,C.dim2,'right');
@@ -173,7 +173,7 @@ function drawStack(){
   const {s,n,dates}=win();
   const tot=c=>(E.catAmt[c]||[]).reduce((p,q)=>p+(q||0),0);
   const cats=E.cats.slice().sort((a,b)=>tot(b)-tot(a)).slice(0,6);
-  const cols=['#4b9fea','#f0b429','#e8453c','#22a06b','#a78bfa','#6b7785'];
+  const cols=['#4b9fea','#f0b429','#F4F1EA','#fdd071','#9b7cf0','#D9D2C5'];
   const g=frame(o,{l:58,r:18,t:14,b:24}),{x}=g;
   let vmax=0;
   for(let i=s;i<N;i++){let a=0;cats.forEach(c=>a+=E.catAmt[c][i]||0);if(a>vmax)vmax=a;}
@@ -233,8 +233,8 @@ function drawAll(){
   if(W.grp==='theme')rows=rows.filter(e=>!e.core);
   rows.sort((a,b)=>(b.amt||0)-(a.amt||0));
   XTAB('etf-atab',rows.map(e=>
-    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:#4b9fea">宽基</span>':'')+
-      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:#f0b429" title="成交额为估算">估</span>')+'</td>'+
+    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:#0C305A">宽基</span>':'')+
+      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:#8f6110" title="成交额为估算">估</span>')+'</td>'+
     '<td>'+esc(e.cat)+'</td><td>'+f2(e.P[e.last])+'</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td><td>'+f1(e.amt)+'</td>'+
     '<td class="'+(e.vr>=1.3?'amber':'')+'">'+(e.vr==null?'—':f2(e.vr)+'×')+'</td>'+

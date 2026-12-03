@@ -4,115 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EdsonStock</title>
+<script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
 <style>
-  :root{
-    --bg:#0b0e11; --panel:#11151b; --line:#222a35;
-    --txt:#d5d9e0; --dim:#7d8794; --dim2:#5b6470;
-    --red:#e8453c; --green:#22a06b; --accent:#f0b429;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#07090c;color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
-    -webkit-font-smoothing:antialiased}
-  .app{max-width:1680px;margin:0 auto;padding:14px 16px 40px}
-  .mono{font-family:"JetBrains Mono",Consolas,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
-  .topbar{display:flex;align-items:center;gap:14px;height:38px;padding:0 4px;flex-wrap:wrap}
-  .brand{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.5px;white-space:nowrap}
-  .brand .tag{font-size:10px;font-weight:600;color:#0b0e11;background:var(--accent);
-    padding:2px 6px;border-radius:3px;margin-left:7px;letter-spacing:0}
-  .vline{width:1px;height:16px;background:var(--line)}
-  .sym{font-size:13px;font-weight:600;white-space:nowrap}
-  .sym small{color:var(--dim);font-weight:400;margin-left:5px}
-  .last{font-size:17px;font-weight:700}
-  .chg{font-size:12px;font-weight:600;padding:2px 7px;border-radius:3px}
-  .chg.up{color:#ff6b61;background:rgba(232,69,60,.12)}
-  .chg.down{color:#3ecf8e;background:rgba(34,160,107,.12)}
-  .spacer{flex:1}
-  .src{font-size:11px;color:var(--dim2);white-space:nowrap}
-  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 12px;
-    border-bottom:1px solid var(--line);margin-bottom:10px}
-  .group{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px;gap:2px}
-  .group button{background:transparent;border:0;color:var(--dim);font-size:11.5px;padding:5px 10px;
-    border-radius:3px;cursor:pointer;white-space:nowrap;transition:.15s;font-family:inherit}
-  .group button:hover{color:var(--txt);background:#1c2330}
-  .group button.on{background:#26364d;color:#e8eef8;font-weight:600}
-  .ctl-label{font-size:11px;color:var(--dim2);margin-left:6px}
-  .slider{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);
-    background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 10px;height:32px}
-  .slider input{width:110px;accent-color:var(--accent);cursor:pointer}
-  .slider b{color:var(--accent);min-width:42px;text-align:right}
-  .export{background:#1d2a3a;border:1px solid #33455c;color:#cfe0f5;font-size:11.5px;
-    padding:6px 12px;border-radius:5px;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .export:hover{background:#263a52}
-  .alert{display:flex;align-items:flex-start;gap:9px;background:rgba(240,180,41,.07);
-    border:1px solid rgba(240,180,41,.30);color:#e8cd8a;font-size:11.5px;
-    padding:9px 12px;border-radius:5px;margin-bottom:10px;line-height:1.65}
-  .chartbox{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:6px;
-    overflow:hidden;user-select:none}
-  canvas{display:block;cursor:crosshair}
-  .tip{position:absolute;pointer-events:none;display:none;z-index:5;min-width:200px;
-    background:rgba(19,24,32,.97);border:1px solid #33404f;border-radius:5px;
-    padding:9px 11px;font-size:11.5px;line-height:1.7;box-shadow:0 8px 26px rgba(0,0,0,.55)}
-  .tip .d{color:var(--dim);font-size:10.5px;margin-bottom:4px}
-  .tip .r{display:flex;justify-content:space-between;gap:16px}
-  .tip .r span:first-child{color:var(--dim)}
-  .tip .r b{font-weight:600}
-  .tip .hr{height:1px;background:#2a3441;margin:5px 0}
-  .statusbar{display:flex;align-items:center;gap:16px;font-size:11px;color:var(--dim);
-    padding:9px 4px 12px;flex-wrap:wrap}
-  .lg{display:inline-flex;align-items:center;gap:6px}
-  .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
-  .metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
-  .metric{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 12px}
-  .metric .k{font-size:10.5px;color:var(--dim2);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .metric .v{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .metric .s{font-size:10px;color:var(--dim2);margin-top:3px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:16px}
-  .panel h3{font-size:13px;color:var(--txt);margin:0 0 4px;font-weight:700}
-  .panel .sub{font-size:11px;color:var(--dim2);margin-bottom:14px;line-height:1.6}
-  .ev-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
-  table{width:100%;border-collapse:collapse;font-size:11.5px}
-  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #1e2632;white-space:nowrap}
-  th{color:var(--dim2);font-weight:600;font-size:10.5px}
-  td:first-child,th:first-child{text-align:left}
-  tbody tr:hover{background:rgba(255,255,255,.025)}
-  .pos{color:#ff6b61} .neg{color:#3ecf8e} .mute{color:var(--dim2)}
-  .pill{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px}
-  .pill.no{background:#252c36;color:#93a0b2}
-  .pill.yes{background:rgba(232,69,60,.16);color:#ff9d96}
-  .hist-wrap{background:#0b0e11;border:1px solid #1e2632;border-radius:5px;padding:8px}
-  #hist{width:100%;height:210px;display:block;cursor:default}
-  .evlist{margin-top:16px;max-height:270px;overflow:auto;border:1px solid #1e2632;border-radius:5px}
-  .evlist table{font-size:11px}
-  .evlist thead th{position:sticky;top:0;background:#151a22;z-index:1}
-  .callout{margin-top:14px;background:rgba(232,69,60,.06);border:1px solid rgba(232,69,60,.25);
-    border-radius:5px;padding:11px 13px;font-size:11.5px;line-height:1.75;color:#d9b7b4}
-  .callout b{color:#ff9d96}
-  .notes{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;
-    font-size:12px;line-height:1.85;color:#aeb7c3}
-  .notes h3{font-size:12.5px;color:var(--txt);margin:0 0 8px;font-weight:700}
-  .notes h3:not(:first-child){margin-top:18px}
-  .notes p{margin:0 0 8px}
-  .notes code{background:#1d2530;color:#e0c07a;padding:1px 5px;border-radius:3px;font-size:11px}
-  .notes .risk{color:#ff9d96}
-  .notes ul{margin:0 0 8px;padding-left:18px}
-  .notes li{margin-bottom:4px}
-  .notes .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--dim2);font-size:11px}
-  @media(max-width:1100px){.ev-grid{grid-template-columns:1fr}}
-  @media(max-width:900px){.metrics{grid-template-columns:repeat(3,1fr)}.src{display:none}}
-  @media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+/*__THEME__*/
+/*__CHART_UI__*/
+#alert{display:flex}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <div class="topbar">
+  <div class="quote">
     <div class="brand">双冰点情绪指标<span class="tag">A股全市场</span></div>
     <div class="vline"></div>
     <div class="sym" id="sym">上证指数 <small>000001</small></div>
     <div class="last mono" id="last">—</div>
     <div class="chg mono" id="chg">—</div>
     <div class="spacer"></div>
+    <div class="theme-switch on-surface" role="group" aria-label="主题">
+      <button type="button" data-theme="paper">军蓝</button>
+      <button type="button" data-theme="dark">暗黑</button>
+    </div>
     <div class="src">通达信 880005 涨跌家数 · 截至 <span id="asof">—</span></div>
   </div>
 
@@ -138,10 +50,10 @@
   </div>
 
   <div class="statusbar">
-    <span class="lg"><i class="dot" style="background:#e8453c"></i>双冰点（连续普跌）</span>
+    <span class="lg"><i class="dot" style="background:var(--up)"></i>双冰点（连续普跌）</span>
     <span class="lg"><i class="dot" style="background:#f0b429"></i>情绪沸点</span>
-    <span class="lg"><i class="dot" style="background:#ff6b61"></i>上涨家数</span>
-    <span class="lg"><i class="dot" style="background:#3ecf8e"></i>下跌家数</span>
+    <span class="lg"><i class="dot" style="background:var(--up)"></i>上涨家数</span>
+    <span class="lg"><i class="dot" style="background:var(--down)"></i>下跌家数</span>
     <div class="spacer"></div>
     <span id="statusInfo">滚轮缩放 · 拖拽平移 · 悬停查看明细</span>
   </div>
@@ -214,6 +126,29 @@ function heat(v){ // 0 冷(蓝绿) → 1 热(红)
   const t=(v-S[i][0])/(S[i+1][0]-S[i][0]);
   const c=[0,1,2].map(k=>Math.round(S[i][1][k]+(S[i+1][1][k]-S[i][1][k])*t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+function readChartTheme(){
+  const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  return {
+    chart:g('--chart')||'#081E38',
+    ink:g('--chart-ink')||'#D9D2C5',
+    line:g('--chart-line')||'rgba(176,204,228,.30)',
+    line2:g('--chart-line-strong')||'rgba(176,204,228,.50)',
+    cross:g('--chart-cross')||'rgba(176,204,228,.72)',
+    chip:g('--chart-chip')||'#0C305A',
+    mark:g('--chart-mark')||'#b7cfe4',
+    up:g('--up')||'#c0392b',
+    down:g('--down')||'#16804e',
+    fg:g('--paper')||'#F4F1EA'
+  };
+}
+let TH=readChartTheme();
+function useTheme(){TH=readChartTheme();return TH;}
+function hexA(hex,a){
+  const h=String(hex||'').replace('#','');
+  const n=parseInt(h.length===3?h.replace(/./g,c=>c+c):h,16);
+  if(!isFinite(n)) return hex;
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
 }
 
 const S = {mode:'abs', thr:4000, streak:2, range:'3y',
@@ -299,6 +234,7 @@ function clampView(){
 /* ---------- 主图 ---------- */
 const CH=720;
 function draw(){
+  useTheme();
   const W=box.clientWidth-2,H=CH,dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   cv.style.width=W+'px';cv.style.height=H+'px';
@@ -322,44 +258,44 @@ function draw(){
   const YT=v=>tTop+tH-v/100*tH;
   S.geo={pad,plotW,mainH,bTop,bH,tTop,tH,X,Y,YB,YT,a,b,W,H};
 
-  ctx.fillStyle='#0b0e11';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=TH.chart;ctx.fillRect(0,0,W,H);
 
   // 网格 & 刻度
-  ctx.font='10px Consolas,monospace';ctx.textBaseline='middle';
-  ctx.strokeStyle='rgba(255,255,255,.055)';ctx.lineWidth=1;
+  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textBaseline='middle';
+  ctx.strokeStyle=TH.line;ctx.lineWidth=1;
   for(let g=0;g<=4;g++){
     const v=Math.exp(lgLo+(lgHi-lgLo)*g/4),y=Y(v);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
-    ctx.fillStyle='#6f7986';ctx.textAlign='left';ctx.fillText(fmt2(v),W-pad.r+10,y);
+    ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.fillText(fmt2(v),W-pad.r+10,y);
   }
   for(let g=0;g<=3;g++){
     const v=maxCnt*g/3,y=YB(v);
-    ctx.strokeStyle='rgba(255,255,255,.045)';
+    ctx.strokeStyle=TH.line;
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
-    ctx.fillStyle='#6f7986';ctx.textAlign='left';ctx.fillText(fmt(v),W-pad.r+10,y);
+    ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.fillText(fmt(v),W-pad.r+10,y);
   }
   for(const v of [0,25,50,75,100]){
     const y=YT(v);
-    ctx.strokeStyle=v===50?'rgba(255,255,255,.14)':'rgba(255,255,255,.05)';
+    ctx.strokeStyle=v===50?TH.line2:TH.line;
     ctx.setLineDash(v===50?[3,4]:[]);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
     ctx.setLineDash([]);
   }
-  ctx.fillStyle='#6f7986';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.textAlign='left';
   for(const v of [0,50,100]) ctx.fillText(v+'%',W-pad.r+10,YT(v));
 
   // 阈值线
   const thrY=S.mode==='abs'?YB(S.thr):null;
   if(thrY!==null){
-    ctx.strokeStyle='rgba(232,69,60,.55)';ctx.setLineDash([5,4]);
+    ctx.strokeStyle=hexA(TH.up,.55);ctx.setLineDash([5,4]);
     ctx.beginPath();ctx.moveTo(pad.l,thrY);ctx.lineTo(W-pad.r+4,thrY);ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle='#e8453c';ctx.textAlign='left';ctx.font='9.5px Consolas,monospace';
+    ctx.fillStyle=TH.up;ctx.textAlign='left';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
     ctx.fillText('冰点/沸点阈值 '+fmt(S.thr)+' 家',pad.l+5,thrY-8);
   }
   // 相对口径：动态阈值（按当日分母换算成家数）
   if(S.mode==='ratio'){
-    ctx.strokeStyle='rgba(232,69,60,.35)';ctx.beginPath();
+    ctx.strokeStyle=hexA(TH.up,.35);ctx.beginPath();
     for(let i=a;i<=b;i++){const y=YB(S.thr/100*denom(i));i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
     ctx.stroke();
   }
@@ -367,7 +303,7 @@ function draw(){
   // 情绪温度带的冰点/沸点底色
   for(let i=a;i<b;i++){
     const x1=X(i),x2=X(i+1);
-    if(S.sig.ice[i]){ctx.fillStyle='rgba(232,69,60,.13)';ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
+    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.13);ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
     else if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.10)';ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
   }
 
@@ -375,16 +311,16 @@ function draw(){
   for(const k of S.sig.dbl){
     if(k<a||k>b) continue;
     const x=X(k),w=Math.max(2,plotW/span*1.3);
-    ctx.fillStyle='rgba(232,69,60,.22)';ctx.fillRect(x-w/2,pad.t,w,mainH);
-    ctx.strokeStyle='rgba(255,90,80,.45)';ctx.lineWidth=1;
+    ctx.fillStyle=hexA(TH.up,.22);ctx.fillRect(x-w/2,pad.t,w,mainH);
+    ctx.strokeStyle=hexA(TH.up,.45);ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
-    ctx.fillStyle='#ff5a4e';ctx.beginPath();ctx.moveTo(x,pad.t+2);ctx.lineTo(x-4,pad.t-5);ctx.lineTo(x+4,pad.t-5);ctx.closePath();ctx.fill();
+    ctx.fillStyle=TH.up;ctx.beginPath();ctx.moveTo(x,pad.t+2);ctx.lineTo(x-4,pad.t-5);ctx.lineTo(x+4,pad.t-5);ctx.closePath();ctx.fill();
   }
   const bw=Math.max(1,plotW/span);
   for(let i=a;i<=b;i++){
     const x=X(i);
     if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.8)';ctx.fillRect(x-bw/2,pad.t+mainH-7,bw,3);}
-    if(S.sig.ice[i]){ctx.fillStyle='rgba(232,69,60,.85)';ctx.fillRect(x-bw/2,pad.t+mainH-4,bw,3);}
+    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.85);ctx.fillRect(x-bw/2,pad.t+mainH-4,bw,3);}
   }
 
   // 主图：按情绪温度着色的上证曲线
@@ -404,17 +340,17 @@ function draw(){
     for(let i=a;i<=b;i++){const x=X(i),y=YB(D[key][i]);i===a?ctx.moveTo(x,y):ctx.lineTo(x,y);}
     ctx.stroke();
   };
-  drawLine('dn','#31c48d');   // 绿=下跌
-  drawLine('up','#ff6157');   // 红=上涨
+  drawLine('dn',TH.down);   // 绿=下跌
+  drawLine('up',TH.up);   // 红=上涨
   // 总品种数（淡灰，显示分母扩容）
-  ctx.strokeStyle='rgba(180,192,210,.42)';ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
+  ctx.strokeStyle=TH.mark;ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
   ctx.beginPath();for(let i=a;i<=b;i++){const y=YB(D.tt[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}ctx.stroke();
   ctx.setLineDash([]);
   // 上涨家数 MA20：看情绪的趋势而不是逐日毛刺
   ctx.strokeStyle='rgba(235,242,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let i=a;i<=b;i++){const y=YB(MA_UP[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
   ctx.stroke();
-  ctx.fillStyle='#8c96a3';ctx.textAlign='left';ctx.font='10.5px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle=TH.ink;ctx.textAlign='left';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
   ctx.fillText('涨跌家数 · 红涨 / 绿跌 / 灰虚线=总品种 / 白线=上涨MA20',pad.l+5,bTop+11);
 
   // 副图2：情绪温度
@@ -429,28 +365,28 @@ function draw(){
   ctx.strokeStyle='rgba(235,242,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let i=a;i<=b;i++){const y=YT(MA_T[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}
   ctx.stroke();
-  ctx.fillStyle='#8c96a3';ctx.font='10.5px "Microsoft YaHei",sans-serif';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
   ctx.fillText('情绪温度 = 上涨占比 · 白线=MA20',pad.l+5,tTop+11);
   if(S.mode==='ratio'){
     const y=YT((1-S.thr/100)*100);
-    ctx.strokeStyle='rgba(232,69,60,.5)';ctx.setLineDash([5,4]);
+    ctx.strokeStyle=hexA(TH.up,.5);ctx.setLineDash([5,4]);
     ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r+4,y);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#e8453c';ctx.textAlign='right';ctx.font='9.5px Consolas,monospace';
+    ctx.fillStyle=TH.up;ctx.textAlign='right';ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';
     ctx.fillText('冰点线 '+(100-S.thr)+'%',W-pad.r,y-7);
   }
 
   // 分区标题 & 分隔
-  ctx.fillStyle='#8c96a3';ctx.font='10.5px "Microsoft YaHei",sans-serif';ctx.textAlign='left';
+  ctx.fillStyle=TH.ink;ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
   ctx.fillText('上证指数（对数）· 红带 = 双冰点',pad.l+5,pad.t+10);
-  ctx.strokeStyle='rgba(255,255,255,.10)';
+  ctx.strokeStyle=TH.line2;
   for(const y of [pad.t+mainH,bTop+bH]){ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();}
 
   // 时间轴
   const ticks=Math.max(3,Math.min(9,Math.floor(plotW/130)));
-  ctx.font='10px Consolas,monospace';ctx.fillStyle='#6f7986';ctx.textBaseline='top';
+  ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.fillStyle=TH.ink;ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i=Math.round(a+span*g/ticks),x=X(i);
-    ctx.strokeStyle='rgba(255,255,255,.05)';ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
+    ctx.strokeStyle=TH.line;ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     const d=D.d[i],lab=d.slice(0,4)+'/'+d.slice(4,6);
     ctx.textAlign=g===0?'left':(g===ticks?'right':'center');
     ctx.fillText(lab,x,tTop+tH+7);
@@ -459,21 +395,21 @@ function draw(){
   // 十字光标
   if(S.hover>=a&&S.hover<=b){
     const i=S.hover,x=X(i),y=Y(D.px[i]);
-    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(210,220,235,.55)';ctx.lineWidth=1;
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=TH.cross;ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();ctx.restore();
-    ctx.fillStyle='#0b0e11';ctx.strokeStyle=heat(tone(i));ctx.lineWidth=2;
+    ctx.fillStyle=TH.chart;ctx.strokeStyle=heat(tone(i));ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.stroke();
     for(const yy of [YB(D.dn[i]),YB(D.up[i]),YT(temp(i))]){
       ctx.beginPath();ctx.arc(x,yy,3,0,Math.PI*2);ctx.fillStyle=heat(tone(i));ctx.fill();
     }
-    ctx.fillStyle='#2b3441';ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
-    ctx.fillStyle='#fff';ctx.font='10px Consolas,monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillStyle=TH.chip;ctx.fillRect(W-pad.r+6,y-9,pad.r-12,18);
+    ctx.fillStyle=TH.fg;ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.fillText(fmt2(D.px[i]),W-pad.r+10,y);
     const dl=dstr(D.d[i]),dw=78;
     const dx=Math.min(W-pad.r+4-dw,Math.max(pad.l,x-dw/2));
-    ctx.fillStyle='#2b3441';ctx.fillRect(dx,tTop+tH+2,dw,17);
-    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(dl,dx+dw/2,tTop+tH+11);
+    ctx.fillStyle=TH.chip;ctx.fillRect(dx,tTop+tH+2,dw,17);
+    ctx.fillStyle=TH.fg;ctx.textAlign='center';ctx.fillText(dl,dx+dw/2,tTop+tH+11);
   }
 }
 
@@ -489,10 +425,10 @@ function showTip(px,py){
   tip.innerHTML=
     `<div class="d">${dstr(D.d[i])}　${['周日','周一','周二','周三','周四','周五','周六'][dObj(D.d[i]).getDay()]}</div>`+
     `<div class="r"><span>上证收盘</span><b class="mono">${fmt2(D.px[i])}</b></div>`+
-    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?'#ff6b61':'#3ecf8e'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
+    `<div class="r"><span>当日</span><b class="mono" style="color:${chg>=0?TH.up:TH.down}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></div>`+
     `<div class="hr"></div>`+
-    `<div class="r"><span>上涨家数</span><b class="mono" style="color:#ff6b61">${fmt(D.up[i])}</b></div>`+
-    `<div class="r"><span>下跌家数</span><b class="mono" style="color:#3ecf8e">${fmt(D.dn[i])}</b></div>`+
+    `<div class="r"><span>上涨家数</span><b class="mono" style="color:#c0392b">${fmt(D.up[i])}</b></div>`+
+    `<div class="r"><span>下跌家数</span><b class="mono" style="color:#16804e">${fmt(D.dn[i])}</b></div>`+
     `<div class="r"><span>平盘 / 总品种</span><b class="mono">${fmt(D.fl[i])} / ${fmt(D.tt[i])}</b></div>`+
     `<div class="r"><span>情绪温度</span><b class="mono" style="color:${heat(tone(i))}">${t.toFixed(1)}%</b></div>`+
     `<div class="r"><span>状态</span><b style="color:${isDbl?'#ff9d96':(ice?'#f0a09c':(boil?'#f0b429':'#8ea0b8'))}">${state}</b></div>`;
@@ -502,10 +438,11 @@ function showTip(px,py){
   tip.style.top=Math.max(6,Math.min(CH-th-6,py-th/2))+'px';
 }
 function drawHist(){
+  useTheme();
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const W=hcv.clientWidth||420,H=210;
   hcv.width=W*dpr;hcv.height=H*dpr;hctx.setTransform(dpr,0,0,dpr,0,0);
-  hctx.fillStyle='#0b0e11';hctx.fillRect(0,0,W,H);
+  hctx.fillStyle=TH.chart;hctx.fillRect(0,0,W,H);
   const vals=S.ev.ev[5].vals, all=[];
   for(let i=0;i+5<N;i++) all.push(fwd(i,5));
   if(vals.length<3) return;
@@ -514,27 +451,27 @@ function drawHist(){
   const be=bin(vals),ba=bin(all);
   const pad={l:34,r:12,t:26,b:26},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
   const mx=Math.max(...be,...ba)*1.12;
-  hctx.strokeStyle='rgba(255,255,255,.07)';
+  hctx.strokeStyle=TH.line;
   for(let g=0;g<=3;g++){const y=pad.t+ph*g/3;hctx.beginPath();hctx.moveTo(pad.l,y+.5);hctx.lineTo(W-pad.r,y+.5);hctx.stroke();}
   const bwid=pw/NB;
   for(let k=0;k<NB;k++){
     const x=pad.l+k*bwid,y=pad.t+ph-be[k]/mx*ph;
-    hctx.fillStyle='rgba(232,69,60,.62)';hctx.fillRect(x+1,y,bwid-2,pad.t+ph-y);
+    hctx.fillStyle=hexA(TH.up,.62);hctx.fillRect(x+1,y,bwid-2,pad.t+ph-y);
   }
-  hctx.strokeStyle='rgba(170,186,208,.85)';hctx.lineWidth=1.6;hctx.beginPath();
+  hctx.strokeStyle=TH.mark;hctx.lineWidth=1.6;hctx.beginPath();
   for(let k=0;k<NB;k++){
     const x=pad.l+(k+.5)*bwid,y=pad.t+ph-ba[k]/mx*ph;
     k===0?hctx.moveTo(x,y):hctx.lineTo(x,y);
   }
   hctx.stroke();
-  hctx.strokeStyle='rgba(255,255,255,.25)';hctx.beginPath();
+  hctx.strokeStyle=TH.line2;hctx.beginPath();
   const zx=pad.l+(0-lo)/(hi-lo)*pw;hctx.moveTo(zx,pad.t);hctx.lineTo(zx,pad.t+ph);hctx.stroke();
-  hctx.font='9.5px Consolas,monospace';hctx.fillStyle='#6f7986';hctx.textAlign='center';hctx.textBaseline='top';
+  hctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle=TH.ink;hctx.textAlign='center';hctx.textBaseline='top';
   for(const v of [-10,-5,0,5,10]) hctx.fillText((v>0?'+':'')+v+'%',pad.l+(v-lo)/(hi-lo)*pw,pad.t+ph+6);
-  hctx.textAlign='left';hctx.font='10.5px "Microsoft YaHei",sans-serif';hctx.fillStyle='#8c96a3';
+  hctx.textAlign='left';hctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle=TH.ink;
   hctx.fillText('T+5 收益分布（频率）',pad.l-26,7);
-  hctx.fillStyle='#e8453c';hctx.fillText('■ 双冰点',pad.l+120,7);
-  hctx.fillStyle='#aab8d0';hctx.fillText('— 全样本',pad.l+190,7);
+  hctx.fillStyle=TH.up;hctx.fillText('■ 双冰点',pad.l+120,7);
+  hctx.fillStyle=TH.mark;hctx.fillText('— 全样本',pad.l+190,7);
 }
 function updatePanels(){
   const i=N-1, t=temp(i), sig=S.sig, ev=S.ev;
@@ -645,6 +582,7 @@ cv.addEventListener('wheel',e=>{
   clampView();draw();
 },{passive:false});
 window.addEventListener('resize',()=>{draw();drawHist();});
+window.addEventListener('edson-theme',()=>{draw();drawHist();});
 $('#thrVal').textContent='4000';
 setRange();refresh();
 })();

@@ -36,7 +36,7 @@ function drawAmt(){
   const bw=Math.max(1,g.W/n*0.72);
   for(let i=s;i<M.n;i++){
     rect(x,X(i)-bw/2,Y(M.a[i]),bw,g.B-Y(M.a[i]),
-      M.chg[i]!=null&&M.chg[i]>=0?'#e8453c88':'#22a06b88');
+      M.chg[i]!=null&&M.chg[i]>=0?(C.up+'88'):(C.down+'88'));
   }
   [[M.ma20,C.accent],[M.ma60,C.blue]].forEach(([arr,col])=>{
     const p=[];for(let i=s;i<M.n;i++)if(arr[i]!=null)p.push([X(i),Y(arr[i])]);
@@ -138,7 +138,7 @@ function drawEtfBar(){
   const X=v=>g.L+v/vmax*g.W,bh=g.H/rows.length;
   rows.forEach((e,i)=>{
     const y=g.T+i*bh+bh*0.2,h=bh*0.6;
-    rect(x,g.L,y,Math.max(1,X(e.amt60)-g.L),h,((e.trend||0)>=0?'#e8453c':'#22a06b')+'aa');
+    rect(x,g.L,y,Math.max(1,X(e.amt60)-g.L),h,((e.trend||0)>=0?C.up:C.down)+'aa');
     txt(x,e.name,g.L-7,y+h/2,C.txt,'right');
     txt(x,f0(e.amt60)+'亿',X(e.amt60)+5,y+h/2,C.dim,'left');
   });

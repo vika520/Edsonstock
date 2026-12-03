@@ -12,6 +12,9 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 ROOT = os.path.dirname(HERE)
+THEME_CSS = os.path.join(HERE, "theme.css")
+THEME_JS = os.path.join(HERE, "theme.js")
+CHART_CSS = os.path.join(HERE, "ui-chart.css")
 
 TITLE = "EdsonStock"
 LOGO_PNG = os.path.join(ASSETS, "edsonstock-logo.png")
@@ -37,6 +40,13 @@ def favicon_link():
     return '<link rel="icon" type="image/svg+xml" href="%s">' % mark_href()
 
 
+def _theme_scripts():
+    raw = open(THEME_JS, encoding="utf-8").read()
+    boot, runtime = raw.split("/*__RUNTIME__*/", 1)
+    boot = boot.replace("/*__BOOT__*/", "").strip()
+    return boot, runtime.strip()
+
+
 def apply(html):
     """统一注入品牌：title、favicon、侧栏 logo 与折叠态小图标。
 
@@ -52,6 +62,21 @@ def apply(html):
         html = html.replace("</head>", favicon_link() + "\n</head>", 1)
     html = html.replace("__LOGO__", logo_href())
     html = html.replace("__MARK__", mark_href())
+    if "/*__THEME__*/" in html:
+        html = html.replace("/*__THEME__*/", open(THEME_CSS, encoding="utf-8").read())
+    if "/*__CHART_UI__*/" in html:
+        html = html.replace("/*__CHART_UI__*/", open(CHART_CSS, encoding="utf-8").read())
+    boot, runtime = _theme_scripts()
+    if "edson-theme-boot" not in html:
+        html = html.replace(
+            "<head>",
+            "<head>\n<script id=\"edson-theme-boot\">\n%s\n</script>" % boot,
+            1)
+    if "edson-theme-runtime" not in html and "</body>" in html:
+        html = html.replace(
+            "</body>",
+            "<script id=\"edson-theme-runtime\">\n%s\n</script>\n</body>" % runtime,
+            1)
     return html
 
 

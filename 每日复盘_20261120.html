@@ -1,66 +1,273 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-CN"><head><script id="edson-theme-boot">
+(function(){
+  var t = "paper";
+  try {
+    var s = localStorage.getItem("edson-theme");
+    if (s === "dark" || s === "paper") t = s;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EdsonStock</title><style>
-:root{--ink:#1f2430;--dim:#5d6675;--line:#e3e7ed;--up:#c0392b;--down:#178a5a;--acc:#b7791f}
+/* EdsonStock 色彩与字体。由 brand.apply 内联进根目录 HTML，字体相对路径指向 /fonts。
+   Noto Sans SC / Noto Serif SC / Cinzel 为 SIL OFL 子集，许可见 fonts/OFL.txt。 */
+
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:500;font-display:swap;
+  src:url("fonts/cinzel-500.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/cinzel-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-400.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-400.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-700.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-700.woff2") format("woff2")}
+
+:root{
+  --navy:#0C305A;
+  --navy-deep:#081E38;
+  --paper:#F4F1EA;
+  --card:#FFFDF8;
+  --gold:#f0b429;
+  --gold-on-navy:#fdd071;
+  --gold-on-light:#8f6110;
+  --ink:#1A2330;
+  --muted:#5C6570;
+  --hairline:#D9D2C5;
+  --up:#c0392b;
+  --down:#16804e;
+  --surface:#F4F1EA;
+  --link:#0C305A;
+  --chrome:#0C305A;
+  --thead:#F4F1EA;
+  --chart:#081E38;
+  --chart-ink:#D9D2C5;
+  --chart-line:rgba(176,204,228,.30);
+  --chart-line-strong:rgba(176,204,228,.50);
+  --chart-cross:rgba(176,204,228,.72);
+  --chart-chip:#0C305A;
+  --chart-mark:#b7cfe4;
+  --chart-bar:rgba(176,204,228,.42);
+
+  --bg:var(--paper);
+  --panel:var(--card);
+  --panel2:color-mix(in srgb,var(--paper) 72%,var(--card));
+  --panel3:color-mix(in srgb,var(--hairline) 42%,var(--card));
+  --line:var(--hairline);
+  --line2:color-mix(in srgb,var(--hairline) 48%,var(--muted));
+  --txt:var(--ink);
+  --dim:var(--muted);
+  --dim2:var(--muted);
+  --accent:var(--gold);
+  --accent-text:var(--gold-on-light);
+  --blue:var(--navy);
+  --purple:var(--navy-deep);
+
+  --font-display:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  --font-body:"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-wordmark:"Cinzel","Noto Serif SC",serif;
+  --font-num:"Noto Sans SC","PingFang SC",sans-serif;
+
+  --fs-display:2rem;
+  --fs-title:1.125rem;
+  --fs-body:0.9375rem;
+  --fs-ui:0.8125rem;
+  --fs-caption:0.75rem;
+  --fs-label:0.6875rem;
+  --fs-kpi:1.75rem;
+
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --radius:6px;
+  --shadow-tip:0 10px 28px rgba(8,30,56,.14);
+}
+
+html{color-scheme:light}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --navy:#243044;
+  --navy-deep:#182231;
+  --paper:#E6EDF5;
+  --card:#11151b;
+  --gold:#f0b429;
+  --gold-on-navy:#f0b429;
+  --gold-on-light:#e6be5d;
+  --ink:#d5d9e0;
+  --muted:#8892a0;
+  --hairline:#222a35;
+  --up:#e8453c;
+  --down:#22a06b;
+  --surface:#07090c;
+  --link:#4b9fea;
+  --chrome:#0d1117;
+  --thead:#182029;
+  --chart:#0b0e11;
+  --chart-ink:#8c96a3;
+  --chart-line:rgba(255,255,255,.08);
+  --chart-line-strong:rgba(255,255,255,.18);
+  --chart-cross:rgba(210,220,235,.55);
+  --chart-chip:#2b3441;
+  --chart-mark:#dfe7f2;
+  --chart-bar:#3c4b5e;
+  --bg:#07090c;
+  --panel:#11151b;
+  --panel2:#151a22;
+  --panel3:#1b222c;
+  --line:#222a35;
+  --line2:#2e3948;
+  --txt:#d5d9e0;
+  --dim:#8892a0;
+  --dim2:#5b6470;
+  --accent:#f0b429;
+  --accent-text:#e6be5d;
+  --blue:#4b9fea;
+  --purple:#9b7cf0;
+  --font-display:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-wordmark:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num:"JetBrains Mono",Consolas,"SF Mono",Menlo,"Noto Sans SC",monospace;
+  --shadow-tip:0 8px 26px rgba(0,0,0,.55);
+}
+html,body{
+  background-color:var(--surface);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{
+  background-image:
+    linear-gradient(180deg,rgba(255,253,248,.78),rgba(244,241,234,0) 240px),
+    repeating-linear-gradient(0deg,rgba(26,35,48,.015) 0 1px,transparent 1px 4px);
+  background-attachment:fixed;
+}
+html[data-theme="dark"] body{background-image:none}
+::selection{background:var(--gold);color:var(--navy-deep)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.side :focus-visible,.mhead :focus-visible,.topbar :focus-visible{outline-color:var(--gold-on-navy)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:99px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--hairline) 55%,var(--muted))}
+.mono{
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
+.theme-switch{display:inline-flex;align-items:stretch;border:1px solid color-mix(in srgb,var(--paper) 36%,transparent);
+  border-radius:4px;overflow:hidden;flex:0 0 auto}
+.theme-switch button{appearance:none;background:transparent;border:0;margin:0;
+  color:color-mix(in srgb,var(--paper) 78%,transparent);
+  font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.12em;
+  padding:6px 11px;cursor:pointer;line-height:1.2}
+.theme-switch button+button{border-left:1px solid color-mix(in srgb,var(--paper) 28%,transparent)}
+.theme-switch button[aria-pressed="true"]{background:var(--gold);color:#081E38}
+.theme-switch.on-surface{border-color:var(--hairline);background:var(--card)}
+.theme-switch.on-surface button{color:var(--muted)}
+.theme-switch.on-surface button+button{border-left-color:var(--hairline)}
+.theme-switch.on-surface button[aria-pressed="true"]{background:var(--chrome);color:var(--paper)}
+html.embedded .theme-switch{display:none}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:var(--ink);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
- font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased}
-.wrap{max-width:920px;margin:28px auto;background:#fff;padding:40px 46px 46px;
- border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 28px #1f24300d}
-.eyebrow{font:600 11px "JetBrains Mono",Consolas,monospace;color:var(--acc);letter-spacing:2px}
-h1{font-size:22px;line-height:1.65;margin:12px 0 8px;font-weight:700;letter-spacing:.2px}
-.meta{font-size:12px;color:var(--dim);border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
-.tags span{display:inline-block;font-size:10.5px;color:var(--dim);border:1px solid var(--line);
- border-radius:4px;padding:2px 7px;margin:0 5px 5px 0}
-h2{font-size:15px;margin:26px 0 12px;padding-left:10px;border-left:4px solid var(--acc)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px}
-.kpi{background:#f8f9fb;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
-.kpi .k{font-size:10.5px;color:var(--dim)}
-.kpi .v{font:600 17px "JetBrains Mono",Consolas,monospace;margin-top:4px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+body{margin:0;background-color:var(--surface);color:var(--ink);
+ font-family:var(--font-body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:36px 28px 64px;background:transparent;border:0;box-shadow:none}
+.eyebrow{font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--gold-on-light);letter-spacing:.18em}
+h1{font-family:var(--font-display);font-size:1.7rem;line-height:1.45;margin:14px 0 10px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+h1::after{content:"";display:block;width:36px;height:2px;margin-top:14px;background:var(--gold)}
+.meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--hairline);padding-bottom:16px;margin:8px 0 28px}
+.tags span{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--hairline);
+ border-radius:4px;padding:2px 8px;margin:0 6px 6px 0;background:var(--card)}
+h2{font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin:32px 0 14px;padding:0;border:0;color:var(--ink)}
+h2::after{content:"";display:block;width:28px;height:2px;margin-top:8px;background:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 24px}
+.kpi{background:var(--card);border:1px solid var(--hairline);border-radius:6px;padding:12px 14px}
+.kpi .k{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gold-on-light)}
+.kpi .v{font-family:var(--font-num);font-weight:600;font-size:1.45rem;font-variant-numeric:tabular-nums;margin-top:6px;letter-spacing:-.02em;color:var(--ink)}
 .kpi .v.up{color:var(--up)}.kpi .v.down{color:var(--down)}
-.sum{background:#fdf9ee;border-left:4px solid var(--acc);padding:13px 16px;border-radius:0 6px 6px 0;
- font-size:13px;line-height:1.95;color:#4a463c;margin-bottom:8px}
-.sec{border:1px solid var(--line);border-radius:7px;margin:10px 0;overflow:hidden}
-.sec .h{display:flex;align-items:center;gap:9px;padding:9px 13px;background:#f7f8fa;border-bottom:1px solid var(--line)}
-.sec .h .n{font:700 10px "JetBrains Mono",Consolas,monospace;color:var(--acc);
- border:1px solid #e0c98f;border-radius:3px;padding:1px 5px;background:#fff}
-.sec .h .t{font-size:13px;font-weight:700}
-.sec .h .q{margin-left:auto;font-size:10.5px;color:var(--dim)}
-.sec .b{padding:11px 13px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
-.chip{background:#f2f4f7;border-radius:4px;padding:3px 8px;font-size:11px;color:var(--dim)}
-.chip b{color:var(--ink);font-family:"JetBrains Mono",Consolas,monospace;margin-left:5px}
-.sec p{margin:0;font-size:12.5px;line-height:1.95;color:#4a5260}
-.adv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.adv .box{border:1px solid var(--line);border-radius:7px;padding:14px;background:#fbfcfd}
-.adv .box h3{font-size:13.5px;margin:0 0 4px}
-.adv .box .st{font-size:11px;color:var(--acc);margin-bottom:8px}
-.adv .lbl{font-size:10.5px;color:var(--acc);letter-spacing:.6px;margin:10px 0 3px;font-weight:600}
-.adv ul{margin:0;padding-left:17px}
-.adv li{font-size:11.5px;line-height:1.85;color:#4a5260;margin:3px 0}
-.note{background:#f7f8fa;border:1px solid var(--line);border-radius:7px;padding:13px 16px;
- font-size:11.5px;line-height:1.9;color:var(--dim)}
-.note ul{margin:6px 0 0;padding-left:18px}
-.hist-intro{background:#fdf9ee;border-left:4px solid var(--acc);padding:10px 14px;border-radius:0 6px 6px 0;
- font-size:11.5px;line-height:1.9;color:#4a463c;margin-bottom:10px}
-.hist{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hist .col{border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.hist .ch{padding:9px 13px;font-size:12.5px;font-weight:700;border-bottom:1px solid var(--line)}
-.hist .ok .ch{background:#e9f6ef;color:#178a5a}
-.hist .no .ch{background:#fbecea;color:#c0392b}
-.hist .row{padding:9px 13px;border-bottom:1px dashed var(--line);font-size:11.5px;line-height:1.75;color:#4a5260}
+.sum{background:color-mix(in srgb,var(--gold) 10%,var(--card));border-left:2px solid var(--gold);
+ padding:14px 16px;font-size:15px;line-height:1.75;color:var(--ink);margin-bottom:8px}
+.sec{border:1px solid var(--hairline);border-radius:6px;margin:12px 0;overflow:hidden;background:var(--card)}
+.sec .h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:transparent;border-bottom:1px solid var(--hairline)}
+.sec .h .n{font-family:var(--font-num);font-weight:600;font-size:11px;color:var(--gold-on-light);
+ border:1px solid color-mix(in srgb,var(--gold) 50%,var(--hairline));border-radius:3px;padding:1px 6px;background:var(--card)}
+.sec .h .t{font-family:var(--font-display);font-size:1.02rem;font-weight:600}
+.sec .h .q{margin-left:auto;font-size:12px;color:var(--muted)}
+.sec .b{padding:12px 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:var(--surface);border-radius:4px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.chip b{color:var(--ink);font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-left:6px;font-weight:600}
+.sec p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adv .box{border:1px solid var(--hairline);border-radius:6px;padding:16px;background:var(--card)}
+.adv .box h3{font-family:var(--font-display);font-size:1.05rem;margin:0 0 4px;font-weight:600}
+.adv .box .st{font-size:13px;color:var(--gold-on-light);margin-bottom:8px}
+.adv .lbl{font-size:11px;font-weight:600;color:var(--gold-on-light);letter-spacing:.12em;margin:12px 0 4px}
+.adv ul{margin:0;padding-left:18px}
+.adv li{font-size:13px;line-height:1.7;color:var(--ink);margin:4px 0}
+.note{background:var(--card);border:1px solid var(--hairline);border-radius:6px;padding:14px 16px;
+ font-size:13px;line-height:1.75;color:var(--muted)}
+.note ul{margin:8px 0 0;padding-left:18px}
+.hist-intro{background:color-mix(in srgb,var(--gold) 10%,var(--card));border-left:2px solid var(--gold);
+ padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:12px}
+.hist{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hist .col{border:1px solid var(--hairline);border-radius:6px;overflow:hidden;background:var(--card)}
+.hist .ch{padding:10px 14px;font-family:var(--font-display);font-size:1rem;font-weight:600;border-bottom:1px solid var(--hairline)}
+.hist .ok .ch{background:color-mix(in srgb,var(--link) 8%,var(--card));color:var(--link)}
+.hist .no .ch{background:var(--surface);color:var(--muted)}
+.hist .row{padding:10px 14px;border-bottom:1px solid var(--hairline);font-size:13px;line-height:1.65;color:var(--ink)}
 .hist .row:last-child{border-bottom:0}
 .hist .row b{color:var(--ink)}
-.hist .row .d{font:600 11px "JetBrains Mono",Consolas,monospace;color:var(--acc)}
-.hist .row .s{display:block;color:var(--dim);font-size:11px;margin-top:2px}
-.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim)}
-@media(max-width:760px){.wrap{margin:0;padding:22px 18px;border:0;border-radius:0}
- .kpis,.adv{grid-template-columns:1fr}h1{font-size:18px}}
-@media print{body{background:#fff}.wrap{box-shadow:none;border:0;margin:0;max-width:none}}
+.hist .row .d{font-family:var(--font-num);font-weight:600;font-size:12px;color:var(--gold-on-light);font-variant-numeric:tabular-nums}
+.hist .row .s{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--hairline);font-size:12px;color:var(--muted)}
+.foot a{color:var(--gold-on-light)}
+@media(max-width:760px){.wrap{padding:22px 16px 40px}
+ .kpis,.adv,.hist{grid-template-columns:1fr}h1{font-size:1.35rem}}
+@media print{body{background:#fff}.wrap{margin:0;max-width:none}}
 </style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkVkc29uU3RvY2siPgogIDx0aXRsZT5FZHNvblN0b2NrPC90aXRsZT4KICA8IS0tIOa3seiJsuW6le+8jOS4juW3peS9nOWPsOS+p+agjyAjMGQxMTE3IOS4gOiHtO+8m+S/neivgea1heiJsiAvIOa3seiJsuagh+etvuagj+mDveiDveeci+a4hSAtLT4KICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzBkMTExNyIvPgogIDwhLS0gbG9nbyDlj7Pkvqflm77lvaLkuYvkuIDvvJo1IOagueeUseefruWIsOmrmOeahOepuuW/g+afse+8jOW6lemDqOWvuem9kCAtLT4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlOGVjZjMiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxyZWN0IHg9IjYiICB5PSI0MiIgd2lkdGg9IjgiIGhlaWdodD0iMTIiLz4KICAgIDxyZWN0IHg9IjE4IiB5PSIzNiIgd2lkdGg9IjgiIGhlaWdodD0iMTgiLz4KICAgIDxyZWN0IHg9IjMwIiB5PSIyOSIgd2lkdGg9IjgiIGhlaWdodD0iMjUiLz4KICAgIDxyZWN0IHg9IjQyIiB5PSIyMiIgd2lkdGg9IjgiIGhlaWdodD0iMzIiLz4KICAgIDxyZWN0IHg9IjU0IiB5PSIxNCIgd2lkdGg9IjgiIGhlaWdodD0iNDAiLz4KICA8L2c+CiAgPCEtLSBsb2dvIOWPs+S+p+WbvuW9ouS5i+S6jO+8muW3puS4i+WQkeWPs+S4iueahOS4iuWNh+aKmOe6vyArIOWPs+S4iueureWktO+8iOmHkSA9IOW3peS9nOWPsCBhY2NlbnTvvIkgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBiNDI5IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik00IDUwIEwyMSAzMiBMMzEgMzggTDU3IDciLz4KICAgIDxwYXRoIGQ9Ik00NCA3IEg1NyBWMjAiLz4KICA8L2c+Cjwvc3ZnPgo=">
 </head><body><div class="wrap">
-<div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div>
+<div class="toprow"><div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div><div class="theme-switch on-surface" role="group" aria-label="主题"><button type="button" data-theme="paper">军蓝</button><button type="button" data-theme="dark">暗黑</button></div></div>
 <h1>上证 -1.23% 收 3533.79，313/5235 家涨跌、成交 14309 亿（环比 +8.9%）；17栏速览：狼波下行确认段、触发双冰点、主线「超大盘」、量比 0.86×（量能持平）、宽基 ETF 1.87×·跌时宽基放量、方向代理 -12624 亿、威科夫 Phase C 候选、拥挤度 27.6·中性、TMT 占比 42.2297%、VIX 20.9（77.1% 分位）、ERP 6.365·偏便宜（78.3887% 分位） —— 广度与量能双弱，结构仍在确认期；新增六栏：次月年化 -28.21%、涨停 28 家 / 跌停 58 家、两融 2.2223 万亿、行业 PE 中位 28.40 倍、解禁 277 亿、USDCNY 6.6752</h1>
 <div class="meta">20261120（周五）盘后 · 生成于 2026-11-21 17:32 · 数据截止 20261120 · build_review.py · 固定规则 · 本地数据驱动（无大模型、无联网）</div>
 <div class="tags"><span>狼波周期指数</span><span>双冰点情绪</span><span>板块轮动</span><span>放量信号</span><span>ETF 日度申赎</span><span>日度全景</span><span>威科夫吸筹</span><span>STH 成本基础</span><span>市场宽度与拥挤度</span><span>TMT 交易拥挤度（第 04 栏扩展）</span><span>股债利差(ERP)区间</span><span>衍生品 / 对冲压力</span><span>杠杆与真实资金</span><span>短线情绪与连板</span><span>波动率与恐慌指数</span><span>行业估值与预期修正</span><span>筹码供给与事件</span><span>跨市场与宏观</span></div>
@@ -247,9 +454,9 @@ h2{font-size:15px;margin:26px 0 12px;padding-left:10px;border-left:4px solid var
 <div class="row"><b>ETF 日度量价（第 07 栏主视觉）</b> <span class="d">700 日</span><span class="s">腾讯 ETF 日线成交额 / 量比 / 方向代理 / 宽基分类堆积，真实日线</span></div>
 </div>
 <div class="col no"><div class="ch">确认拿不到历史 · 只有当日 / 逐日累积</div>
-<div class="row"><b>ETF 日度份额估计 / 净申赎</b><span class="s">交易所日度申赎份额无免费公开源。东财 f116 总市值只有当日快照、无历史接口；腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；RPT_FUND_ETFLIST 的 DEC_TOTALSHARE 只是当前快照。因此无法反推历史份额，只能从 2026-11-13 起逐日累积。</span><span class="s" style="color:#178a5a">替代：第 07 栏已改用真实可得的每日量价序列（32 只 ETF 逐日成交额、量比、方向代理、宽基分类堆积，约 690 日）作为日度主视觉；季度真实申赎保留为唯一可核验份额口径。</span></div>
-<div class="row"><b>TMT 交易拥挤度（成交占比）历史</b><span class="s">同口径历史需要东财 push2his 板块 K 线的 f57 每日成交额，且必须 11 个 TMT 二级行业板块全部有数据。2026-11-15 实测上游对板块代码随机限流：同一批 11 个代码每次仅 3~5 个返回，经 6 轮补齐仍无法凑齐。已验证可取板块的 f57 与当日 ulist.np/get f6 精确一致（消费电子 46623680731、通信设备 119824772329），说明口径本身一致、问题在历史覆盖不全；用部分板块加总会系统性低估占比，因此不发布残缺历史。</span><span class="s" style="color:#178a5a">替代：fetch_tmt.py 已实现 --backfill：11 个板块全齐、且回补出的当日占比与锁定 44.5443% 一致时自动补齐，并带同日一致性校验（不一致则拒绝发布）。当前状态为 partial，历史保持逐日累积。同花顺板块 K 线虽有 2007 年起成交额，但板块划分不同，不混用以免破坏锁定口径。</span></div>
-<div class="row"><b>炸板率 / 跌停家数历史</b><span class="s">东财涨停池、跌停池、炸板池的 date 参数实测失效（请求 20261112 仍返回 qdate=20261113）；同花顺只有涨停池与连板池的历史接口，无炸板 / 跌停历史池；逐股缓存 flow_state.json 只保留收盘价与成交量，没有最高价，无法自行判定「盘中触板但收盘未封」。</span><span class="s" style="color:#178a5a">替代：涨停家数、最高连板、连板家数、晋级率已用同花顺按日回补约 1 年；炸板率与跌停家数仍只有当日快照，图上历史段留空并标注，不插值、不伪造。</span></div>
+<div class="row"><b>ETF 日度份额估计 / 净申赎</b><span class="s">交易所日度申赎份额无免费公开源。东财 f116 总市值只有当日快照、无历史接口；腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；RPT_FUND_ETFLIST 的 DEC_TOTALSHARE 只是当前快照。因此无法反推历史份额，只能从 2026-11-13 起逐日累积。</span><span class="s" style="color:#8f6110">替代：第 07 栏已改用真实可得的每日量价序列（32 只 ETF 逐日成交额、量比、方向代理、宽基分类堆积，约 690 日）作为日度主视觉；季度真实申赎保留为唯一可核验份额口径。</span></div>
+<div class="row"><b>TMT 交易拥挤度（成交占比）历史</b><span class="s">同口径历史需要东财 push2his 板块 K 线的 f57 每日成交额，且必须 11 个 TMT 二级行业板块全部有数据。2026-11-15 实测上游对板块代码随机限流：同一批 11 个代码每次仅 3~5 个返回，经 6 轮补齐仍无法凑齐。已验证可取板块的 f57 与当日 ulist.np/get f6 精确一致（消费电子 46623680731、通信设备 119824772329），说明口径本身一致、问题在历史覆盖不全；用部分板块加总会系统性低估占比，因此不发布残缺历史。</span><span class="s" style="color:#8f6110">替代：fetch_tmt.py 已实现 --backfill：11 个板块全齐、且回补出的当日占比与锁定 44.5443% 一致时自动补齐，并带同日一致性校验（不一致则拒绝发布）。当前状态为 partial，历史保持逐日累积。同花顺板块 K 线虽有 2007 年起成交额，但板块划分不同，不混用以免破坏锁定口径。</span></div>
+<div class="row"><b>炸板率 / 跌停家数历史</b><span class="s">东财涨停池、跌停池、炸板池的 date 参数实测失效（请求 20261112 仍返回 qdate=20261113）；同花顺只有涨停池与连板池的历史接口，无炸板 / 跌停历史池；逐股缓存 flow_state.json 只保留收盘价与成交量，没有最高价，无法自行判定「盘中触板但收盘未封」。</span><span class="s" style="color:#8f6110">替代：涨停家数、最高连板、连板家数、晋级率已用同花顺按日回补约 1 年；炸板率与跌停家数仍只有当日快照，图上历史段留空并标注，不插值、不伪造。</span></div>
 </div></div>
 <h2>四、生成机制与免责</h2><div class="note">
 <div>数据源：workbench.json、breadth.json、board_mom.json、indices.json、flow.json、wyckoff.json、wyckoff_backtest.json、erp.json（锁定）、tmt.json、extras.json、history.json（长历史回补）</div>
@@ -268,5 +475,44 @@ h2{font-size:15px;margin:26px 0 12px;padding-left:10px;border-left:4px solid var
 <li>长历史实测回补：行业 PE 中位数/四分位 255 日、涨停/连板/晋级率 255 日、外部环境 464 日；另有 3 项确认无免费历史源：ETF 日度份额估计 / 净申赎、TMT 交易拥挤度（成交占比）历史、炸板率 / 跌停家数历史。</li>
 <li>所有阈值与判读规则为预设固定值，未做参数寻优；建议只给条件与证伪场景。</li>
 </ul></div>
-<div class="foot">本文件由 build_review.py / build_review_page.py 自动生成，可离线打开 / 打印。局域网在线版：<a href="<NAS_HOST>/review-latest.html" style="color:var(--acc)">最新一篇</a> · <a href="<NAS_HOST>/#review" style="color:var(--acc)">工作台第 18 栏</a></div>
-</div></body></html>
+<div class="foot">本文件由 build_review.py / build_review_page.py 自动生成，可离线打开 / 打印。局域网在线版：<a href="<NAS_HOST>/review-latest.html" style="color:var(--gold-on-light)">最新一篇</a> · <a href="<NAS_HOST>/#review" style="color:var(--gold-on-light)">工作台第 18 栏</a></div>
+</div><script id="edson-theme-runtime">
+(function(){
+  var KEY = "edson-theme";
+  function current(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "paper";
+  }
+  function paint(){
+    var t = current();
+    var nodes = document.querySelectorAll(".theme-switch button");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute("aria-pressed", nodes[i].getAttribute("data-theme") === t ? "true" : "false");
+    }
+  }
+  function apply(t, persist){
+    if (t !== "dark" && t !== "paper") t = "paper";
+    document.documentElement.setAttribute("data-theme", t);
+    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+    paint();
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      try {
+        var doc = frames[i].contentDocument;
+        if (!doc) continue;
+        doc.documentElement.setAttribute("data-theme", t);
+        frames[i].contentWindow.dispatchEvent(new Event("edson-theme"));
+      } catch (e) {}
+    }
+    document.dispatchEvent(new Event("edson-theme"));
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest(".theme-switch button") : null;
+    if (!b) return;
+    apply(b.getAttribute("data-theme"), true);
+  });
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY && (e.newValue === "dark" || e.newValue === "paper")) apply(e.newValue, false);
+  });
+  paint();
+})();
+</script></body></html>

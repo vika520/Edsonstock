@@ -1,7 +1,7 @@
 /* ===== 03 板块轮动 ===== */
 (function(){
 const W={cat:'全部',sort:'chg',q:'',sel:null,scatter:null,mom:null,noattr:true};
-const BTC={'行业':C.blue,'概念':C.purple,'地域':C.dim2};
+const BTC={'行业':C.blue,'概念':C.accent,'地域':'#D9D2C5'};
 // 属性类板块：统计口径 / 持仓标签 / 指数纳入，不是可交易的题材主线
 const ATTR=/重仓|融资融券|两融|次新|ST|预盈|预增|送转|破净|可转债|股权激励|解禁|减持|增持|回购|MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|基金|QFII|社保|机构|含H股|转融/;
 const isAttr=name=>ATTR.test(name);
@@ -20,9 +20,9 @@ const ranked=(key)=>{
 };
 function rowHtml(b,rk){
   const m=b.mom;
-  const qc=b.quadrant.indexOf('主线')>=0?'#e8453c':b.quadrant.indexOf('退潮')>=0?'#22a06b':b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
+  const qc=b.quadrant.indexOf('主线')>=0?C.up:b.quadrant.indexOf('退潮')>=0?C.down:b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
   return '<tr data-code="'+esc(b.code)+'" class="click'+(W.sel===b.code?' sel':'')+'">'+
-    '<td class="l"><span style="color:#5b6470;font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
+    '<td class="l"><span style="color:#5C6570;font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
     '<td><span class="pill" style="background:'+BTC[b.cat]+'22;color:'+BTC[b.cat]+'">'+esc(b.cat)+'</span></td>'+
     '<td class="'+cls(b.chg)+'">'+sgn(b.chg)+'</td>'+
     '<td>'+f1(b.amount/1e8)+'</td>'+
@@ -47,7 +47,7 @@ function decCard(no,title,q,rows,metric,footer){
   });
   return '<div class="dec" style="display:flex;flex-direction:column"><div class="h"><span class="n">'+no+'</span><span class="t">'+title+'</span><span class="q">'+q+'</span></div>'+
     '<div class="b" style="flex:1">'+body+'</div>'+
-    (footer?'<div style="padding:9px 13px;border-top:1px solid #1c2430;font-size:10px;color:#5b6470;line-height:1.7">'+footer+'</div>':'')+'</div>';
+    (footer?'<div style="padding:9px 13px;border-top:1px solid #D9D2C5;font-size:10px;color:#5C6570;line-height:1.7">'+footer+'</div>':'')+'</div>';
 }
 function drawDec(){
   const all=B.list;
@@ -65,10 +65,10 @@ function drawDec(){
     b=>({t:sgn(b.mom.r5)+'%',cls:cls(b.mom.r5)}),
     '来自 '+Object.keys(D.boardMom).length+' 只领涨股的真实日线（被 '+withMom.length+' 个板块重复引用，榜单已按股票去重）。领涨股由当日快照选出，其历史收益<b>不等于板块指数</b>，存在选择偏差；20 日动量可对照看是否在延续。');
   const h3='<div class="dec"><div class="h"><span class="n">Q3</span><span class="t">哪里在退潮 / 哪里拥挤</span><span class="q">当日横截面</span></div><div class="b">'+
-    '<div style="font-size:10px;color:#22a06b;padding:6px 0 2px;letter-spacing:1px">退潮 · 放量下跌</div>'+
+    '<div style="font-size:10px;color:#16804e;padding:6px 0 2px;letter-spacing:1px">退潮 · 放量下跌</div>'+
     ebb.map((b,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(b.name)+'</span>'+
       '<span class="meta">'+f1(b.amount/1e8)+' 亿</span><span class="v down">'+sgn(b.chg)+'%</span></div>').join('')+
-    '<div style="font-size:10px;color:#f0b429;padding:10px 0 2px;letter-spacing:1px">拥挤 · 成交额最大</div>'+
+    '<div style="font-size:10px;color:#8f6110;padding:10px 0 2px;letter-spacing:1px">拥挤 · 成交额最大</div>'+
     crowd.map((b,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(b.name)+'</span>'+
       '<span class="meta">占全市场 '+f2(b.amtPct)+'%</span><span class="v amber">'+f1(b.amount/1e8)+'亿</span></div>').join('')+
     '</div></div>';
@@ -85,19 +85,19 @@ function drawScatter(){
   const Y=v=>g.B-(v-ymin)/(ymax-ymin)*g.H;
   const med=[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
   // quadrant shade
-  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,'#e8453c08');
-  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),'#22a06b08');
+  rect(x,X(med),g.T,g.L+g.W-X(med),Y(0)-g.T,(C.up+'08'));
+  rect(x,X(med),Y(0),g.L+g.W-X(med),g.B-Y(0),(C.down+'08'));
   yTicks(x,g,ymin,ymax,4,v=>f1(v)+'%');
   [xmin,(xmin+med)/2,med,(med+xmax)/2,xmax].forEach(v=>{
     vline(x,g.T,g.B,X(v),C.line,[2,4]);
     txt(x,Math.pow(10,v).toFixed(2)+'%',X(v),g.B+12,C.dim2,'center');
   });
   hline(x,g.L,g.L+g.W,Y(0),C.line2);
-  vline(x,g.T,g.B,X(med),'#5b6470',[3,4]);
-  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,'#e8453c88');
-  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,'#22a06b88');
-  txt(x,'缩量上涨',g.L+8,g.T+12,'#5b6470');
-  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,'#5b6470');
+  vline(x,g.T,g.B,X(med),C.line2,[3,4]);
+  txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,(C.up+'88'));
+  txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,(C.down+'88'));
+  txt(x,'缩量上涨',g.L+8,g.T+12,C.dim);
+  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,C.dim);
   txt(x,'拥挤 →',g.L+g.W-6,g.T+12,C.accent,'right');
   const geo=[];
   pts.forEach((b,i)=>{
@@ -105,7 +105,7 @@ function drawScatter(){
     const r=2.6+Math.sqrt(b.amtPct)*1.6;
     x.beginPath();x.arc(px,py,r,0,Math.PI*2);
     x.fillStyle=(BTC[b.cat]||C.dim)+'cc';x.fill();
-    if(W.sel===b.code){x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke();}
+    if(W.sel===b.code){x.strokeStyle=C.white;x.lineWidth=1.6;x.stroke();}
     geo.push({px,py,r,b});
   });
   W.scatter=geo;
@@ -162,12 +162,12 @@ bindHover('rot-scatter',(mx,my)=>{
   W.scatter.forEach(p=>{const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;best=p;}});
   if(!best||bd>(best.r+7)**2) return null;
   const b=best.b,m=b.mom;
-  return '<b>'+esc(b.name)+'</b> <span style="color:#8892a0">'+esc(b.cat)+'</span><br>'+
+  return '<b>'+esc(b.name)+'</b> <span style="color:#5C6570">'+esc(b.cat)+'</span><br>'+
     '当日 <span style="color:'+(b.chg>=0?C.up:C.down)+'">'+sgn(b.chg)+'%</span> · 成交额 '+f1(b.amount/1e8)+' 亿<br>'+
     '占全市场 '+f2(b.amtPct)+'%（分位 '+f0(b.aRank*100)+'）<br>'+
     '领涨股 '+esc(b.leader)+' <span class="'+cls(b.leaderChg)+'">'+sgn(b.leaderChg)+'%</span><br>'+
     '领涨股 5日 '+(m?sgn(m.r5)+'%':'—')+' · 20日 '+(m?sgn(m.r20)+'%':'—')+' · 量能比 '+(m?f2(m.vr):'—')+'<br>'+
-    '<span style="color:#f0b429">'+esc(b.quadrant)+'</span>';
+    '<span style="color:#8f6110">'+esc(b.quadrant)+'</span>';
 });
 document.getElementById('rot-scatter').addEventListener('click',e=>{
   if(!W.scatter) return;
