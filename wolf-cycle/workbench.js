@@ -9,7 +9,7 @@ const D = JSON.parse(document.getElementById('DATA').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const C = {up:'#c0392b',down:'#16804e',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
-  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(244,241,234,.14)',line2:'rgba(244,241,234,.32)',white:'#F4F1EA'};
+  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA'};
 const CAT_COLOR = ['#4b9fea','#f0b429','#F4F1EA','#9b7cf0','#D9D2C5','#fdd071'];
 
 const f1 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1);
@@ -36,6 +36,8 @@ function CV(id){
   const x = el.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
   x.clearRect(0,0,w,h);
+  x.fillStyle = '#081E38';
+  x.fillRect(0,0,w,h);
   x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
   return {x,w,h,el};
 }
@@ -653,11 +655,11 @@ function drawScatter(){
     txt(x,Math.pow(10,v).toFixed(2)+'%',X(v),g.B+12,C.dim2,'center');
   });
   hline(x,g.L,g.L+g.W,Y(0),C.line2);
-  vline(x,g.T,g.B,X(med),'#5b6470',[3,4]);
+  vline(x,g.T,g.B,X(med),C.line2,[3,4]);
   txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,'#c0392b88');
   txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,'#16804e88');
-  txt(x,'缩量上涨',g.L+8,g.T+12,'#5b6470');
-  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,'#5b6470');
+  txt(x,'缩量上涨',g.L+8,g.T+12,C.dim);
+  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,C.dim);
   txt(x,'拥挤 →',g.L+g.W-6,g.T+12,C.accent,'right');
   const geo=[];
   pts.forEach((b,i)=>{
@@ -665,7 +667,7 @@ function drawScatter(){
     const r=2.6+Math.sqrt(b.amtPct)*1.6;
     x.beginPath();x.arc(px,py,r,0,Math.PI*2);
     x.fillStyle=(BTC[b.cat]||C.dim)+'cc';x.fill();
-    if(W.sel===b.code){x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke();}
+    if(W.sel===b.code){x.strokeStyle=C.white;x.lineWidth=1.6;x.stroke();}
     geo.push({px,py,r,b});
   });
   W.scatter=geo;
@@ -858,14 +860,14 @@ function drawOverview(){
   const bw=Math.max(0.7,g.W/n*0.8);
   for(let i=s;i<N;i+=step){
     const y=YA(M.a[i]);
-    rect(x,X(i)-bw/2,y,bw,g.B-y,'#3c4b5e');
+    rect(x,X(i)-bw/2,y,bw,g.B-y,'rgba(176,204,228,.42)');
   }
   const mp=[];for(let i=s;i<N;i+=step) if(M.ma20[i]!=null)mp.push([X(i),YA(M.ma20[i])]);
   poly(x,mp,C.accent,1.2);
   const ev=(W.firstOnly?W.events.filter(e=>e.first):W.events).filter(e=>e.i>=s);
   ev.forEach(e=>{
     x.beginPath();x.arc(X(e.i),YA(e.amt),W.sel&&W.sel.i===e.i?4:2,0,Math.PI*2);
-    x.fillStyle=W.sel&&W.sel.i===e.i?'#fff':C.accent;x.fill();
+    x.fillStyle=W.sel&&W.sel.i===e.i?C.white:C.accent;x.fill();
   });
   xLabels(x,g,M.d.slice(s).map(dateFmt),i=>X(s+i));
   W.ov={s,n,X,YA,ev};
@@ -1586,7 +1588,7 @@ function drawSchematic(){
   // phase bands
   PHASES.forEach(([a,b,nm,label,col])=>{
     rect(x,X(a),g.T,X(b)-X(a),g.H-46,col+'12');
-    vline(x,g.T,g.B,X(a),'#2b3542');
+    vline(x,g.T,g.B,X(a),C.line2);
     txt(x,'Phase '+nm,X(a)+5,g.T-14,col,'left',10);
     txt(x,label,X(a)+5,g.T-2,C.dim2,'left',9);
   });
@@ -1609,10 +1611,10 @@ function drawSchematic(){
     if(u>0.63&&u<0.68)h=0.58;
     if(u>0.79&&u<0.85)h=0.92;
     if(u>0.90)h=0.55;
-    const col=h>0.55?'#c0392b99':'#3d4b5e';
+    const col=h>0.55?'#c0392b99':'rgba(176,204,228,.42)';
     rect(x,X(u)-2,vBot-h*(vBot-vTop),4,h*(vBot-vTop),col);
   }
-  hline(x,g.L,g.L+g.W,vBot,'#33404f');
+  hline(x,g.L,g.L+g.W,vBot,C.line2);
   txt(x,'VOLUME（示意）',g.L+5,vTop-6,C.dim2,'left',9);
   // events
   S.schGeo=[];
@@ -1622,7 +1624,7 @@ function drawSchematic(){
     py=p?p[1]:0.5;
     const px=X(u),yy=Y(py),col=EVC[code]||C.accent;
     x.beginPath();x.arc(px,yy,4,0,Math.PI*2);x.fillStyle=col;x.fill();
-    x.strokeStyle='#0b0e11';x.lineWidth=1.4;x.stroke();
+    x.strokeStyle='#081E38';x.lineWidth=1.4;x.stroke();
     // 三档垂直错开，避免 Spring / TEST / LPS / SOS / BU 密集区标签互相覆盖
     const dy=[-15,15,29][idx%3];
     txt(x,code+(S.labels?' '+cn:''),px,yy+dy,col,'center',9);
@@ -1695,9 +1697,9 @@ function drawChart(){
     if(sg.cur){
       // 加底色，避免区间上/下沿文字压在 K 线上看不清
       const cw=segSize*10+16, cx0=g.L+g.W-5;
-      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,'#11171fe8','#f0b42955');
+      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,'#0C305A','#f0b42955');
       txt(x,'CREEK '+f2(sg.hi),cx0-5,Y(sg.hi)-9,'#f0b429','right',segSize);
-      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,'#11171fe8','#4b9fea55');
+      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,'#0C305A','#4b9fea55');
       txt(x,'SUPPORT '+f2(sg.lo),cx0-5,Y(sg.lo)+10,'#4b9fea','right',segSize);
     }else if(viewN<=300){
       txt(x,'#'+sg.id,x1+3,g.T+10,C.dim2,'left',segSize-1);
@@ -1713,14 +1715,14 @@ function drawChart(){
     rect(x,px-bw/2,y0,bw,Math.max(1,y1-y0),col+'dd');
     rect(x,px-bw/2,VY(v),bw,g.B-VY(v),col+'55');
   }
-  hline(x,g.L,g.L+g.W,g.B-vH,'#2b3542');
+  hline(x,g.L,g.L+g.W,g.B-vH,C.line2);
   // 时间轴：刻度密度按可用宽度自适应，附淡竖线；字号随缩放放大
   const labelW = viewN<=300?96:66;
   const maxTicks= clamp(Math.floor(g.W/labelW),3,10);
   const step=Math.max(1,Math.ceil(viewN/maxTicks));
   for(let i=s;i<=end;i+=step){
     const lab=viewN>400 ? rows[i][0].slice(2,7) : tlabel(rows[i][0],S.tf);
-    vline(x,g.T,g.B-vH,X(i),'#1b2530',[3,5]);
+    vline(x,g.T,g.B-vH,X(i),C.line,[3,5]);
     vline(x,g.B,g.B+4,X(i),C.line2);
     txt(x,lab,X(i),g.B+15,C.dim,'center',axSize);
   }
@@ -1733,7 +1735,7 @@ function drawChart(){
   visible.forEach(p=>{
     x.beginPath();x.arc(p.px,p.py,p.e.cur?4.2:2.8,0,Math.PI*2);
     x.fillStyle=p.e.cur?p.col:p.col+'99';x.fill();
-    x.strokeStyle='#0b0e11';x.lineWidth=1.2;x.stroke();
+    x.strokeStyle='rgba(244,241,234,.45)';x.lineWidth=1.2;x.stroke();
     if(p.e.cur){x.beginPath();x.arc(p.px,p.py,7.5,0,Math.PI*2);
       x.strokeStyle=p.col+'66';x.lineWidth=1;x.stroke();}
   });
@@ -1765,7 +1767,7 @@ function drawChart(){
       const {p,lab,cx,cy,wLab}=q;
       // 引线：从事件点垂直上行到轨道，再斜连到标签底部（错开时斜线指明归属）
       poly(x,[[p.px,p.py-6],[p.px,cy+9],[cx,cy+9]],p.col+'66',1,[3,3]);
-      pill(x,cx,cy,wLab,13,p.e.cur?'#1b2431':'#141a22',p.e.cur?p.col+'aa':p.col+'55');
+      pill(x,cx,cy,wLab,13,p.e.cur?'#0C305A':'#081E38',p.e.cur?p.col+'aa':p.col+'55');
       txt(x,lab,cx,cy+0.5,p.e.cur?p.col:C.txt,'center',evSize);
     });
   }

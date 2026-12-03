@@ -115,14 +115,14 @@ function drawOverview(){
   const bw=Math.max(0.7,g.W/n*0.8);
   for(let i=s;i<N;i+=step){
     const y=YA(M.a[i]);
-    rect(x,X(i)-bw/2,y,bw,g.B-y,'#3c4b5e');
+    rect(x,X(i)-bw/2,y,bw,g.B-y,'rgba(176,204,228,.42)');
   }
   const mp=[];for(let i=s;i<N;i+=step) if(M.ma20[i]!=null)mp.push([X(i),YA(M.ma20[i])]);
   poly(x,mp,C.accent,1.2);
   const ev=(W.firstOnly?W.events.filter(e=>e.first):W.events).filter(e=>e.i>=s);
   ev.forEach(e=>{
     x.beginPath();x.arc(X(e.i),YA(e.amt),W.sel&&W.sel.i===e.i?4:2,0,Math.PI*2);
-    x.fillStyle=W.sel&&W.sel.i===e.i?'#fff':C.accent;x.fill();
+    x.fillStyle=W.sel&&W.sel.i===e.i?C.white:C.accent;x.fill();
   });
   xLabels(x,g,M.d.slice(s).map(dateFmt),i=>X(s+i));
   W.ov={s,n,X,YA,ev};

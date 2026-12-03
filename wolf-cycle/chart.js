@@ -16,6 +16,8 @@ function heat(v, a){
   const c = [0,1,2].map(k => Math.round(p0[1][k] + (p1[1][k]-p0[1][k])*t));
   return `rgba(${c[0]},${c[1]},${c[2]},${a===undefined?1:a})`;
 }
+const HAIR = 'rgba(176,204,228,.30)';
+const HAIR2 = 'rgba(176,204,228,.50)';
 const fmt = n => n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pad2 = n => String(n).padStart(2,'0');
 function dstr(s){ return s.slice(0,4)+'/'+s.slice(4,6)+'/'+s.slice(6,8); }
@@ -170,7 +172,7 @@ function draw(){
   ctx.fillStyle = '#081E38'; ctx.fillRect(0,0,W,H);
 
   // 网格
-  ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
   ctx.font = '10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textBaseline = 'middle';
   for(let g=0;g<=5;g++){
     const v = Math.exp(lgLo + (lgHi-lgLo)*g/5), y = Y(v);
@@ -183,7 +185,7 @@ function draw(){
     if(bd.b < a || bd.a > b) continue;
     const x1 = Math.max(pad.l,X(Math.max(a,bd.a))), x2 = Math.min(W-pad.r+4, X(Math.min(b,bd.b)));
     if(x2 - x1 < 2) continue;
-    ctx.fillStyle = bd.dir > 0 ? 'rgba(14,86,50,.42)' : 'rgba(108,24,32,.40)';
+    ctx.fillStyle = bd.dir > 0 ? 'rgba(14,86,50,.24)' : 'rgba(108,24,32,.22)';
     ctx.fillRect(x1, pad.t, x2-x1, mainH);
     ctx.fillRect(x1, subTop, x2-x1, subH);
     ctx.strokeStyle = bd.dir > 0 ? 'rgba(36,150,90,.32)' : 'rgba(190,60,60,.30)';
@@ -206,15 +208,15 @@ function draw(){
   if(ind.unconfirmedFrom < b && S.mode==='causal'){
     const ux = Math.max(pad.l, X(ind.unconfirmedFrom));
     ctx.save(); ctx.beginPath(); ctx.rect(ux,pad.t,(W-pad.r+4)-ux,mainH+30+subH); ctx.clip();
-    ctx.strokeStyle = 'rgba(150,165,185,.09)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
     for(let x=ux-subH-mainH;x<W+200;x+=9){ ctx.beginPath(); ctx.moveTo(x,subTop+subH); ctx.lineTo(x+subH+mainH+30,pad.t); ctx.stroke(); }
     ctx.restore();
-    ctx.fillStyle = 'rgba(190,200,215,.55)'; ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle = '#D9D2C5'; ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='left';
     if((W-pad.r+4)-ux > 60) ctx.fillText('相位未确认', ux+5, pad.t+12);
   }
 
   // 副图参考线
-  ctx.strokeStyle='rgba(255,255,255,.09)'; ctx.setLineDash([3,4]); ctx.lineWidth=1;
+  ctx.strokeStyle=HAIR2; ctx.setLineDash([3,4]); ctx.lineWidth=1;
   for(const v of [0,0.5,1]){ const y=YS(v); ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke(); }
   ctx.setLineDash([]);
   ctx.fillStyle='#D9D2C5'; ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
@@ -222,7 +224,7 @@ function draw(){
   // 副图标题放到主图左上角，避免与阶段胶囊重叠
   ctx.textAlign='left'; ctx.fillStyle='#D9D2C5'; ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';
   ctx.fillText('周期相位（狼波指数）', pad.l+4, pad.t+8);
-  ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.beginPath();
+  ctx.strokeStyle=HAIR2; ctx.beginPath();
   ctx.moveTo(pad.l,pad.t+mainH+.5); ctx.lineTo(W-pad.r+4,pad.t+mainH+.5); ctx.stroke();
 
   // 主曲线 / 副图曲线：按色阶分桶批量绘制
@@ -268,7 +270,7 @@ function draw(){
   const grd = ctx.createLinearGradient(0,by+bh,0,by);
   for(const s of STOPS) grd.addColorStop(s[0], `rgb(${s[1].join(',')})`);
   ctx.fillStyle = grd; ctx.fillRect(bx,by,bw,bh);
-  ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.strokeRect(bx+.5,by+.5,bw,bh);
+  ctx.strokeStyle=HAIR2; ctx.strokeRect(bx+.5,by+.5,bw,bh);
   ctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textAlign='left'; ctx.textBaseline='middle';
   const scl = ['0','0.25','0.5','0.75','1'];
   for(let g=0;g<=4;g++){
@@ -283,13 +285,13 @@ function draw(){
   ctx.fillText(cval.toFixed(2), bx-10, Math.max(by+8,Math.min(by+bh-8,cy)));
 
   // 时间轴
-  ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.beginPath();
+  ctx.strokeStyle=HAIR; ctx.beginPath();
   ctx.moveTo(pad.l,subTop+subH+.5); ctx.lineTo(W-pad.r+4,subTop+subH+.5); ctx.stroke();
   const ticks = Math.max(3, Math.min(9, Math.floor(plotW/130)));
   ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif'; ctx.fillStyle='#D9D2C5'; ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i = Math.round(a + span*g/ticks), x = X(i);
-    ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
+    ctx.strokeStyle=HAIR; ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
     const d = rows[i].d;
     const lab = (S.range==='1y'||S.tf!=='day') ? d.slice(0,4)+'/'+d.slice(4,6) : d.slice(0,4);
     ctx.textAlign = g===0?'left':(g===ticks?'right':'center');
@@ -297,14 +299,14 @@ function draw(){
   }
 
   // 水印
-  ctx.save(); ctx.globalAlpha=.075; ctx.fillStyle='#dfe7f2';
+  ctx.save(); ctx.globalAlpha=.075; ctx.fillStyle='#b7cfe4';
   ctx.font='bold 40px "Noto Sans SC","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText('狼波周期指数 · A股大盘', pad.l+plotW/2, pad.t+mainH*0.45); ctx.restore();
 
   // 十字光标
   if(S.hover >= a && S.hover <= b){
     const i=S.hover, x=X(i), y=Y(rows[i].c), sy=YS(ind.phase[i]);
-    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(210,220,235,.55)'; ctx.lineWidth=1;
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(176,204,228,.72)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x+.5,pad.t); ctx.lineTo(x+.5,subTop+subH); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad.l,y+.5); ctx.lineTo(W-pad.r+4,y+.5); ctx.stroke();
     ctx.restore();

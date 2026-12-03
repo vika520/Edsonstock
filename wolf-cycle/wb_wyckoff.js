@@ -222,7 +222,7 @@ function drawSchematic(){
   // phase bands
   PHASES.forEach(([a,b,nm,label,col])=>{
     rect(x,X(a),g.T,X(b)-X(a),g.H-46,col+'12');
-    vline(x,g.T,g.B,X(a),'#2b3542');
+    vline(x,g.T,g.B,X(a),C.line2);
     txt(x,'Phase '+nm,X(a)+5,g.T-14,col,'left',10);
     txt(x,label,X(a)+5,g.T-2,C.dim2,'left',9);
   });
@@ -245,10 +245,10 @@ function drawSchematic(){
     if(u>0.63&&u<0.68)h=0.58;
     if(u>0.79&&u<0.85)h=0.92;
     if(u>0.90)h=0.55;
-    const col=h>0.55?'#c0392b99':'#3d4b5e';
+    const col=h>0.55?'#c0392b99':'rgba(176,204,228,.42)';
     rect(x,X(u)-2,vBot-h*(vBot-vTop),4,h*(vBot-vTop),col);
   }
-  hline(x,g.L,g.L+g.W,vBot,'#33404f');
+  hline(x,g.L,g.L+g.W,vBot,C.line2);
   txt(x,'VOLUME（示意）',g.L+5,vTop-6,C.dim2,'left',9);
   // events
   S.schGeo=[];
@@ -258,7 +258,7 @@ function drawSchematic(){
     py=p?p[1]:0.5;
     const px=X(u),yy=Y(py),col=EVC[code]||C.accent;
     x.beginPath();x.arc(px,yy,4,0,Math.PI*2);x.fillStyle=col;x.fill();
-    x.strokeStyle='#0b0e11';x.lineWidth=1.4;x.stroke();
+    x.strokeStyle='#081E38';x.lineWidth=1.4;x.stroke();
     // 三档垂直错开，避免 Spring / TEST / LPS / SOS / BU 密集区标签互相覆盖
     const dy=[-15,15,29][idx%3];
     txt(x,code+(S.labels?' '+cn:''),px,yy+dy,col,'center',9);
@@ -331,9 +331,9 @@ function drawChart(){
     if(sg.cur){
       // 加底色，避免区间上/下沿文字压在 K 线上看不清
       const cw=segSize*10+16, cx0=g.L+g.W-5;
-      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,'#11171fe8','#f0b42955');
+      pill(x,cx0-cw/2,Y(sg.hi)-9,cw,14,'#0C305A','#f0b42955');
       txt(x,'CREEK '+f2(sg.hi),cx0-5,Y(sg.hi)-9,'#f0b429','right',segSize);
-      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,'#11171fe8','#4b9fea55');
+      pill(x,cx0-cw/2,Y(sg.lo)+10,cw,14,'#0C305A','#4b9fea55');
       txt(x,'SUPPORT '+f2(sg.lo),cx0-5,Y(sg.lo)+10,'#4b9fea','right',segSize);
     }else if(viewN<=300){
       txt(x,'#'+sg.id,x1+3,g.T+10,C.dim2,'left',segSize-1);
@@ -349,14 +349,14 @@ function drawChart(){
     rect(x,px-bw/2,y0,bw,Math.max(1,y1-y0),col+'dd');
     rect(x,px-bw/2,VY(v),bw,g.B-VY(v),col+'55');
   }
-  hline(x,g.L,g.L+g.W,g.B-vH,'#2b3542');
+  hline(x,g.L,g.L+g.W,g.B-vH,C.line2);
   // 时间轴：刻度密度按可用宽度自适应，附淡竖线；字号随缩放放大
   const labelW = viewN<=300?96:66;
   const maxTicks= clamp(Math.floor(g.W/labelW),3,10);
   const step=Math.max(1,Math.ceil(viewN/maxTicks));
   for(let i=s;i<=end;i+=step){
     const lab=viewN>400 ? rows[i][0].slice(2,7) : tlabel(rows[i][0],S.tf);
-    vline(x,g.T,g.B-vH,X(i),'#1b2530',[3,5]);
+    vline(x,g.T,g.B-vH,X(i),C.line,[3,5]);
     vline(x,g.B,g.B+4,X(i),C.line2);
     txt(x,lab,X(i),g.B+15,C.dim,'center',axSize);
   }
@@ -369,7 +369,7 @@ function drawChart(){
   visible.forEach(p=>{
     x.beginPath();x.arc(p.px,p.py,p.e.cur?4.2:2.8,0,Math.PI*2);
     x.fillStyle=p.e.cur?p.col:p.col+'99';x.fill();
-    x.strokeStyle='#0b0e11';x.lineWidth=1.2;x.stroke();
+    x.strokeStyle='rgba(244,241,234,.45)';x.lineWidth=1.2;x.stroke();
     if(p.e.cur){x.beginPath();x.arc(p.px,p.py,7.5,0,Math.PI*2);
       x.strokeStyle=p.col+'66';x.lineWidth=1;x.stroke();}
   });
@@ -401,7 +401,7 @@ function drawChart(){
       const {p,lab,cx,cy,wLab}=q;
       // 引线：从事件点垂直上行到轨道，再斜连到标签底部（错开时斜线指明归属）
       poly(x,[[p.px,p.py-6],[p.px,cy+9],[cx,cy+9]],p.col+'66',1,[3,3]);
-      pill(x,cx,cy,wLab,13,p.e.cur?'#1b2431':'#141a22',p.e.cur?p.col+'aa':p.col+'55');
+      pill(x,cx,cy,wLab,13,p.e.cur?'#0C305A':'#081E38',p.e.cur?p.col+'aa':p.col+'55');
       txt(x,lab,cx,cy+0.5,p.e.cur?p.col:C.txt,'center',evSize);
     });
   }

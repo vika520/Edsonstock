@@ -182,7 +182,7 @@ html.embedded .quote .brand,html.embedded .quote .vline{display:none}
   border:1px solid color-mix(in srgb,var(--gold) 45%,var(--hairline));
   color:var(--ink);font-size:13px;padding:10px 12px;border-radius:4px;margin-bottom:12px;line-height:1.6}
 .alert.show{display:flex}
-.chartbox{position:relative;background:var(--navy-deep);border:1px solid var(--navy-deep);
+.chartbox{position:relative;background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));
   border-radius:2px;overflow:hidden;user-select:none}
 canvas{display:block;cursor:crosshair}
 .tip{position:absolute;pointer-events:none;display:none;z-index:5;min-width:200px;
@@ -233,7 +233,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px}
 .pill.no{background:var(--paper);color:var(--muted);border:1px solid var(--hairline)}
 .pill.yes{background:color-mix(in srgb,var(--up) 10%,var(--card));color:var(--up)}
-.hist-wrap{background:var(--navy-deep);border:1px solid var(--navy-deep);border-radius:2px;padding:8px}
+.hist-wrap{background:var(--navy-deep);border:1px solid color-mix(in srgb, var(--paper) 28%, var(--navy));border-radius:2px;padding:8px}
 #hist{width:100%;height:210px;display:block;cursor:default}
 .evlist{margin-top:16px;max-height:270px;overflow:auto;border:1px solid var(--hairline);border-radius:4px}
 .evlist table{font-size:12px}
@@ -367,6 +367,8 @@ function heat(v){ // 0 冷(蓝绿) → 1 热(红)
   const c=[0,1,2].map(k=>Math.round(S[i][1][k]+(S[i+1][1][k]-S[i][1][k])*t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
+const HAIR = 'rgba(176,204,228,.30)';
+const HAIR2 = 'rgba(176,204,228,.50)';
 
 const S = {mode:'abs', thr:4000, streak:2, range:'3y',
            view:{start:0,end:N-1}, hover:-1, drag:null, geo:null, sig:null, ev:null};
@@ -478,7 +480,7 @@ function draw(){
 
   // 网格 & 刻度
   ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.textBaseline='middle';
-  ctx.strokeStyle='rgba(255,255,255,.055)';ctx.lineWidth=1;
+  ctx.strokeStyle=HAIR;ctx.lineWidth=1;
   for(let g=0;g<=4;g++){
     const v=Math.exp(lgLo+(lgHi-lgLo)*g/4),y=Y(v);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
@@ -486,13 +488,13 @@ function draw(){
   }
   for(let g=0;g<=3;g++){
     const v=maxCnt*g/3,y=YB(v);
-    ctx.strokeStyle='rgba(255,255,255,.045)';
+    ctx.strokeStyle=HAIR;
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
     ctx.fillStyle='#D9D2C5';ctx.textAlign='left';ctx.fillText(fmt(v),W-pad.r+10,y);
   }
   for(const v of [0,25,50,75,100]){
     const y=YT(v);
-    ctx.strokeStyle=v===50?'rgba(255,255,255,.14)':'rgba(255,255,255,.05)';
+    ctx.strokeStyle=v===50?HAIR2:HAIR;
     ctx.setLineDash(v===50?[3,4]:[]);
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();
     ctx.setLineDash([]);
@@ -559,7 +561,7 @@ function draw(){
   drawLine('dn','#16804e');   // 绿=下跌
   drawLine('up','#c0392b');   // 红=上涨
   // 总品种数（淡灰，显示分母扩容）
-  ctx.strokeStyle='rgba(180,192,210,.42)';ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
+  ctx.strokeStyle='#b7cfe4';ctx.lineWidth=1.1;ctx.setLineDash([4,3]);
   ctx.beginPath();for(let i=a;i<=b;i++){const y=YB(D.tt[i]);i===a?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y);}ctx.stroke();
   ctx.setLineDash([]);
   // 上涨家数 MA20：看情绪的趋势而不是逐日毛刺
@@ -594,7 +596,7 @@ function draw(){
   // 分区标题 & 分隔
   ctx.fillStyle='#D9D2C5';ctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';ctx.textAlign='left';
   ctx.fillText('上证指数（对数）· 红带 = 双冰点',pad.l+5,pad.t+10);
-  ctx.strokeStyle='rgba(255,255,255,.10)';
+  ctx.strokeStyle=HAIR2;
   for(const y of [pad.t+mainH,bTop+bH]){ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();}
 
   // 时间轴
@@ -602,7 +604,7 @@ function draw(){
   ctx.font='10px "Noto Sans SC","PingFang SC",sans-serif';ctx.fillStyle='#D9D2C5';ctx.textBaseline='top';
   for(let g=0;g<=ticks;g++){
     const i=Math.round(a+span*g/ticks),x=X(i);
-    ctx.strokeStyle='rgba(255,255,255,.05)';ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
+    ctx.strokeStyle=HAIR;ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     const d=D.d[i],lab=d.slice(0,4)+'/'+d.slice(4,6);
     ctx.textAlign=g===0?'left':(g===ticks?'right':'center');
     ctx.fillText(lab,x,tTop+tH+7);
@@ -611,7 +613,7 @@ function draw(){
   // 十字光标
   if(S.hover>=a&&S.hover<=b){
     const i=S.hover,x=X(i),y=Y(D.px[i]);
-    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(210,220,235,.55)';ctx.lineWidth=1;
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(176,204,228,.72)';ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x+.5,pad.t);ctx.lineTo(x+.5,tTop+tH);ctx.stroke();
     ctx.beginPath();ctx.moveTo(pad.l,y+.5);ctx.lineTo(W-pad.r+4,y+.5);ctx.stroke();ctx.restore();
     ctx.fillStyle='#081E38';ctx.strokeStyle=heat(tone(i));ctx.lineWidth=2;
@@ -666,27 +668,27 @@ function drawHist(){
   const be=bin(vals),ba=bin(all);
   const pad={l:34,r:12,t:26,b:26},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
   const mx=Math.max(...be,...ba)*1.12;
-  hctx.strokeStyle='rgba(255,255,255,.07)';
+  hctx.strokeStyle=HAIR;
   for(let g=0;g<=3;g++){const y=pad.t+ph*g/3;hctx.beginPath();hctx.moveTo(pad.l,y+.5);hctx.lineTo(W-pad.r,y+.5);hctx.stroke();}
   const bwid=pw/NB;
   for(let k=0;k<NB;k++){
     const x=pad.l+k*bwid,y=pad.t+ph-be[k]/mx*ph;
     hctx.fillStyle='rgba(192,57,43,.62)';hctx.fillRect(x+1,y,bwid-2,pad.t+ph-y);
   }
-  hctx.strokeStyle='rgba(170,186,208,.85)';hctx.lineWidth=1.6;hctx.beginPath();
+  hctx.strokeStyle='#b7cfe4';hctx.lineWidth=1.6;hctx.beginPath();
   for(let k=0;k<NB;k++){
     const x=pad.l+(k+.5)*bwid,y=pad.t+ph-ba[k]/mx*ph;
     k===0?hctx.moveTo(x,y):hctx.lineTo(x,y);
   }
   hctx.stroke();
-  hctx.strokeStyle='rgba(255,255,255,.25)';hctx.beginPath();
+  hctx.strokeStyle=HAIR2;hctx.beginPath();
   const zx=pad.l+(0-lo)/(hi-lo)*pw;hctx.moveTo(zx,pad.t);hctx.lineTo(zx,pad.t+ph);hctx.stroke();
   hctx.font='9.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle='#D9D2C5';hctx.textAlign='center';hctx.textBaseline='top';
   for(const v of [-10,-5,0,5,10]) hctx.fillText((v>0?'+':'')+v+'%',pad.l+(v-lo)/(hi-lo)*pw,pad.t+ph+6);
   hctx.textAlign='left';hctx.font='10.5px "Noto Sans SC","PingFang SC",sans-serif';hctx.fillStyle='#D9D2C5';
   hctx.fillText('T+5 收益分布（频率）',pad.l-26,7);
   hctx.fillStyle='#c0392b';hctx.fillText('■ 双冰点',pad.l+120,7);
-  hctx.fillStyle='#aab8d0';hctx.fillText('— 全样本',pad.l+190,7);
+  hctx.fillStyle='#b7cfe4';hctx.fillText('— 全样本',pad.l+190,7);
 }
 function updatePanels(){
   const i=N-1, t=temp(i), sig=S.sig, ev=S.ev;

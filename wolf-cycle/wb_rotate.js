@@ -93,11 +93,11 @@ function drawScatter(){
     txt(x,Math.pow(10,v).toFixed(2)+'%',X(v),g.B+12,C.dim2,'center');
   });
   hline(x,g.L,g.L+g.W,Y(0),C.line2);
-  vline(x,g.T,g.B,X(med),'#5b6470',[3,4]);
+  vline(x,g.T,g.B,X(med),C.line2,[3,4]);
   txt(x,'放量领涨 · 主线',X(med)+8,g.T+12,'#c0392b88');
   txt(x,'放量下跌 · 退潮',X(med)+8,g.B-12,'#16804e88');
-  txt(x,'缩量上涨',g.L+8,g.T+12,'#5b6470');
-  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,'#5b6470');
+  txt(x,'缩量上涨',g.L+8,g.T+12,C.dim);
+  txt(x,'冷门 · 缩量下跌',g.L+8,g.B-12,C.dim);
   txt(x,'拥挤 →',g.L+g.W-6,g.T+12,C.accent,'right');
   const geo=[];
   pts.forEach((b,i)=>{
@@ -105,7 +105,7 @@ function drawScatter(){
     const r=2.6+Math.sqrt(b.amtPct)*1.6;
     x.beginPath();x.arc(px,py,r,0,Math.PI*2);
     x.fillStyle=(BTC[b.cat]||C.dim)+'cc';x.fill();
-    if(W.sel===b.code){x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke();}
+    if(W.sel===b.code){x.strokeStyle=C.white;x.lineWidth=1.6;x.stroke();}
     geo.push({px,py,r,b});
   });
   W.scatter=geo;

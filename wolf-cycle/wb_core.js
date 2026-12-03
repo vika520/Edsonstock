@@ -4,7 +4,7 @@ const D = JSON.parse(document.getElementById('DATA').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const C = {up:'#c0392b',down:'#16804e',accent:'#f0b429',blue:'#4b9fea',purple:'#9b7cf0',
-  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(244,241,234,.14)',line2:'rgba(244,241,234,.32)',white:'#F4F1EA'};
+  txt:'#F4F1EA',dim:'#D9D2C5',dim2:'#D9D2C5',line:'rgba(176,204,228,.30)',line2:'rgba(176,204,228,.50)',white:'#F4F1EA'};
 const CAT_COLOR = ['#4b9fea','#f0b429','#F4F1EA','#9b7cf0','#D9D2C5','#fdd071'];
 
 const f1 = v => (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1);
@@ -31,6 +31,8 @@ function CV(id){
   const x = el.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
   x.clearRect(0,0,w,h);
+  x.fillStyle = '#081E38';
+  x.fillRect(0,0,w,h);
   x.font = '11px "Noto Sans SC","PingFang SC",sans-serif';
   return {x,w,h,el};
 }
