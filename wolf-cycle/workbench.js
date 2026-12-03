@@ -1384,13 +1384,29 @@ MODS.daily={draw};
 (function(){
 const WK = JSON.parse(document.getElementById('WYCK').textContent);
 const S={sym:'sh000001',tf:'240',win:60,rev:0.025,volK:1.4,labels:true,viewN:750,
-         rows:[],ev:[],rng:null,phase:'',geo:null,schGeo:null};
+         rows:[],ev:[],rng:null,phase:'',invalid:false,reason:null,rangePos:null,
+         phaseCode:'N',geo:null,schGeo:null};
 const NAME={};
 WK.symbols.forEach(s=>NAME[s.code]=s);
 const DEFREV={'1200':0.05,'240':0.025,'60':0.015,'30':0.012,'15':0.008};
 // 区间宽度阈值按周期自适应：周期越大，正常波动越宽
 const RTHR={'1200':0.24,'240':0.095,'60':0.055,'30':0.042,'15':0.032};
 const MINLEN={'1200':10,'240':18,'60':22,'30':25,'15':25};
+/* ---- 区间生命周期规则（与复盘引擎 backtest_wyckoff.py 共用，勿单边修改）----
+   失效容差 3%（防插针，与 win/rev/volK 参数无关）；事件窗口延伸 = max(win,40)，
+   区间结束后不再把弹簧/SOS 一直搜到最新一根 K。 */
+const BREAK_TOL=0.03;
+const eventEnd=(end,win,n)=>Math.min(n-1,end+Math.max(win,40));
+function rangeStatus(rows,rng,n){
+  const lo=rng.lo,hi=rng.hi,end=rng.end,last=rows[n-1][4];
+  const pos=hi>lo?(last-lo)/(hi-lo)*100:null;
+  const brk=lo*(1-BREAK_TOL);
+  if(n-1>end+3 && last<brk){
+    return {invalid:true,pos,reason:'最新收盘 '+f2(last)+' 跌破箱体下沿 '+f2(lo)+'（超 '+
+      f1((brk-last)/lo*100)+'%），区间已结束且未收回'};
+  }
+  return {invalid:false,pos,reason:null};
+}
 const EVDEF=[
   ['PS','初步支撑 / Preliminary Support','下跌途中首次出现明显买盘承接，跌势开始放缓，尚不能确认底部。','#8892a0'],
   ['SC','抛售高潮 / Selling Climax','恐慌性抛压集中释放，常伴巨量与长下影，是吸筹区间的下沿参照。','up'],
@@ -1439,6 +1455,7 @@ function zigzag(rows,s,e,rev){
 function compute(){
   const rows=WK.bars[S.sym][S.tf]||[];
   S.rows=rows; S.ev=[]; S.rng=null; S.phase=''; S.segs=[];
+  S.invalid=false; S.reason=null; S.rangePos=null; S.phaseCode='N';
   const n=rows.length;
   if(n<80) return;
   if(S._rowsRef!==rows){S._rowsRef=rows;S.viewEnd=n-1;}
@@ -1539,7 +1556,9 @@ function compute(){
 
   const seen=new Set();
   segs.forEach((sg,k)=>{
-    sg.E = sg.cur ? n-1 : Math.min(segs[k+1].start-1, sg.end+Math.max(win,40));
+    // 当前段与历史段同一口径：区间结束后有限延伸，不再搜到最新一根 K
+    sg.E = eventEnd(sg.end, win, n);
+    if(!sg.cur) sg.E = Math.min(sg.E, segs[k+1].start-1);
     segEvents(sg).forEach(e=>{
       const key=e.i+'|'+e.code;
       if(seen.has(key)) return;
@@ -1551,11 +1570,22 @@ function compute(){
   // 阶段判定只用「当前段」事件，历史段不参与，避免长历史把当前判读带偏
   const curEv=S.ev.filter(e=>e.cur);
   const has=c=>curEv.some(e=>e.code===c);
-  if(has('SOS')) S.phase='Phase D→E：强势出现，趋势展开（SOS/BU 已确认）';
-  else if(has('SPRING')) S.phase='Phase C：弹簧与测试（吸筹末段）';
-  else if(has('ST')||has('LPS')) S.phase='Phase B：区间反复吸筹';
-  else if(has('SC')) S.phase='Phase A：停止下跌（SC/AR/ST 构筑区间）';
-  else S.phase='Phase B：区间震荡，事件尚不充分';
+  // ---- 区间失效 + 阶段降级（与复盘引擎 compute() 同规则）----
+  const st=rangeStatus(rows,S.rng,n);
+  S.invalid=st.invalid; S.reason=st.reason; S.rangePos=st.pos;
+  const sosEv=curEv.find(e=>e.code==='SOS');
+  const E=S.rng.E;
+  const failed=sosEv && (()=>{
+    for(let i=sosEv.i+1;i<=E;i++) if(rows[i][4]<S.rng.hi && rows[i][4]<=S.rng.lo*1.02) return true;
+    return false;
+  })();
+  if(S.invalid){S.phaseCode='X';S.phase='区间已失效：跌破箱体下沿，吸筹/趋势判读作废';}
+  else if(has('SOS')&&failed){S.phaseCode='C';S.phase='Phase C：突破失败回落（SOS 未延续，已降级）';}
+  else if(has('SOS')){S.phaseCode='D';S.phase='Phase D→E：强势出现，趋势展开（SOS/BU 已确认）';}
+  else if(has('SPRING')){S.phaseCode='C';S.phase='Phase C：弹簧与测试（吸筹末段）';}
+  else if(has('ST')||has('LPS')){S.phaseCode='B';S.phase='Phase B：区间反复吸筹';}
+  else if(has('SC')){S.phaseCode='A';S.phase='Phase A：停止下跌（SC/AR/ST 构筑区间）';}
+  else {S.phaseCode='B0';S.phase='Phase B：区间震荡，事件尚不充分';}
   S.vr=vr;
 }
 
@@ -1810,13 +1840,16 @@ function drawInfo(){
     '<span class="tag proxy">结构解读，非交易信号</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
     '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
-    '<div style="font-size:16px;font-weight:700;color:'+(S.phase.indexOf('D')>=0?C.up:C.accent)+';margin-top:6px">'+esc(S.phase)+'</div>'+
+    '<div style="font-size:16px;font-weight:700;color:'+(S.invalid?C.down:(S.phaseCode==='D'?C.up:C.accent))+';margin-top:6px">'+esc(S.phase)+'</div>'+
+    (S.reason?'<div style="font-size:11px;color:'+C.down+';margin-top:6px">'+esc(S.reason)+'</div>':'')+
     '<div style="font-size:11px;color:#5C6570;margin-top:8px">最新收盘 <b style="color:#1A2330">'+f2(last[4])+'</b>'+
     (pos!=null?' · 位于区间 <b>'+f1(pos)+'%</b> 分位（0%=支撑 / 100%=上沿）':'')+'</div></div>'+
     '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:#5C6570">'+
     '区间内宽度 <b style="color:#1A2330">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
     '横盘判定阈值 <b style="color:#1A2330">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
     '当前段长度 <b style="color:#1A2330">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
+    '区间结束于 <b style="color:#1A2330">'+(r?esc(rows[r.end][0]):'—')+'</b>（事件搜索截止 '+
+      (r?esc(rows[Math.min(r.E,rows.length-1)][0]):'—')+'）<br>'+
     '识别区间 <b style="color:#1A2330">'+f0((S.segs||[]).length)+' 段</b><br>'+
     '全历史事件 <b style="color:#1A2330">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
     '数据范围 <b style="color:#1A2330">'+f0(rows.length)+' 根</b><br>'+
