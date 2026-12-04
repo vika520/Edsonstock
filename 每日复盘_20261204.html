@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<script id="edson-theme-boot">
+(function(){
+  var t = "paper";
+  try {
+    var s = localStorage.getItem("edson-theme");
+    if (s === "dark" || s === "paper") t = s;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EdsonStock</title><style>/* EdsonStock 色彩与字体。由 brand.apply 内联进根目录 HTML，字体相对路径指向 /fonts。
+   Noto Sans SC / Noto Serif SC / Cinzel 为 SIL OFL 子集，许可见 fonts/OFL.txt。 */
+
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:500;font-display:swap;
+  src:url("fonts/cinzel-500.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Cinzel";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/cinzel-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-400.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:400;font-display:swap;
+  src:url("fonts/noto-sans-sc-400.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-sans-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Sans SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-sans-sc-700.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-600.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-latin-700.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
+  src:url("fonts/noto-serif-sc-600.woff2") format("woff2")}
+@font-face{
+  font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;
+  src:url("fonts/noto-serif-sc-700.woff2") format("woff2")}
+
+:root{
+  --navy:#0C305A;
+  --navy-deep:#081E38;
+  --paper:#F4F1EA;
+  --card:#FFFDF8;
+  --gold:#f0b429;
+  --gold-on-navy:#fdd071;
+  --gold-on-light:#8f6110;
+  --ink:#1A2330;
+  --muted:#5C6570;
+  --hairline:#D9D2C5;
+  --up:#c0392b;
+  --down:#16804e;
+  --surface:#F4F1EA;
+  --link:#0C305A;
+  --chrome:#0C305A;
+  --thead:#F4F1EA;
+  --chart:#081E38;
+  --chart-ink:#D9D2C5;
+  --chart-line:rgba(176,204,228,.30);
+  --chart-line-strong:rgba(176,204,228,.50);
+  --chart-cross:rgba(176,204,228,.72);
+  --chart-chip:#0C305A;
+  --chart-mark:#b7cfe4;
+  --chart-bar:rgba(176,204,228,.42);
+
+  --bg:var(--paper);
+  --panel:var(--card);
+  --panel2:color-mix(in srgb,var(--paper) 72%,var(--card));
+  --panel3:color-mix(in srgb,var(--hairline) 42%,var(--card));
+  --line:var(--hairline);
+  --line2:color-mix(in srgb,var(--hairline) 48%,var(--muted));
+  --txt:var(--ink);
+  --dim:var(--muted);
+  --dim2:var(--muted);
+  --accent:var(--gold);
+  --accent-text:var(--gold-on-light);
+  --blue:var(--navy);
+  --purple:var(--navy-deep);
+
+  --font-display:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+  --font-body:"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-wordmark:"Cinzel","Noto Serif SC",serif;
+  --font-num:"Noto Sans SC","PingFang SC",sans-serif;
+
+  --fs-display:2rem;
+  --fs-title:1.125rem;
+  --fs-body:0.9375rem;
+  --fs-ui:0.8125rem;
+  --fs-caption:0.75rem;
+  --fs-label:0.6875rem;
+  --fs-kpi:1.75rem;
+
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --radius:6px;
+  --shadow-tip:0 10px 28px rgba(8,30,56,.14);
+}
+
+html{color-scheme:light}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --navy:#243044;
+  --navy-deep:#182231;
+  --paper:#E6EDF5;
+  --card:#11151b;
+  --gold:#f0b429;
+  --gold-on-navy:#f0b429;
+  --gold-on-light:#e6be5d;
+  --ink:#d5d9e0;
+  --muted:#8892a0;
+  --hairline:#222a35;
+  --up:#e8453c;
+  --down:#22a06b;
+  --surface:#07090c;
+  --link:#4b9fea;
+  --chrome:#0d1117;
+  --thead:#182029;
+  --chart:#0b0e11;
+  --chart-ink:#8c96a3;
+  --chart-line:rgba(255,255,255,.08);
+  --chart-line-strong:rgba(255,255,255,.18);
+  --chart-cross:rgba(210,220,235,.55);
+  --chart-chip:#2b3441;
+  --chart-mark:#dfe7f2;
+  --chart-bar:#3c4b5e;
+  --bg:#07090c;
+  --panel:#11151b;
+  --panel2:#151a22;
+  --panel3:#1b222c;
+  --line:#222a35;
+  --line2:#2e3948;
+  --txt:#d5d9e0;
+  --dim:#8892a0;
+  --dim2:#5b6470;
+  --accent:#f0b429;
+  --accent-text:#e6be5d;
+  --blue:#4b9fea;
+  --purple:#9b7cf0;
+  --font-display:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-wordmark:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num:"JetBrains Mono",Consolas,"SF Mono",Menlo,"Noto Sans SC",monospace;
+  --shadow-tip:0 8px 26px rgba(0,0,0,.55);
+}
+html,body{
+  background-color:var(--surface);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{
+  background-image:
+    linear-gradient(180deg,rgba(255,253,248,.78),rgba(244,241,234,0) 240px),
+    repeating-linear-gradient(0deg,rgba(26,35,48,.015) 0 1px,transparent 1px 4px);
+  background-attachment:fixed;
+}
+html[data-theme="dark"] body{background-image:none}
+::selection{background:var(--gold);color:var(--navy-deep)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.side :focus-visible,.mhead :focus-visible,.topbar :focus-visible{outline-color:var(--gold-on-navy)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:99px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--hairline) 55%,var(--muted))}
+.mono{
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
+.theme-switch{display:inline-flex;align-items:stretch;border:1px solid color-mix(in srgb,var(--paper) 36%,transparent);
+  border-radius:4px;overflow:hidden;flex:0 0 auto}
+.theme-switch button{appearance:none;background:transparent;border:0;margin:0;
+  color:color-mix(in srgb,var(--paper) 78%,transparent);
+  font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.12em;
+  padding:6px 11px;cursor:pointer;line-height:1.2}
+.theme-switch button+button{border-left:1px solid color-mix(in srgb,var(--paper) 28%,transparent)}
+.theme-switch button[aria-pressed="true"]{background:var(--gold);color:#081E38}
+.theme-switch.on-surface{border-color:var(--hairline);background:var(--card)}
+.theme-switch.on-surface button{color:var(--muted)}
+.theme-switch.on-surface button+button{border-left-color:var(--hairline)}
+.theme-switch.on-surface button[aria-pressed="true"]{background:var(--chrome);color:var(--paper)}
+html.embedded .theme-switch{display:none}
+
+*{box-sizing:border-box}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+body{margin:0;background-color:var(--surface);color:var(--ink);
+ font-family:var(--font-body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:36px 28px 64px;background:transparent;border:0;box-shadow:none}
+.eyebrow{font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--gold-on-light);letter-spacing:.18em}
+h1{font-family:var(--font-display);font-size:1.7rem;line-height:1.45;margin:14px 0 10px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+h1::after{content:"";display:block;width:36px;height:2px;margin-top:14px;background:var(--gold)}
+.meta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--hairline);padding-bottom:16px;margin:8px 0 28px}
+.tags span{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--hairline);
+ border-radius:4px;padding:2px 8px;margin:0 6px 6px 0;background:var(--card)}
+h2{font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin:32px 0 14px;padding:0;border:0;color:var(--ink)}
+h2::after{content:"";display:block;width:28px;height:2px;margin-top:8px;background:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 24px}
+.kpi{background:var(--card);border:1px solid var(--hairline);border-radius:6px;padding:12px 14px}
+.kpi .k{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gold-on-light)}
+.kpi .v{font-family:var(--font-num);font-weight:600;font-size:1.45rem;font-variant-numeric:tabular-nums;margin-top:6px;letter-spacing:-.02em;color:var(--ink)}
+.kpi .v.up{color:var(--up)}.kpi .v.down{color:var(--down)}
+.sum{background:color-mix(in srgb,var(--gold) 10%,var(--card));border-left:2px solid var(--gold);
+ padding:14px 16px;font-size:15px;line-height:1.75;color:var(--ink);margin-bottom:8px}
+.sec{border:1px solid var(--hairline);border-radius:6px;margin:12px 0;overflow:hidden;background:var(--card)}
+.sec .h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:transparent;border-bottom:1px solid var(--hairline)}
+.sec .h .n{font-family:var(--font-num);font-weight:600;font-size:11px;color:var(--gold-on-light);
+ border:1px solid color-mix(in srgb,var(--gold) 50%,var(--hairline));border-radius:3px;padding:1px 6px;background:var(--card)}
+.sec .h .t{font-family:var(--font-display);font-size:1.02rem;font-weight:600}
+.sec .h .q{margin-left:auto;font-size:12px;color:var(--muted)}
+.sec .b{padding:12px 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:var(--surface);border-radius:4px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.chip b{color:var(--ink);font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-left:6px;font-weight:600}
+.sec p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adv .box{border:1px solid var(--hairline);border-radius:6px;padding:16px;background:var(--card)}
+.adv .box h3{font-family:var(--font-display);font-size:1.05rem;margin:0 0 4px;font-weight:600}
+.adv .box .st{font-size:13px;color:var(--gold-on-light);margin-bottom:8px}
+.adv .lbl{font-size:11px;font-weight:600;color:var(--gold-on-light);letter-spacing:.12em;margin:12px 0 4px}
+.adv ul{margin:0;padding-left:18px}
+.adv li{font-size:13px;line-height:1.7;color:var(--ink);margin:4px 0}
+.note{background:var(--card);border:1px solid var(--hairline);border-radius:6px;padding:14px 16px;
+ font-size:13px;line-height:1.75;color:var(--muted)}
+.note ul{margin:8px 0 0;padding-left:18px}
+.hist-intro{background:color-mix(in srgb,var(--gold) 10%,var(--card));border-left:2px solid var(--gold);
+ padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:12px}
+.hist{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hist .col{border:1px solid var(--hairline);border-radius:6px;overflow:hidden;background:var(--card)}
+.hist .ch{padding:10px 14px;font-family:var(--font-display);font-size:1rem;font-weight:600;border-bottom:1px solid var(--hairline)}
+.hist .ok .ch{background:color-mix(in srgb,var(--link) 8%,var(--card));color:var(--link)}
+.hist .no .ch{background:var(--surface);color:var(--muted)}
+.hist .row{padding:10px 14px;border-bottom:1px solid var(--hairline);font-size:13px;line-height:1.65;color:var(--ink)}
+.hist .row:last-child{border-bottom:0}
+.hist .row b{color:var(--ink)}
+.hist .row .d{font-family:var(--font-num);font-weight:600;font-size:12px;color:var(--gold-on-light);font-variant-numeric:tabular-nums}
+.hist .row .s{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--hairline);font-size:12px;color:var(--muted)}
+.foot a{color:var(--gold-on-light)}
+@media(max-width:760px){.wrap{padding:22px 16px 40px}
+ .kpis,.adv,.hist{grid-template-columns:1fr}h1{font-size:1.35rem}}
+@media print{body{background:#fff}.wrap{margin:0;max-width:none}}
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkVkc29uU3RvY2siPgogIDx0aXRsZT5FZHNvblN0b2NrPC90aXRsZT4KICA8IS0tIOa3seiJsuW6le+8jOS4juW3peS9nOWPsOS+p+agjyAjMGQxMTE3IOS4gOiHtO+8m+S/neivgea1heiJsiAvIOa3seiJsuagh+etvuagj+mDveiDveeci+a4hSAtLT4KICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzBkMTExNyIvPgogIDwhLS0gbG9nbyDlj7Pkvqflm77lvaLkuYvkuIDvvJo1IOagueeUseefruWIsOmrmOeahOepuuW/g+afse+8jOW6lemDqOWvuem9kCAtLT4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlOGVjZjMiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxyZWN0IHg9IjYiICB5PSI0MiIgd2lkdGg9IjgiIGhlaWdodD0iMTIiLz4KICAgIDxyZWN0IHg9IjE4IiB5PSIzNiIgd2lkdGg9IjgiIGhlaWdodD0iMTgiLz4KICAgIDxyZWN0IHg9IjMwIiB5PSIyOSIgd2lkdGg9IjgiIGhlaWdodD0iMjUiLz4KICAgIDxyZWN0IHg9IjQyIiB5PSIyMiIgd2lkdGg9IjgiIGhlaWdodD0iMzIiLz4KICAgIDxyZWN0IHg9IjU0IiB5PSIxNCIgd2lkdGg9IjgiIGhlaWdodD0iNDAiLz4KICA8L2c+CiAgPCEtLSBsb2dvIOWPs+S+p+WbvuW9ouS5i+S6jO+8muW3puS4i+WQkeWPs+S4iueahOS4iuWNh+aKmOe6vyArIOWPs+S4iueureWktO+8iOmHkSA9IOW3peS9nOWPsCBhY2NlbnTvvIkgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBiNDI5IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik00IDUwIEwyMSAzMiBMMzEgMzggTDU3IDciLz4KICAgIDxwYXRoIGQ9Ik00NCA3IEg1NyBWMjAiLz4KICA8L2c+Cjwvc3ZnPgo=">
+</head><body><div class="wrap">
+<div class="toprow"><div class="eyebrow">A 股市场结构工作台 · 每日复盘 / DAILY REVIEW</div><div class="theme-switch on-surface" role="group" aria-label="主题"><button type="button" data-theme="paper">军蓝</button><button type="button" data-theme="dark">暗黑</button></div></div>
+<h1>上证 -1.24% 收 3618.69，460/5095 家涨跌、成交 20397 亿（环比 +24.1%）；18栏速览：狼波下行确认段、单日冰点、主线「金融行业」、量比 1.25×（放量）、宽基 ETF 1.37×·跌时宽基放量、方向代理 -16940 亿、威科夫 Phase C 候选、拥挤度 28.9·中性、TMT 占比 46.6345%、VIX 19.2（47.5% 分位）、ERP 6.3665·偏便宜（78.4108% 分位） —— 广度与量能双弱，结构仍在确认期；新增六栏：次月年化 -10.73%、涨停 37 家 / 跌停 57 家、两融 2.2381 万亿、行业 PE 中位 27.06 倍、解禁 1140 亿、USDCNY 6.6710</h1>
+<div class="meta">20261204（周五）盘后 · 生成于 2026-12-04 16:11 · 数据截止 20261204 · build_review.py · 固定规则 · 本地数据驱动（无大模型、无联网）</div>
+<div class="tags"><span>狼波周期指数</span><span>双冰点情绪</span><span>板块轮动</span><span>放量信号</span><span>ETF 日度申赎</span><span>日度全景</span><span>威科夫吸筹</span><span>STH 成本基础</span><span>市场宽度与拥挤度</span><span>TMT 交易拥挤度（第 04 栏扩展）</span><span>股债利差(ERP)区间</span><span>衍生品 / 对冲压力</span><span>杠杆与真实资金</span><span>短线情绪与连板</span><span>波动率与恐慌指数</span><span>散户反向指数</span><span>行业估值与预期修正</span><span>筹码供给与事件</span><span>跨市场与宏观</span></div>
+<h2>大盘快照</h2><div class="kpis">
+<div class="kpi"><div class="k">上证收盘</div><div class="v ">3618.69</div></div>
+<div class="kpi"><div class="k">涨跌幅</div><div class="v down">-1.24%</div></div>
+<div class="kpi"><div class="k">两市成交额</div><div class="v ">20,397 亿</div></div>
+<div class="kpi"><div class="k">涨 / 跌 / 平</div><div class="v ">460 / 5095 / 26</div></div>
+<div class="kpi"><div class="k">最高 / 最低</div><div class="v ">3685.62 / 3607.62</div></div>
+<div class="kpi"><div class="k">全市场标的</div><div class="v ">5,581</div></div>
+</div><div class="sum">全市场 5581 只标的、成交 20397 亿、涨跌 460/5095/26。18 个数据栏目一致指向：广度急冻且量能收缩，趋势结构尚未获得确认；第 12 栏 ERP 为 偏便宜（历史分位 78.4108%），属估值性价比而非择时信号；新增栏目中，两融 / 中金所行情 / 涨跌停池 / 行业 PE / 解禁 / 跨市场均为公开真实数据，其中三类长历史已按日回补；第 06 栏 EdsonVIX 用中金所期权结算价自编（方法同 CBOE），非官方 iVIX 复刻；ETF 日度份额仍是量价反推估计，另有 TMT 同口径占比历史、炸板率/跌停家数历史确认不可回补；本页多项信号经严格因果检验并不显著（双冰点次日、威科夫 Phase C、ERP 分位反弹、VIX 高位后 20 日），因此结论以「观察与条件」为主，不作为买卖依据。【数据降级提示】部分数据源未更新到 20261204（workbench 20261204 / flow 20261204 / wyckoff 20261204 / erp 20261204 / tmt 20261203），相关栏目读数沿用上一版，请谨慎使用。</div>
+<h2>一、18栏数据汇总（第 04 栏 TMT 交易拥挤度单列一节）</h2>
+<div class="sec"><div class="h"><span class="n">01</span><span class="t">狼波周期指数</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">因果相位<b>下行确认段</b></span>
+<span class="chip">最近确认极值<b>4242.57</b></span>
+<span class="chip">确认滞后<b>95 根</b></span>
+</div><p>因果 ZigZag（反转阈值 8%）最近一次确认高点在 4242.57（20260513），确认滞后 95 根；当前处于下行确认段，未确认段位于 19% 分位。</p></div></div>
+<div class="sec"><div class="h"><span class="n">02</span><span class="t">双冰点情绪</span><span class="q">偏弱</span></div><div class="b"><div class="chips">
+<span class="chip">下跌家数<b>5095</b></span>
+<span class="chip">连续冰点<b>1 天</b></span>
+<span class="chip">历史双冰点<b>28 次</b></span>
+<span class="chip">次日胜率 / 基准<b>53.6% / 52.5%</b></span>
+</div><p>今日下跌 5095 家（触发冰点），上涨 460 家；连续冰点 1 天，未构成双冰点。历史双冰点 28 次，次日上涨 53.6%（全样本基准 52.5%），差距不显著，不宜把「双冰点＝次日反弹」当作可交易规律。</p></div></div>
+<div class="sec"><div class="h"><span class="n">03</span><span class="t">板块轮动</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">板块上涨占比<b>5.1%</b></span>
+<span class="chip">首选主线<b>金融行业</b></span>
+<span class="chip">最拥挤<b>电子信息</b></span>
+</div><p>剔除属性类板块后 237 个可交易板块，上涨 12 个（5.1%）。主线前三：金融行业(-0.59%)、超大盘(-0.59%)、央企50(-1.12%)；放量下跌（退潮）前三：电子信息、电子器件、华为概念；成交额最拥挤：电子信息(10.03%)、电子器件(6.86%)、华为概念(5.21%)。「退潮」只是当日横截面判断，公开源没有板块指数日度历史，无法确认为趋势反转。</p></div></div>
+<div class="sec"><div class="h"><span class="n">04</span><span class="t">放量信号</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">成交额<b>20397 亿</b></span>
+<span class="chip">量比 / MA20<b>1.25×</b></span>
+<span class="chip">最近放量<b>20261204</b></span>
+</div><p>两市成交额 20397 亿，前 20 日均额 16356 亿，量比 1.25×，已触发当前 1.20× 阈值。最近一次放量在 20261204（1.25×，距今 0 日）；近 250 日共 28 个放量日。放量本身不含方向，既可能是增量入场也可能是恐慌换手。</p></div></div>
+<div class="sec"><div class="h"><span class="n">05</span><span class="t">ETF 日度申赎</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">核心宽基成交<b>1006 亿</b></span>
+<span class="chip">量比<b>1.37×</b></span>
+<span class="chip">判定<b>跌时宽基放量</b></span>
+</div><p>20 只核心宽基 ETF 合计成交 1006 亿，为前 20 日均额的 1.37×；上证 -1.24% → 跌时宽基放量。这只是二级市场量能背景，不是份额申赎。季度真实申赎（8 只核心 ETF 最近一期）净额 +208.38 亿份；日度份额估计从入库首日起累积，当前 16 个交易日，样本不足 2 日时不计算净申赎。本栏已撤销「国家队护盘」归因，成交额放量无法证明买方身份。</p></div></div>
+<div class="sec"><div class="h"><span class="n">06</span><span class="t">日度全景</span><span class="q">偏弱</span></div><div class="b"><div class="chips">
+<span class="chip">成交额环比<b>+24.1%</b></span>
+<span class="chip">方向代理<b>-16940 亿</b></span>
+<span class="chip">10 日累计<b>+16848 亿</b></span>
+</div><p>成交额 20397 亿（环比 +24.07%），MA20 16356 亿 / MA60 17061 亿。方向代理 -16939.8 亿，10 日累计 +16848.0 亿。该代理＝(涨−跌)/总家数×成交额，是广度加权方向估计，不是真实资金净流入。</p></div></div>
+<div class="sec"><div class="h"><span class="n">07</span><span class="t">威科夫吸筹</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">当前判读<b>Phase C：弹簧与测试（吸筹末段）</b></span>
+<span class="chip">事件数<b>5</b></span>
+<span class="chip">区间分位<b>6.4%</b></span>
+</div><p>当前判读「Phase C：弹簧与测试（吸筹末段）」，识别 5 个事件；最新收盘位于区间 6.4% 分位，SOS/BU 尚未确认。近三年严格因果回测：12 次信号，20 日内结构兑现率 25.0%，方向胜率 66.7% vs 基准 53.0%，单尾二项 p=0.256、bootstrap 差值 CI 跨 0 —— 不显著，不能据此下注。</p></div></div>
+<div class="sec"><div class="h"><span class="n">08</span><span class="t">STH 成本基础</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">STH80 成本<b>164.69</b></span>
+<span class="chip">收盘<b>158.70</b></span>
+<span class="chip">价差<b>-5.99</b></span>
+<span class="chip">z 值<b>0.03σ</b></span>
+<span class="chip">档位<b>中性</b></span>
+</div><p>STH80 短持成本 164.69 vs 收盘 158.70，价差 -5.99 → z=0.03（中性）。−2σ 触发 17 次；其后 20 日胜率 76.5%（基准 50.6%，p=0.027）、60 日 68.8%（p=0.128），均不显著。筹码衰减模型（三角分布+自由流通换手），价位未复权、股本跳变检测除权；−2σ 为逆势信号，单边阴跌中连续触发连续失效，须与狼波/威科夫趋势合读。篮子为等权 15 只抽样股收益率合成口径（等仓持有损益，与市值加权指数在分化市可方向背离，非指数复刻）。</p></div></div>
+<div class="sec"><div class="h"><span class="n">09</span><span class="t">市场宽度与拥挤度</span><span class="q">偏弱</span></div><div class="b"><div class="chips">
+<span class="chip">ADL 当日<b>-4093</b></span>
+<span class="chip">TRIN<b>0.39</b></span>
+<span class="chip">NH−NL(250)<b>-162</b></span>
+<span class="chip">拥挤度<b>28.9 · 中性</b></span>
+</div><p>ADL 当日 -4093、20 日 -18642；OSC 1.33、SUM 831。TRIN 0.39（UV/DV 0.25），NH60−NL60 -190、NH250−NL250 -162，等权全 A -3.91%；拥挤度 28.9（中性）。未见显著指数—广度背离。</p></div></div>
+<div class="sec"><div class="h"><span class="n">10</span><span class="t">TMT 交易拥挤度（第 04 栏扩展）</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">TMT 占比<b>46.6345%</b></span>
+<span class="chip">TMT 成交额<b>7666.89 亿</b></span>
+<span class="chip">两市成交额<b>16440.4 亿</b></span>
+<span class="chip">电子<b>24.6741%</b></span>
+<span class="chip">通信<b>8.0967%</b></span>
+<span class="chip">计算机<b>11.1753%</b></span>
+<span class="chip">传媒<b>2.6884%</b></span>
+<span class="chip">历史样本<b>13 日</b></span>
+</div><p>TMT 交易拥挤度＝电子 / 通信 / 计算机 / 传媒四大行业成交额合计 ÷ 沪深两市成交额。当日 TMT 7666.89 亿 / 两市 16440.4 亿 ＝ 46.6345%；分行业：电子 24.6741%（4056.52 亿，-0.25%）、通信 8.0967%（1331.13 亿，1.02%）、计算机 11.1753%（1837.26 亿，1.89%）、传媒 2.6884%（441.98 亿，-0.81%），共 11 个东财二级行业板块。历史样本 13 日，不足 20 日，不输出历史分位，也不做时序拥挤度判断；仅作当日横截面描述。按板块名称精确匹配归入申万口径，板块互斥不重复计入，概念板块不计入；成交占比只衡量交易集中度，不是资金净流入，行业行情接口不含逐笔主动买卖方向。</p></div></div>
+<div class="sec"><div class="h"><span class="n">11</span><span class="t">股债利差(ERP)区间</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">ERP<b>6.3665</b></span>
+<span class="chip">历史分位<b>78.4108%</b></span>
+<span class="chip">档位<b>偏便宜</b></span>
+<span class="chip">PE-TTM<b>12.6194</b></span>
+<span class="chip">10Y<b>1.5578%</b></span>
+<span class="chip">中枢 / ±2σ<b>6.1974 / 4.9808~7.4141</b></span>
+<span class="chip">σ 偏离<b>0.2779</b></span>
+<span class="chip">90分位点位<b>3758.7034</b></span>
+</div><p>固定口径 ERP = 100 / 沪深300 PE-TTM − 中债10Y，通道为 1250 交易日滚动均值 ±2σ，档位按全样本分位划分。当日 ERP 6.3665（偏便宜，历史分位 78.4108%），PE-TTM 12.6194、盈利收益率 7.9243%、中债10Y 1.5578%，沪深300 收 4005.79 点；通道中枢 6.1974、σ 0.6083、上轨 7.4141、下轨 4.9808，σ 偏离 0.2779。四档阈值点位换算（假设盈利与国债收益率不变）：90 分位（低估线） ERP 6.8874 → PE 11.841 → 3758.7034 点（-247.0866 点 / -6.1682%）；95 分位（深度低估） ERP 7.345 → PE 11.2324 → 3565.5097 点（-440.2803 点 / -10.9911%）；98 分位（极端低估） ERP 7.7827 → PE 10.7061 → 3398.4417 点（-607.3483 点 / -15.1618%）；1250 日 +2σ 极端上轨 ERP 7.4141 → PE 11.146 → 3538.0626 点（-467.7274 点 / -11.6763%）。历史条件收益：20 日：样本 1294、胜率 56.1051%、平均 1.4368%、中位 0.8695%；60 日：样本 1268、胜率 58.4385%、平均 5.1915%、中位 3.2753%；120 日：样本 1268、胜率 67.3502%、平均 10.8355%、中位 6.7004%。区间事件：当前未进入区间，历史 34 次、中位 9.0 日、最长 232 日，当前进度 —%，距进入还差 0.5209 个 ERP 百分点。建议立场「略偏权益，但安全垫不厚」：维持均衡配置，等 ERP 进入 90 分位再加仓；证伪：若国债收益率下行推动 ERP 被动抬升，不等于股票更便宜。以上数字全部来自 erp.json 锁定快照，复盘不做任何重算或取整；日频 PE 由月末官方锚点重构，条件概率样本重叠、未做显著性检验，ERP 对短期方向无稳定预测力。</p></div></div>
+<div class="sec"><div class="h"><span class="n">12</span><span class="t">衍生品 / 对冲压力</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">IF 当月基差<b>-24.1 点</b></span>
+<span class="chip">IF 次月年化<b>-10.73%</b></span>
+<span class="chip">IO 成交量 PCR<b>0.523</b></span>
+<span class="chip">四品种总持仓<b>1203347 手</b></span>
+<span class="chip">IF 会员净多空<b>0 手</b></span>
+</div><p>中金所真实日行情：IF 当月基差 -24.1 点，次月年化贴水 -10.73%（当月临近到期会放大年化，以次月口径为准）；IO 成交量 PCR 0.523、持仓量 PCR 0.685；四品种总持仓 1203347 手，IF 前 20 席位净多空 0 手（仅会员排名口径，不含全市场账户）。XML 无隐含波动率字段，真实 IV / IV skew 未接入，本栏不推算冒充。</p></div></div>
+<div class="sec"><div class="h"><span class="n">13</span><span class="t">杠杆与真实资金</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">两融余额<b>2.2381 万亿</b></span>
+<span class="chip">日变动<b>+52 亿</b></span>
+<span class="chip">融资买入<b>1751 亿</b></span>
+<span class="chip">占流通市值<b>2.459%</b></span>
+<span class="chip">披露频率<b>T+1</b></span>
+</div><p>两融是少数真实可核验的杠杆资金：截至 2026-12-03（T+1 披露），余额 2.2381 万亿元，日变动 +52 亿元，融资买入额 1751 亿元，占流通市值 2.459%。属同步指标且滞后一日，不作领先信号。ETF 份额只采用基金定期报告的季度真实申赎，交易所日度申赎份额无免费公开源；第 07 栏日度曲线是量价反推估计，不做「国家队」买方归因。</p></div></div>
+<div class="sec"><div class="h"><span class="n">14</span><span class="t">短线情绪与连板</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">涨停<b>37 家</b></span>
+<span class="chip">跌停<b>57 家</b></span>
+<span class="chip">炸板<b>27 家</b></span>
+<span class="chip">最高连板<b>3 板</b></span>
+<span class="chip">炸板率<b>42.19%</b></span>
+<span class="chip">晋级率<b>11.36%</b></span>
+</div><p>涨停池 / 跌停池 / 炸板池当日真实快照：涨停 37、跌停 57、炸板 27 家，最高 3 板、连板 10 家、炸板率 42.19%。晋级率 11.36%。与双冰点形成两层：双冰点是收盘后广度极值，本栏是日内封板与接力结构。涨停 / 连板 / 晋级率已用同花顺按日回补长历史；炸板率与跌停家数实测无可用历史源，只有当日快照，不伪造回补。</p></div></div>
+<div class="sec"><div class="h"><span class="n">15</span><span class="t">波动率与恐慌指数</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">EdsonVIX<b>19.24</b></span>
+<span class="chip">全样本分位<b>47.5%</b></span>
+<span class="chip">恐慌溢价 VIX−HV30<b>+0.37%</b></span>
+<span class="chip">Skew<b>-0.02</b></span>
+<span class="chip">HO / MO<b>15.1 / 33.7</b></span>
+</div><p>EdsonVIX（IO 沪深300，近月+次月 30 日口径）19.24，全样本分位 47.5%（中性）；HV30 已实现 18.87，恐慌溢价 +0.37%；Skew -0.02。对照 HO 上证50 15.10 / MO 中证1000 33.73。自编指数，方法同 CBOE 方差互换、结算价与行权价来自中金所真实披露；官方 iVIX 2018-02 起停发。VIX 只标价波动不含方向；expanding 90 分位触发后 20 日胜率 44.8%（p=0.656，不显著），不构成「恐慌见底即反弹」的依据。</p></div></div>
+<div class="sec"><div class="h"><span class="n">16</span><span class="t">散户反向指数</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">综合指数<b>19.4</b></span>
+<span class="chip">判读<b>极度冷清</b></span>
+<span class="chip">买入子指数<b>20.1</b></span>
+<span class="chip">卖出子指数<b>14.3</b></span>
+<span class="chip">样本日数<b>9 日</b></span>
+</div><p>综合散户反向指数 19.4（极度冷清：小白沉默，可能接近底部），四板块：纳斯达克 17.4、黄金 26.2、CPO通信 22.4、半导体 11.8。小白买入/卖出子指数 20.1 / 14.3。样本 9 日（2026-11-23 起逐日累积，历史不可回补），未输出历史分位（样本 &lt;20 日）。数据源为东财股吧 4 个主题 ETF 吧当日真实帖子标题，词库与权重参考 mihang123/mom-index v0.1 公开框架（MIT）；该仓库 data/ 为合成演示数据，本栏未使用。指数越高＝小白讨论越集中、情绪越极端＝市场越危险（反向含义）；关键词规则未经充分实证，当前样本不足以做统计推断，非交易指令。</p></div></div>
+<div class="sec"><div class="h"><span class="n">17</span><span class="t">行业估值与预期修正</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">有效行业<b>106 个</b></span>
+<span class="chip">PE 中位数<b>27.06 倍</b></span>
+<span class="chip">P25 / P75<b>17.79 / 41.51</b></span>
+<span class="chip">业绩预增<b>161 条</b></span>
+<span class="chip">业绩预减<b>16 条</b></span>
+</div><p>当日 106 个有效行业板块 PE-TTM 横截面：中位数 27.06 倍、P25 17.79 / P75 41.51。最近 200 条业绩预告中预增 161 条、预减 16 条（公告口径，不是分析师一致预期修正）。中位数 / 四分位已用东财行业估值报表按日回补长历史（127 行业口径，与当日 219 个板块横截面是两套口径，不横向比绝对值）；与 ERP 分工是「结构维度」而非「股债总量性价比」。</p></div></div>
+<div class="sec"><div class="h"><span class="n">18</span><span class="t">筹码供给与事件</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">未来解禁<b>60 笔</b></span>
+<span class="chip">解禁市值<b>1140 亿</b></span>
+<span class="chip">龙虎榜<b>60 条</b></span>
+<span class="chip">上榜成交额<b>234 亿</b></span>
+<span class="chip">口径<b>公开披露</b></span>
+</div><p>未来 60 笔限售解禁合计约 1140 亿元，当日龙虎榜 60 条、上榜成交合计约 234 亿元。解禁是可流通股本增加，不等于实际减持；龙虎榜只说明达到交易所异动阈值，不能识别买方身份。Level-2 逐笔委托 / 封单 / 主动买卖方向无免费源，未接入。事件是「需要留意的条件」，不是因果结论。</p></div></div>
+<div class="sec"><div class="h"><span class="n">19</span><span class="t">跨市场与宏观</span><span class="q">中性</span></div><div class="b"><div class="chips">
+<span class="chip">恒生指数<b>+0.69%</b></span>
+<span class="chip">纳斯达克<b>+2.31%</b></span>
+<span class="chip">美元指数<b>104.25</b></span>
+<span class="chip">USDCNY<b>6.6710</b></span>
+<span class="chip">中债 10Y<b>2.0411%</b></span>
+</div><p>恒指 +0.69%、纳指 +2.31%、标普 +1.60%；美元指数 104.25、COMEX 黄金 3682.10；在岸人民币 USDCNY 6.6710，中债 10 年期国债收益率 2.0411%（与第 12 栏 ERP 固定口径同源）。各市场收盘时点不同，不是同步快照，也不是盘中实时；仅作外部语境，不作为 A 股次日方向的领先信号。</p></div></div>
+<h2>二、操作参考（条件化，不构成建议）</h2><div class="adv">
+<div class="box"><h3>短线 · 1~3 个交易日</h3><div class="st">立场：观望 / 等确认</div>
+<div class="lbl">观察要点</div><ul>
+<li>广度：5095 家下跌 / 460 家上涨，连续冰点 1 天。历史双冰点次日上涨 53.6% 对基准 52.5%，差距不显著，不因「跌得多」就预期反弹。</li>
+<li>量价：成交额 20397 亿、量比 1.25×；TRIN 0.39 与 UV/DV 0.25 需合读——普跌日 TRIN&lt;1 只说明少数抗跌股放量，不等于买盘转强。</li>
+<li>结构：威科夫「Phase C：弹簧与测试（吸筹末段）」，SOS/BU 未确认；近三年 12 次同类信号 20 日结构兑现率仅 25.0%，方向胜率差值 bootstrap CI 跨 0，不把 Phase C 当买点。</li>
+<li>交易集中度：TMT 四大行业成交占比 46.6345%（7666.89 亿 / 两市 16440.4 亿）；历史样本仅 13 日，不足 20 日不输出历史分位，短线只把它当作当日横截面，不推断「拥挤趋势」。</li>
+<li>短线情绪两层：收盘广度看双冰点（连续两日 4000 家以上下跌），日内结构看涨停 37 家 / 跌停 57 家 / 炸板 27 家、最高 3 板、炸板率 42.19%；晋级率 11.36%。对冲压力看 IF 次月年化贴水 -10.73%，但当月临近到期会放大年化，两者都只作为条件描述，不作方向依据。</li>
+</ul>
+<div class="lbl">触发条件</div><ul>
+<li>修复条件：次日上涨家数回升至 &gt; 2500 且 UV/DV &gt; 1、成交额不再低于 MA20 的 0.9×</li>
+<li>转弱条件：继续 &gt; 4000 家下跌且 NH60/NL60 占比差继续扩大、TRIN 抬升</li>
+<li>结构确认：出现放量收盘站上区间上沿（SOS）并回踩不破（BU）才算升级</li>
+</ul>
+<div class="lbl">证伪场景</div><ul>
+<li>若出现「指数涨但 ADL 继续走低 / NH−NL 继续为负」，说明上涨由权重拉动，广度修复证伪</li>
+<li>已完成的严格因果检验显示双冰点（次日胜率 53.6% vs 基准 52.5%）与威科夫 Phase C（p=0.256）均不显著，任何据此的短线择时都缺乏统计支撑</li>
+</ul>
+</div>
+<div class="box"><h3>中长线 · 1~3 个月</h3><div class="st">立场：等待广度与结构同步确认</div>
+<div class="lbl">观察要点</div><ul>
+<li>ADL 单日 -4093、20 日 -18642，麦克莱伦 SUM 831、OSC 1.33；宽度与指数未明显背离</li>
+<li>NH250−NL250 = -162 家，创 250 日新低的个股显著多于创新高，中期广度尚未修复；等权全 A 当日 -3.91% 反映个股整体弱于权重。</li>
+<li>板块结构：金融行业、超大盘、央企50；但板块指数无日度历史，只能看当日横截面，「主线」需连续多日成交额占比与涨幅同时居前才算成立。</li>
+<li>ETF 日度申赎：核心宽基量比 1.37×（跌时宽基放量）只是量价背景；季度真实申赎为唯一可核验份额口径，日度份额为量价反推估计且只从入库首日起累积。交易所日度申赎份额无免费公开源，本工作台不做「国家队」买方归因，也不据成交额放量推断中长期资金托底。</li>
+<li>杠杆与估值结构：两融余额 2.2381 万亿（T+1）属同步指标，行业 PE 横截面中位数 27.06 倍、业绩预告预增 161 条 / 预减 16 条 只说明公告口径的盈利预期方向；两者都不构成中期择时信号。</li>
+<li>股债性价比：ERP 6.3665（偏便宜，全样本 78.4108% 分位），1250 日中枢 6.1974、σ 0.6083、±2σ 通道 [4.9808, 7.4141]，σ 偏离 0.2779；90 分位低估线对应沪深300 3758.7034 点（-6.1682%），当前 4005.79 点。</li>
+<li>ERP 历史条件收益（样本重叠，仅作描述）：20 日胜率 56.1051% / 平均 1.4368%；60 日胜率 58.4385% / 平均 5.1915%；120 日胜率 67.3502% / 平均 10.8355%；当前建议立场「略偏权益，但安全垫不厚」，维持均衡配置，等 ERP 进入 90 分位再加仓。</li>
+</ul>
+<div class="lbl">触发条件</div><ul>
+<li>中期转强：ADL 20 日变化转正 + NH250−NL250 连续 5 日收敛 + 麦克莱伦 SUM 上穿其 60 日均值</li>
+<li>结构升级：威科夫出现 SOS/BU，且伴随全市场放量（量比 &gt; 1.2×）而非缩量突破</li>
+<li>风格确认：等权全 A / 沪深300 相对强度连续走高，说明上涨有广度而非仅权重</li>
+<li>估值确认：ERP 上穿全样本 90 分位（6.8874）并进入连续区间，才把「略偏权益」升级为分批加仓；仅凭当日 78.4108% 分位不足以行动</li>
+<li>集中度确认：TMT 成交占比需连续多日与电子 / 通信 / 计算机 / 传媒同步抬升，且历史样本累积满 20 日后才给出分位判断</li>
+</ul>
+<div class="lbl">证伪场景</div><ul>
+<li>若成交额持续低于 MA60 且 NH−NL 长期为负，任何「底部结构」判读都应降级为区间震荡</li>
+<li>板块与 ETF 数据存在横截面选择偏差与代理口径，不能当作真实资金流或申赎数据</li>
+<li>ERP 证伪：若国债收益率下行推动 ERP 被动抬升，或盈利大幅下修使 PE 跳升，「股更便宜」的判断即不成立；ERP 高位可以长期更高位，不等于见底</li>
+<li>TMT 成交占比不是资金净流入；行业板块行情接口无逐笔主动买卖方向，用占比反推「资金抱团」属于口径误用</li>
+<li>本报告由固定规则自动生成，未做参数寻优；若未来调参以贴合历史曲线，即构成过拟合</li>
+</ul>
+</div>
+</div>
+<h2>三、长历史数据可得性清单（实测结论）</h2>
+<div class="hist-intro">长历史实测回补：行业 PE 中位数/四分位 265 日、涨停/连板/晋级率 265 日、外部环境 466 日；另有 3 项确认无免费历史源：ETF 日度份额估计 / 净申赎、TMT 交易拥挤度（成交占比）历史、炸板率 / 跌停家数历史。</div>
+<div class="hist">
+<div class="col ok"><div class="ch">已按日回补 · 现在就有历史</div>
+<div class="row"><b>横截面中位数 / 四分位</b> <span class="d">265 日</span><span class="s">东财 RPT_VALUEINDUSTRY_DET 行业估值报表（127 行业 PE-TTM）按日回补</span></div>
+<div class="row"><b>炸板率与晋级率（拆开看）</b> <span class="d">265 日</span><span class="s">晋级率 / 涨停 / 连板用同花顺涨停池 + 连板池按 date 回补；炸板率 / 跌停家数实测无历史源，仍只有当日快照</span></div>
+<div class="row"><b>外部环境逐日累积</b> <span class="d">466 日</span><span class="s">腾讯外盘指数日线（恒指 / 纳指 / 标普）+ 东财中债 10Y 按日回补</span></div>
+<div class="row"><b>ETF 日度量价（第 07 栏主视觉）</b> <span class="d">700 日</span><span class="s">腾讯 ETF 日线成交额 / 量比 / 方向代理 / 宽基分类堆积，真实日线</span></div>
+</div>
+<div class="col no"><div class="ch">确认拿不到历史 · 只有当日 / 逐日累积</div>
+<div class="row"><b>ETF 日度份额估计 / 净申赎</b><span class="s">交易所日度申赎份额无免费公开源。东财 f116 总市值只有当日快照、无历史接口；腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；RPT_FUND_ETFLIST 的 DEC_TOTALSHARE 只是当前快照。因此无法反推历史份额，只能从 2026-11-13 起逐日累积。</span><span class="s" style="color:#8f6110">替代：第 07 栏已改用真实可得的每日量价序列（32 只 ETF 逐日成交额、量比、方向代理、宽基分类堆积，约 690 日）作为日度主视觉；季度真实申赎保留为唯一可核验份额口径。</span></div>
+<div class="row"><b>TMT 交易拥挤度（成交占比）历史</b><span class="s">同口径历史需要东财 push2his 板块 K 线的 f57 每日成交额，且必须 11 个 TMT 二级行业板块全部有数据。2026-11-15 实测上游对板块代码随机限流：同一批 11 个代码每次仅 3~5 个返回，经 6 轮补齐仍无法凑齐。已验证可取板块的 f57 与当日 ulist.np/get f6 精确一致（消费电子 46623680731、通信设备 119824772329），说明口径本身一致、问题在历史覆盖不全；用部分板块加总会系统性低估占比，因此不发布残缺历史。</span><span class="s" style="color:#8f6110">替代：fetch_tmt.py 已实现 --backfill：11 个板块全齐、且回补出的当日占比与锁定 44.5443% 一致时自动补齐，并带同日一致性校验（不一致则拒绝发布）。当前状态为 partial，历史保持逐日累积。同花顺板块 K 线虽有 2007 年起成交额，但板块划分不同，不混用以免破坏锁定口径。</span></div>
+<div class="row"><b>炸板率 / 跌停家数历史</b><span class="s">东财涨停池、跌停池、炸板池的 date 参数实测失效（请求 20261112 仍返回 qdate=20261113）；同花顺只有涨停池与连板池的历史接口，无炸板 / 跌停历史池；逐股缓存 flow_state.json 只保留收盘价与成交量，没有最高价，无法自行判定「盘中触板但收盘未封」。</span><span class="s" style="color:#8f6110">替代：涨停家数、最高连板、连板家数、晋级率已用同花顺按日回补约 1 年；炸板率与跌停家数仍只有当日快照，图上历史段留空并标注，不插值、不伪造。</span></div>
+</div></div>
+<h2>四、生成机制与免责</h2><div class="note">
+<div>数据源：workbench.json、breadth.json、board_mom.json、indices.json、flow.json、wyckoff.json、wyckoff_backtest.json、erp.json（锁定）、tmt.json、extras.json、history.json（长历史回补）</div>
+<div style="color:#8f6110">注意：数据降级，各源截止日期 {&quot;workbench&quot;: &quot;20261204&quot;, &quot;flow&quot;: &quot;20261204&quot;, &quot;wyckoff&quot;: &quot;20261204&quot;, &quot;erp&quot;: &quot;20261204&quot;, &quot;tmt&quot;: &quot;20261203&quot;}</div>
+<ul>
+<li>本报告是数据汇总结构化描述，不是投资建议，不构成任何证券买卖依据。</li>
+<li>「净流入」「方向代理」「申赎结构」与「TMT 成交占比」均为量价代理；真实资金流需要逐笔成交方向数据。第 07 栏已撤销「国家队护盘」归因，ETF 季度申赎为真实季报、日度份额为量价反推估计，两者不可混用。</li>
+<li>新增 6 栏的公开源均为盘后 T / T+1 可得，不是盘中实时；两融 T+1、中金所行情收盘后公布、外盘为各自最近收盘，跨时区不同步。</li>
+<li>中金所 XML 无隐含波动率字段，真实 IV / IV skew 未接入；会员净多空只是前 20 席位排名口径，不是全市场净头寸；当月合约临近到期会放大年化贴水，需以次月口径为主。</li>
+<li>短线情绪已分源回补：涨停 / 连板 / 晋级率用同花顺按日回补 250 日，与当日东财涨跌停池是两套口径、家数不混算；炸板率 / 跌停家数因东财三池 date 参数失效、同花顺无对应历史池、逐股缓存无最高价，实测无法回补，只有当日快照，不伪造、不插值。</li>
+<li>行业 PE 当日为 219 个东财二级行业板块 f9 横截面；中位数 / 四分位趋势用东财 RPT_VALUEINDUSTRY_DET 报表（127 行业）按日回补 250 日，两套口径样本数不同，趋势图只用于看方向，不与 KPI 数字直接比较。业绩预告是公告口径代理，不是分析师一致预期修正。</li>
+<li>板块快照为当日横截面、股票池为当前全 A 名单，存在选择与幸存者偏差。</li>
+<li>报告不回填历史日期：用当日板块快照反推过去会产生未来函数。</li>
+<li>第 12 栏 ERP 的全部数字来自 erp.json 锁定快照（fetch_erp.py 一次性计算），复盘只读、不重算、不改口径、不做四舍五入；日频 PE 由月末官方锚点重构，条件概率样本重叠且未做显著性检验，ERP 对短期指数方向无稳定预测力。</li>
+<li>第 12 栏为工作台独立实现，与既有「每周股债利差(ERP)区间与操作建议」周报的主读数同源同公式，但历史条件概率 / 区间事件 / 建议措辞的定义不同，两者胜率与区间进度不可直接比较，也不互相覆盖。</li>
+<li>TMT 成交占比同口径历史需东财 push2his 11 个二级行业板块 K 线的每日成交额；实测仅 4 个可取、7 个经 6 轮补齐仍为空，用残缺板块加总会严重低估占比，因此不发布残缺历史，仍只保留当日锁定读数与逐日累积，样本不足 20 日不出分位。</li>
+<li>长历史实测回补：行业 PE 中位数/四分位 265 日、涨停/连板/晋级率 265 日、外部环境 466 日；另有 3 项确认无免费历史源：ETF 日度份额估计 / 净申赎、TMT 交易拥挤度（成交占比）历史、炸板率 / 跌停家数历史。</li>
+<li>所有阈值与判读规则为预设固定值，未做参数寻优；建议只给条件与证伪场景。</li>
+</ul></div>
+<div class="foot">本文件由 build_review.py / build_review_page.py 自动生成，可离线打开 / 打印。局域网在线版：<a href="<NAS_HOST>/review-latest.html">最新一篇</a> · <a href="<NAS_HOST>/#review">工作台第 19 栏</a></div>
+</div><script id="edson-theme-runtime">
+(function(){
+  var KEY = "edson-theme";
+  function current(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "paper";
+  }
+  function paint(){
+    var t = current();
+    var nodes = document.querySelectorAll(".theme-switch button");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute("aria-pressed", nodes[i].getAttribute("data-theme") === t ? "true" : "false");
+    }
+  }
+  function apply(t, persist){
+    if (t !== "dark" && t !== "paper") t = "paper";
+    document.documentElement.setAttribute("data-theme", t);
+    if (persist) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+    paint();
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      try {
+        var doc = frames[i].contentDocument;
+        if (!doc) continue;
+        doc.documentElement.setAttribute("data-theme", t);
+        frames[i].contentWindow.dispatchEvent(new Event("edson-theme"));
+      } catch (e) {}
+    }
+    document.dispatchEvent(new Event("edson-theme"));
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest(".theme-switch button") : null;
+    if (!b) return;
+    apply(b.getAttribute("data-theme"), true);
+  });
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY && (e.newValue === "dark" || e.newValue === "paper")) apply(e.newValue, false);
+  });
+  paint();
+})();
+</script>
+</body></html>
