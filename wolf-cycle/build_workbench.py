@@ -16,7 +16,7 @@ TPL = os.path.join(HERE, "template_workbench.html")
 MODULES = ["wb_core.js", "wb_extras.js", "wb_rotate.js", "wb_volume.js", "wb_etf.js",
            "wb_daily.js", "wb_wyckoff.js", "wb_flow.js", "wb_ai_reports.js", "wb_review.js", "wb_erp.js",
            "wb_sth.js", "wb_mom.js", "wb_derivatives.js", "wb_leverage.js", "wb_sentiment.js", "wb_vix.js",
-           "wb_valuation.js", "wb_events.js", "wb_cross.js"]
+           "wb_valuation.js", "wb_events.js", "wb_cross.js", "wb_share.js"]
 
 
 def load(p):
@@ -74,9 +74,11 @@ def main():
     js = prefix + "\n".join("/* ==== %s ==== */\n%s" %
                             (m, load(os.path.join(HERE, m))) for m in MODULES)
     # 初始化兜底：rAF 在部分 headless / 后台标签场景会被节流，
-    # 400ms 后对当前栏目再绘一次，保证直接以 #erp / #flow 等深链打开时不会留空白。
-    js += ("\nconst _v0=(location.hash||'').slice(1);\nswitchView(HEAD[_v0]?_v0:'wave');\n"
-           "setTimeout(()=>{const _v=location.hash.slice(1);if(MODS[_v])MODS[_v].draw();},400);\n")
+    # 400ms 后对当前栏目再绘一次，保证直接以 #erp / #ai_reports/<id> 等深链打开时不会留空白。
+    js += ("\nconst _hp=(location.hash||'').slice(1).split('/');\n"
+           "const _v0=_hp[0], _sub0=_hp[1]?decodeURIComponent(_hp[1]):'';\n"
+           "switchView(HEAD[_v0]?_v0:'wave', _sub0);\n"
+           "setTimeout(()=>{const _v=_curViewKey();if(MODS[_v])MODS[_v].draw();},400);\n")
     with open(os.path.join(HERE, "workbench.js"), "w", encoding="utf-8") as f:
         f.write("const PAGE_B64={wave:'',breadth:''};\n" + js)
 

@@ -5,7 +5,10 @@
 (function(){
 const R = JSON.parse(document.getElementById('REVIEWS').textContent);
 const LIST = R.reviews || [];
-let sel = 0;
+const _initHashRev = (location.hash||'').startsWith('#review/') ? decodeURIComponent(location.hash.slice('#review/'.length)) : '';
+const _wantDate = window.EDSON_REVIEW_DATE || _initHashRev;
+const _wantIdx = _wantDate ? LIST.findIndex(x=>x.date===_wantDate) : -1;
+let sel = _wantIdx >= 0 ? _wantIdx : 0;
 
 function spark(arr){
   if(!arr || arr.length < 2) return '';
@@ -135,7 +138,11 @@ function renderCaveat(){
 function draw(){renderList();renderDetail();}
 function init(){
   renderCaveat();
-  MODS.review={draw};
+  MODS.review={
+    draw,
+    current: () => LIST[sel] || LIST[0] || null,
+    selectDate: d => { const i = LIST.findIndex(x=>x.date===d); if(i>=0){ sel=i; draw(); } },
+  };
   draw();
 }
 init();

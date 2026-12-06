@@ -6,7 +6,9 @@
 const elData = document.getElementById('AI_REPORTS');
 const DB = elData ? JSON.parse(elData.textContent) : {meta:{}, reports:[]};
 const ALL = DB.reports || [];
-let selId = ALL.length ? ALL[0].id : null;
+const _initHashRep = (location.hash||'').startsWith('#ai_reports/') ? decodeURIComponent(location.hash.slice('#ai_reports/'.length)) : '';
+const _wantId = window.EDSON_REPORT_ID || _initHashRep;
+let selId = (_wantId && ALL.some(r=>r.id===_wantId)) ? _wantId : (ALL.length ? ALL[0].id : null);
 let query = '';
 
 function safeHref(u){
@@ -148,6 +150,7 @@ function renderDetail(){
   if(su){
     h += '<a class="ar-ext" href="'+esc(su)+'" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>';
   }
+  h += '<button type="button" class="sh-inline-btn" onclick="window.EDSON_SHARE&&window.EDSON_SHARE.open()">↗ 分享本文</button>';
   h += '</div></header>';
 
   if(leadBlocks.length){
@@ -214,7 +217,11 @@ function init(){
     document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLightbox(); });
   }
   renderCaveat();
-  MODS.ai_reports = {draw};
+  MODS.ai_reports = {
+    draw,
+    current: () => ALL.find(x=>x.id===selId) || ALL[0] || null,
+    select: id => { if(ALL.some(x=>x.id===id)){ selId = id; draw(); } },
+  };
   draw();
 }
 init();

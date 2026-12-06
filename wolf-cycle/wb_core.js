@@ -316,7 +316,7 @@ const NAV_DISPLAY=(function(){
           '<span class="txt"><span class="nm">'+esc(m.nm)+'</span>'+
           '<span class="sb">'+esc(m.sb)+'</span></span></button>';
   });
-  $('#NAV').innerHTML=html;
+  if($('#NAV')) $('#NAV').innerHTML=html;
 })();
 VIEW_ORDER_ALL.forEach(v=>{if(HEAD[v])HEAD[v][0]='VIEW '+VIEW_NO(v);});
 if(HEAD.review) HEAD.review[2]=HEAD.review[2].map(t=>t.replace('九栏数据同源',DATA_VIEW_COUNT+'栏数据同源'));
@@ -331,17 +331,27 @@ function b64Html(s){
   return new TextDecoder('utf-8').decode(u);
 }
 const frameLoaded={};
-function switchView(v){
+function _curViewKey(){
+  if(window.EDSON_SHARE_VIEW) return window.EDSON_SHARE_VIEW;
+  const raw=(location.hash||'').slice(1).split('/')[0];
+  return HEAD[raw]?raw:'wave';
+}
+function switchView(v, sub){
   $$('#NAV button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $$('.view').forEach(s=>s.classList.toggle('active',s.id==='V_'+v));
   const h=HEAD[v];
-  $('#HD_EYEBROW').textContent=h[0]; $('#HD_TITLE').textContent=h[1];
+  if(h && $('#HD_EYEBROW')) $('#HD_EYEBROW').textContent=h[0];
+  if(h && $('#HD_TITLE')) $('#HD_TITLE').textContent=h[1];
   if(v==='wave'||v==='breadth'){
-    if(!frameLoaded[v]){ $('#FRAME_'+v).srcdoc=b64Html(PAGE_B64[v]); frameLoaded[v]=1; }
+    if(!frameLoaded[v] && $('#FRAME_'+v)){ $('#FRAME_'+v).srcdoc=b64Html(PAGE_B64[v]); frameLoaded[v]=1; }
   }else if(MODS[v]){
-    requestAnimationFrame(()=>MODS[v].draw());
+    if(v==='ai_reports' && sub && MODS.ai_reports.select) MODS.ai_reports.select(sub);
+    else if(v==='review' && sub && MODS.review.selectDate) MODS.review.selectDate(sub);
+    else requestAnimationFrame(()=>MODS[v].draw());
   }
-  location.hash=v;
+  if(!window.EDSON_STANDALONE){
+    location.hash=sub ? (v+'/'+encodeURIComponent(sub)) : v;
+  }
 }
 $$('#NAV button').forEach(b=>{
   b.title=(HEAD[b.dataset.v]||['',''])[1];
@@ -353,26 +363,26 @@ const SIDE=$('.side'),CB=$('#collapseBtn');
 let collapsed=false;
 try{collapsed=localStorage.getItem('wb_side_collapsed')==='1';}catch(e){}
 function applyCollapse(redraw){
+  if(!SIDE||!CB) return;
   SIDE.classList.toggle('collapsed',collapsed);
   CB.textContent=collapsed?'»':'«';
   CB.title=collapsed?'展开菜单':'收起菜单';
   try{localStorage.setItem('wb_side_collapsed',collapsed?'1':'0');}catch(e){}
   if(redraw) setTimeout(()=>{
-    const v=location.hash.slice(1);
+    const v=_curViewKey();
     if(MODS[v]) MODS[v].draw();
   },240);
 }
-CB.addEventListener('click',()=>{collapsed=!collapsed;applyCollapse(true);});
-applyCollapse(false);
+if(CB){ CB.addEventListener('click',()=>{collapsed=!collapsed;applyCollapse(true);}); applyCollapse(false); }
 
-$('#ASOF').textContent=dateFmt(D.asof);
-$('#HD_DATE').textContent='数据截止 '+dateFmt(D.asof);
+if($('#ASOF')) $('#ASOF').textContent=dateFmt(D.asof);
+if($('#HD_DATE')) $('#HD_DATE').textContent='数据截止 '+dateFmt(D.asof);
 let rz;
 window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
-  const v=location.hash.slice(1); if(MODS[v]) MODS[v].draw();
+  const v=_curViewKey(); if(MODS[v]) MODS[v].draw();
 },180);});
 document.addEventListener('edson-theme',()=>{
   syncTheme();
-  const v=(location.hash||'#wave').slice(1);
+  const v=_curViewKey();
   if(MODS[v]) MODS[v].draw();
 });

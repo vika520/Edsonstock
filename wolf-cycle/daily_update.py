@@ -597,8 +597,8 @@ def generate_review(asof):
 
 
 def build():
-    """按依赖顺序重建：先两个内嵌页，再工作台（工作台内嵌前两者的 base64 + 多周期数据）。"""
-    for script in ["build_html.py", "build_breadth.py", "build_workbench.py"]:
+    """按依赖顺序重建：先两个内嵌页，再工作台，最后各栏目独立分享 HTML 与 share/meta.json。"""
+    for script in ["build_html.py", "build_breadth.py", "build_workbench.py", "build_share_pages.py"]:
         r = subprocess.run([PY, os.path.join(HERE, script)], cwd=HERE,
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
@@ -810,7 +810,11 @@ def deploy():
     if _is_local_nas():
         for n in names:
             _copy_atomic(os.path.join(DEPLOY, n), os.path.join(NAS_HTML, n))
-        for sub, label in (("fonts", "主题字体目录 fonts/"), ("ai-reports", "AI 研报配图目录 ai-reports/")):
+        for sub, label in (
+            ("fonts", "主题字体目录 fonts/"),
+            ("ai-reports", "AI 研报配图目录 ai-reports/"),
+            ("share", "独立分享页面目录 share/"),
+        ):
             src_dir = os.path.join(ROOT, sub)
             if os.path.isdir(src_dir):
                 dst_dir = os.path.join(NAS_HTML, sub)
@@ -854,10 +858,18 @@ def deploy():
         if ra.returncode != 0:
             raise RuntimeError("AI 研报配图目录同步失败:\n%s\n%s" % (ra.stdout, ra.stderr))
         log("已同步 AI 研报配图目录 ai-reports/")
+    sh_src = os.path.join(ROOT, "share")
+    if os.path.isdir(sh_src):
+        rs = subprocess.run(["scp", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                             sh_src, "%s:%s/" % (NAS, NAS_HTML)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if rs.returncode != 0:
+            raise RuntimeError("独立分享页面目录同步失败:\n%s\n%s" % (rs.stdout, rs.stderr))
+        log("已同步独立分享页面目录 share/")
     # Windows scp -r 在 Linux 端常将新建目录权限设为 0700，导致容器内 nginx 无法遍历返回 404/403
     subprocess.run(
         ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", NAS,
-         "chmod -R a+rX %s/fonts %s/ai-reports 2>/dev/null || true" % (NAS_HTML, NAS_HTML)],
+         "chmod -R a+rX %s/fonts %s/ai-reports %s/share 2>/dev/null || true" % (NAS_HTML, NAS_HTML, NAS_HTML)],
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     log("已同步 %d 个文件到 %s:%s" % (len(names), NAS, NAS_HTML))
     # 远端校验
@@ -878,10 +890,10 @@ def sync_project():
                "wb_etf.js", "wb_daily.js", "wb_wyckoff.js", "wb_flow.js",
                "wb_ai_reports.js", "wb_review.js", "wb_erp.js", "wb_sth.js", "wb_mom.js", "wb_vix.js",
                "wb_derivatives.js", "wb_leverage.js", "wb_sentiment.js",
-               "wb_valuation.js", "wb_events.js", "wb_cross.js", "chart.js",
+               "wb_valuation.js", "wb_events.js", "wb_cross.js", "wb_share.js", "chart.js",
                "template_workbench.html", "template.html", "template_breadth.html",
                "views.json", "import_ai_report.py",
-               "build_workbench.py", "build_html.py", "build_breadth.py", "build_review.py",
+               "build_workbench.py", "build_share_pages.py", "build_html.py", "build_breadth.py", "build_review.py",
                "build_review_page.py", "build_wyckoff_backtest_report.py", "brand.py",
                "fetch_wyckoff.py", "fetch_flow.py", "fetch_extras.py",
                "fetch_erp.py", "fetch_tmt.py", "fetch_vix.py", "fetch_sth.py", "fetch_mom.py", "erp_q90_study.py", "build_erp_q90_report.py",

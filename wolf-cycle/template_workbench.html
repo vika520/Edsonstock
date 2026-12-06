@@ -324,6 +324,106 @@ tbody tr.click{cursor:pointer}
 #AR_LB.open{display:flex}
 #AR_LB img{max-width:95vw;max-height:86vh;border-radius:6px;box-shadow:0 16px 48px rgba(0,0,0,.55);background:#fff}
 #AR_LB .ar-lb-cap{margin-top:12px;font-size:12px;color:#e6edf5;opacity:.85}
+/* ---- 分享按钮与统一分享弹窗 ---- */
+.share-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:4px;cursor:pointer;
+  font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.04em;white-space:nowrap;
+  color:var(--navy-deep);background:var(--gold);border:1px solid var(--gold);
+  transition:filter .16s ease,transform .16s ease}
+.share-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.sh-inline-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:4px;cursor:pointer;
+  font-family:var(--font-body);font-size:11.5px;font-weight:600;white-space:nowrap;
+  color:var(--navy);background:color-mix(in srgb,var(--gold) 22%,var(--card));
+  border:1px solid color-mix(in srgb,var(--gold) 65%,var(--hairline));transition:background .15s ease}
+.sh-inline-btn:hover{background:color-mix(in srgb,var(--gold) 36%,var(--card))}
+html[data-theme="dark"] .sh-inline-btn{color:var(--gold-on-navy)}
+#SH_MODAL{
+  position:fixed;inset:0;z-index:160;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(8,18,34,.72);backdrop-filter:blur(4px)}
+#SH_MODAL.open{display:flex}
+.sh-card{
+  width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);color:var(--ink);border:1px solid var(--hairline);border-radius:10px;
+  box-shadow:0 24px 64px rgba(4,12,24,.45)}
+.sh-hd{
+  display:flex;align-items:flex-start;gap:12px;padding:16px 20px 14px;
+  background:var(--chrome);color:var(--paper);border-bottom:2px solid var(--gold)}
+.sh-hd .sh-ey{font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--gold-on-navy)}
+.sh-hd h3{margin:4px 0 2px;font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--paper);line-height:1.35}
+.sh-hd .sh-sub{font-size:11.5px;color:color-mix(in srgb,var(--paper) 75%,var(--navy))}
+.sh-x{
+  margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:6px;cursor:pointer;
+  background:transparent;border:1px solid color-mix(in srgb,var(--paper) 28%,transparent);
+  color:var(--paper);font-size:16px;line-height:1}
+.sh-x:hover{border-color:var(--gold);color:var(--gold-on-navy)}
+.sh-bd{padding:16px 20px 18px;overflow:auto;flex:1}
+.sh-kpis{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sh-chip{
+  display:inline-flex;align-items:baseline;gap:6px;padding:4px 9px;border-radius:4px;
+  background:var(--surface);border:1px solid var(--hairline);font-size:11.5px}
+.sh-chip i{font-style:normal;color:var(--muted)}
+.sh-chip b{font-family:var(--font-num);color:var(--ink);font-weight:700}
+.sh-tabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;
+  padding:4px;background:var(--surface);border:1px solid var(--hairline);border-radius:6px}
+.sh-tabs button{
+  padding:8px 10px;border:0;border-radius:4px;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}
+.sh-tabs button.on{background:var(--navy);color:var(--paper)}
+.sh-pane{display:none}
+.sh-pane.on{display:block}
+.sh-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px}
+.sh-urlrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sh-urlrow input{flex:1;min-width:200px;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:7px 10px}
+.sh-note{
+  width:100%;min-height:60px;resize:vertical;padding:8px 10px;border-radius:4px;
+  background:var(--surface);border:1px solid var(--hairline);color:var(--ink);
+  font-family:inherit;font-size:12.5px;line-height:1.6;outline:none}
+.sh-note:focus{border-color:var(--link)}
+.sh-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;
+  border-radius:5px;border:1px solid var(--hairline);background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sh-btn:hover{border-color:var(--link);color:var(--link)}
+.sh-btn.pri{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.sh-btn.pri:hover{filter:brightness(1.12);color:var(--paper)}
+.sh-btn.gold{background:var(--gold);color:var(--navy-deep);border-color:var(--gold)}
+.sh-btn.gold:hover{filter:brightness(1.06);color:var(--navy-deep)}
+.sh-plats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media(max-width:600px){.sh-plats{grid-template-columns:repeat(3,1fr)}}
+.sh-plats button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:10px 6px;border-radius:6px;border:1px solid var(--hairline);background:var(--surface);
+  color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:border-color .15s ease,transform .15s ease}
+.sh-plats button:hover{border-color:var(--gold);transform:translateY(-1px)}
+.sh-plats button .ic{font-size:17px;line-height:1}
+.sh-plats button .sp{font-size:10px;font-weight:400;color:var(--muted)}
+.sh-qr{
+  display:none;align-items:center;gap:16px;margin-top:12px;padding:12px 14px;border-radius:6px;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--hairline))}
+.sh-qr.open{display:flex}
+.sh-qr canvas{display:block;background:#fff;padding:6px;border-radius:6px;border:1px solid var(--hairline);flex:0 0 auto}
+.sh-qr .qt{font-size:12.5px;line-height:1.7;color:var(--ink)}
+.sh-qr .qt b{color:var(--gold-on-light)}
+.sh-html-box{
+  padding:14px 16px;border-radius:6px;background:var(--surface);border:1px solid var(--hairline);
+  font-size:12.5px;line-height:1.75;color:var(--muted);margin-bottom:12px}
+.sh-html-box b{color:var(--ink)}
+.sh-actrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sh-poster-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sh-poster-pre{
+  max-height:420px;overflow:auto;padding:10px;border-radius:6px;background:var(--surface);
+  border:1px solid var(--hairline);text-align:center}
+.sh-poster-pre img{max-width:100%;width:min(420px,100%);height:auto;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sh-ft{
+  padding:10px 20px;border-top:1px solid var(--hairline);background:var(--surface);
+  font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#SH_TOAST{
+  position:fixed;left:50%;bottom:26px;z-index:220;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  padding:9px 16px;border-radius:6px;background:var(--navy-deep);color:#F4F1EA;border:1px solid var(--gold);
+  font-size:12.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.35);transition:opacity .2s ease,transform .2s ease}
+#SH_TOAST.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){
   .mhead{padding:16px 16px 14px;min-height:0;flex-wrap:wrap}
   .mhead h1{font-size:1.6rem}
@@ -389,6 +489,7 @@ tbody tr.click{cursor:pointer}
       <button type="button" data-theme="paper">军蓝</button>
       <button type="button" data-theme="dark">暗黑</button>
     </div>
+    <button type="button" class="share-btn" id="SHARE_BTN" title="分享当前栏目独立 HTML、链接与社交海报">↗ 分享本栏</button>
     <a class="daban-link" href="https://vip.edson.hk" target="_blank" rel="noopener noreferrer" title="打开 EdsonStock 超短版">EdsonStock 超短版 <span class="dl-ar">↗</span></a>
     <div class="badge" id="HD_DATE">—</div>
   </div>
@@ -843,7 +944,8 @@ tbody tr.click{cursor:pointer}
         </div>
         <div class="card">
           <div class="card-h"><span class="t">研报全文</span><span class="spacer"></span>
-            <span class="d" id="ar-meta">—</span></div>
+            <span class="d" id="ar-meta">—</span>
+            <button type="button" class="sh-inline-btn" onclick="window.EDSON_SHARE&&window.EDSON_SHARE.open()">↗ 分享本文</button></div>
           <div class="card-b" id="ar-detail"></div>
         </div>
       </div>
@@ -869,7 +971,8 @@ tbody tr.click{cursor:pointer}
         </div>
         <div class="card">
           <div class="card-h"><span class="t">复盘正文</span><span class="spacer"></span>
-            <span class="d" id="rv-meta">—</span></div>
+            <span class="d" id="rv-meta">—</span>
+            <button type="button" class="sh-inline-btn" onclick="window.EDSON_SHARE&&window.EDSON_SHARE.open()">↗ 分享本文</button></div>
           <div class="card-b" id="rv-detail"></div>
         </div>
       </div>
@@ -1298,6 +1401,93 @@ tbody tr.click{cursor:pointer}
 
 <div id="TIP"></div>
 <div id="AR_LB" role="dialog" aria-label="图表大图预览"><img src="" alt=""><div class="ar-lb-cap"></div></div>
+<div id="SH_MODAL" role="dialog" aria-modal="true" aria-label="分享本栏 HTML 与社交卡片">
+  <div class="sh-card">
+    <div class="sh-hd">
+      <div style="min-width:0">
+        <div class="sh-ey">EDSONSTOCK · SHARE STUDIO</div>
+        <h3 id="SH_TITLE">分享当前栏目</h3>
+        <div class="sh-sub" id="SH_SUB">—</div>
+      </div>
+      <button type="button" class="sh-x" id="SH_CLOSE" aria-label="关闭分享窗口">×</button>
+    </div>
+    <div class="sh-bd">
+      <div class="sh-kpis" id="SH_KPIS"></div>
+      <div class="sh-tabs" id="SH_TABS">
+        <button type="button" class="on" data-t="link">🔗 独立页 &amp; 社交平台</button>
+        <button type="button" data-t="html">📄 离线 HTML 快照</button>
+        <button type="button" data-t="poster">🖼️ 高清海报卡片</button>
+      </div>
+
+      <div class="sh-pane on" data-p="link">
+        <div class="sh-lbl">独立轻量化 HTML 链接（含 Open Graph 预览元数据）</div>
+        <div class="sh-urlrow">
+          <input type="text" id="SH_URL" readonly>
+          <button type="button" class="sh-btn pri" id="SH_COPY_URL">复制链接</button>
+          <button type="button" class="sh-btn" id="SH_COPY_ALL">复制摘要+链接</button>
+          <button type="button" class="sh-btn" id="SH_OPEN_PAGE">打开独立页 ↗</button>
+        </div>
+        <div class="sh-lbl">分享附言（自动提炼本栏核心数据，可自由编辑）</div>
+        <textarea class="sh-note" id="SH_NOTE" rows="2"></textarea>
+        <div class="sh-lbl">一键分享到主流社交与协作平台</div>
+        <div class="sh-plats" id="SH_PLATFORMS">
+          <button type="button" data-k="wechat"><span class="ic">💬</span><span>微信好友</span><span class="sp">扫码 / 摘要</span></button>
+          <button type="button" data-k="moments"><span class="ic">⭕</span><span>朋友圈</span><span class="sp">高清长图</span></button>
+          <button type="button" data-k="xhs"><span class="ic">📕</span><span>小红书</span><span class="sp">3:4 卡片+文案</span></button>
+          <button type="button" data-k="weibo"><span class="ic">🔴</span><span>微博</span><span class="sp">直达发博</span></button>
+          <button type="button" data-k="x"><span class="ic">𝕏</span><span>X / Twitter</span><span class="sp">附带标签</span></button>
+          <button type="button" data-k="telegram"><span class="ic">✈️</span><span>Telegram</span><span class="sp">频道 / 群聊</span></button>
+          <button type="button" data-k="qq"><span class="ic">🐧</span><span>QQ 好友</span><span class="sp">图文卡片</span></button>
+          <button type="button" data-k="qzone"><span class="ic">⭐</span><span>QQ 空间</span><span class="sp">一键转发</span></button>
+          <button type="button" data-k="feishu"><span class="ic">🪶</span><span>飞书/钉钉/企微</span><span class="sp">投研群摘要</span></button>
+          <button type="button" data-k="linkedin"><span class="ic">💼</span><span>LinkedIn</span><span class="sp">专业动态</span></button>
+          <button type="button" data-k="reddit"><span class="ic">👽</span><span>Reddit</span><span class="sp">社区发帖</span></button>
+          <button type="button" data-k="native"><span class="ic">📤</span><span>系统分享</span><span class="sp">手机原生</span></button>
+        </div>
+        <div class="sh-qr" id="SH_QR_BOX">
+          <canvas id="SH_QR_CV" width="172" height="172"></canvas>
+          <div class="qt">
+            <b>微信扫一扫 · 直接打开本栏独立 HTML</b><br>
+            扫码后即可在微信内顺畅阅读、点击右上角「···」转发给好友、群聊或收藏。<br>
+            <span style="color:var(--muted);font-size:11.5px">默认域名：https://edson.hk · 每日盘后自动同步最新数据</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh-pane" data-p="html">
+        <div class="sh-html-box">
+          <b>所见即所得 · 离线单文件 HTML 快照</b><br>
+          将当前栏目的<b>实时画面、所选周期/筛选状态、所有图表（冻结为高清 PNG）、数据表格、正文与配图（自动内嵌）</b>打包为单个独立 <code>.html</code> 文件。接收方无需联网、无需登录，双击即可在浏览器、微信文件、飞书/钉钉或邮件中完整打开阅读，并自动附带 EdsonStock 品牌落款与在线交互原址。
+        </div>
+        <div class="sh-actrow">
+          <button type="button" class="sh-btn gold" id="SH_DL_HTML">⬇ 下载离线 HTML 文件</button>
+          <button type="button" class="sh-btn pri" id="SH_SHARE_HTML">↗ 系统分享 HTML 文件</button>
+          <button type="button" class="sh-btn" id="SH_COPY_HTML">📋 复制完整 HTML 源码</button>
+        </div>
+      </div>
+
+      <div class="sh-pane" data-p="poster">
+        <div class="sh-poster-bar">
+          <div class="seg" id="SH_PMODE">
+            <button type="button" class="on" data-m="card">朋友圈长图 (1080w)</button>
+            <button type="button" data-m="xhs">小红书竖版 (3:4)</button>
+          </div>
+          <div class="sh-actrow" style="margin-top:0">
+            <button type="button" class="sh-btn gold" id="SH_DL_PNG">⬇ 保存高清 PNG</button>
+            <button type="button" class="sh-btn pri" id="SH_SHARE_PNG">↗ 系统分享图片</button>
+            <button type="button" class="sh-btn" id="SH_COPY_XHS">📋 复制小红书正文</button>
+          </div>
+        </div>
+        <div class="sh-poster-pre" id="SH_POSTER_PRE"></div>
+      </div>
+    </div>
+    <div class="sh-ft">
+      <span>EdsonStock 你的股市趋势判断专家 · edson.hk · 作者微信 edsonzj</span>
+      <span>仅供参考与研究复盘，不构成投资建议</span>
+    </div>
+  </div>
+</div>
+<div id="SH_TOAST" role="status" aria-live="polite"></div>
 <script id="DATA" type="application/json">__DATA__</script>
 <script id="WYCK" type="application/json">__WYCK__</script>
 <script id="FLOW" type="application/json">__FLOW__</script>
