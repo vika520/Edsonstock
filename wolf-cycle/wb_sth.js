@@ -50,11 +50,18 @@ function pctLabel(z){
 }
 function ztone(z){
   if(z==null) return C.dim;
-  if(z>=2) return C.down;
+  if(z>=2) return C.up;
   if(z>=1) return C.accent;
   if(z<=-2) return C.blue;
   if(z<=-1) return '#4b9fea';
   return C.dim;
+}
+function zcls(z){
+  if(z==null) return '';
+  if(z>=1) return 'up';
+  if(z>=0.5) return 'amber';
+  if(z<=-1) return 'blue';
+  return '';
 }
 function dec(){
   const t=T(), s=SNAP[CUR]||{};
@@ -65,9 +72,9 @@ function dec(){
   let level='STH 成本：中性', tone=C.dim;
   if(z!=null){
     // 档位与 pctLabel/ztone 完全同口径：±0.5 为中性界
-    if(z>=2){level='极端过热：价格远高于短持成本（≥+2σ）';tone=C.down;}
+    if(z>=2){level='极端过热：价格远高于短持成本（≥+2σ）';tone=C.up;}
     else if(z<=-2){level='极端冷却：价格深贴/跌破短持成本（≤−2σ）';tone=C.blue;}
-    else if(z>=1){level='过热：脱离成本上方（+1σ 以上）';tone=C.down;}
+    else if(z>=1){level='过热：脱离成本上方（+1σ 以上）';tone=C.up;}
     else if(z>=0.5){level='偏热：成本上方（+0.5σ）';tone=C.accent;}
     else if(z<=-1){level='冷却：跌破成本（−1σ 以下）';tone='#4b9fea';}
     else if(z<=-0.5){level='偏冷：价格跌破短持成本（−0.5σ）';tone='#4b9fea';}
@@ -93,15 +100,19 @@ function kpi(){
   const s=SNAP[CUR]||{}, t=T();
   const i=t.dates.length-1;
   const sth=t.sth||{};
+  const c250=(t.ch&&t.ch['250'])||{};
+  const p2=c250.p2?c250.p2[i]:null, m2=c250.m2?c250.m2[i]:null;
+  const loRail=(s.sth80!=null&&p2!=null)?(s.sth80+p2):null;
+  const hiRail=(s.sth80!=null&&m2!=null)?(s.sth80+m2):null;
   XKPI('SX_KPI',[
     ['收盘',xf(s.close,2),''],
     ['STH80 成本',xf(s.sth80,2),'N=80 交易日'],
     ['价差',xf(s.spread,2),'收盘 − STH80'],
-    ['z 值',xf(s.z,2)+'σ',pctLabel(s.z),ztone(s.z)],
+    ['z 值',xf(s.z,2)+'σ',pctLabel(s.z),zcls(s.z)],
     ['N=60 成本',xf((sth['60']||[])[i],2),'短周期对照'],
     ['N=100 成本',xf((sth['100']||[])[i],2),'长周期对照'],
-    ['−2σ 轨',xf((t.ch&&t.ch['250']?t.ch['250']['p2'][i]:null),2),'250日窗'],
-    ['+2σ 轨',xf((t.ch&&t.ch['250']?t.ch['250']['m2'][i]:null),2),'250日窗']
+    ['−2σ 价格轨',xf(loRail,2),'STH80 + 250日下轨'],
+    ['+2σ 价格轨',xf(hiRail,2),'STH80 + 250日上轨']
   ]);
 }
 function drawMain(){
@@ -123,14 +134,14 @@ function drawMain(){
     const z=zAll[j];
     const cold = z!=null && z<=-2, hot = z!=null && z>=2;
     if(cold&&!prevC) markers.push({date:allDates[j], label:'▼冷', color:C.blue});
-    if(hot&&!prevH) markers.push({date:allDates[j], label:'▲热', color:C.down});
+    if(hot&&!prevH) markers.push({date:allDates[j], label:'▲热', color:C.up});
     prevC=cold; prevH=hot;
   }
   XTS('sx-main',d,[
     {name:'收盘',data:winSlice(t.close||[]),color:C.white,width:1.6},
     {name:'STH80 成本',data:cost,color:C.accent,width:1.8},
-    {name:'上轨 +2σ',data:rail('m2'),color:C.down,dash:[4,4]},
-    {name:'+1σ',data:rail('m1'),color:C.down,dash:[2,4]},
+    {name:'上轨 +2σ',data:rail('m2'),color:C.up,dash:[4,4]},
+    {name:'+1σ',data:rail('m1'),color:C.up,dash:[2,4]},
     {name:'−1σ',data:rail('p1'),color:C.blue,dash:[2,4]},
     {name:'下轨 −2σ',data:rail('p2'),color:C.blue,dash:[4,4]}
   ],{fmt:f2,fmt2:f2,pad:{l:56,r:20,t:24,b:24},markers,_sxgeo:true});
@@ -153,7 +164,7 @@ function drawZ(){
   const z=m2.map((m,j)=> (m!=null&&s2[j]&&sp[j]!=null) ? (sp[j]-m)/s2[j] : null);
   XTS('sx-z',d,[
     {name:'价差 z 值',data:z,color:C.accent,type:'bar'},
-    {name:'+2σ',data:z.map(()=>2),color:C.down,dash:[4,4]},
+    {name:'+2σ',data:z.map(()=>2),color:C.up,dash:[4,4]},
     {name:'−2σ',data:z.map(()=>-2),color:C.blue,dash:[4,4]}
   ],{zero:true,fmt:f2,fmt2:f2,pad:{l:48,r:20,t:20,b:24},_sxgeo:true});
 }
@@ -166,8 +177,8 @@ function table(){
   // 档位与判读卡同口径：±0.5 中性界
   const zoneOf=z=>{
     if(z==null) return ['—',C.dim];
-    if(z>=2)  return ['▲极端过热',C.down];
-    if(z>=1)  return ['▲过热',C.down];
+    if(z>=2)  return ['▲极端过热',C.up];
+    if(z>=1)  return ['▲过热',C.up];
     if(z>=0.5) return ['△偏热',C.accent];
     if(z>-0.5) return ['—中性',C.dim];
     if(z>-1)  return ['▽偏冷','#4b9fea'];
@@ -188,7 +199,7 @@ function cover(){
   const el=document.getElementById('sx-cover'); if(!el) return;
   const t=T();
   el.textContent=(t.dates&&t.dates.length)
-    ? ('样本 '+t.dates.length+' 日（'+t.dates[0]+' ~ '+t.dates[t.dates.length-1]+'）· burn-in 500 · 股本跳变检测除权')
+    ? ('样本 '+t.dates.length+' 日（'+t.dates[0]+' ~ '+t.dates[t.dates.length-1]+'）· burn-in '+(t.startIdx||500)+' · 前复权价格')
     : '无数据';
 }
 function caveat(){
@@ -209,6 +220,7 @@ document.querySelectorAll('#sx-target button').forEach(b=>{
     document.querySelectorAll('#sx-target button').forEach(x=>x.classList.remove('on'));
     b.classList.add('on');
     CUR=b.dataset.t;
+    resetView();
     draw();
   });
 });

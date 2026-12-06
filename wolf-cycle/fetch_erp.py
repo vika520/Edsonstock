@@ -202,18 +202,13 @@ def main():
     close = [float(r[1]) for r in px]
 
     old = None
-    if a.incremental and os.path.isfile(OUT):
+    if os.path.isfile(OUT):
         try:
             old = json.load(open(OUT, encoding="utf-8"))
         except Exception:
             old = None
-        old_asof = str((old or {}).get("asof") or "")
-        if dates[-1] <= old_asof:
-            print("ERP 增量：最新交易日 %s 已锁定（asof=%s），无新数据，跳过重算，锁定文件保持不变"
-                  % (dates[-1], old_asof))
-            return
-        print("ERP 增量：检测到新交易日 %s（原 %s），按同一固定口径追加，"
-              "已锁定的历史数值不回溯修改" % (dates[-1], old_asof))
+    old_asof = str((old or {}).get("asof") or "")
+    locked_base = str(((old or {}).get("meta") or {}).get("lockedBase") or "20261113")
 
     pe_anchors = fetch_pe(a.offline)
     bond = fetch_bond()
@@ -239,18 +234,25 @@ def main():
     if n < WINDOW + 130:
         raise RuntimeError("ERP 日频样本不足：%d" % n)
 
-    # 增量模式：已存在日期的 ERP / PE / 10Y / 收盘一律沿用锁定值，
-    # 只让新增交易日按同一固定口径计算；后续通道、分位、阈值、条件概率
-    # 全部基于这个「锁定历史 + 新行」的合并序列，保证内部一致且历史不回溯改动。
+    # 增量模式：仅永久锁定 dt <= locked_base（如 20261113）的基准历史行；
+    # 基准日之后的暂定行允许随官方中债10Y与乐咕月末PE锚点到位自动刷新，
+    # 避免 16:00 前向填充的暂定国债/外推PE被永久锁死。
     if a.incremental and old:
         oldmap = {str(r[0]): r for r in (old.get("series") or {}).get("rows", [])}
-        kept = 0
+        kept, refreshed = 0, 0
         for k, dt_ in enumerate(d):
             r = oldmap.get(dt_)
-            if r:
+            if r and dt_ <= locked_base:
                 erp[k], pe[k], yy[k], cc[k] = r[1], r[2], r[3], r[4]
                 kept += 1
-        print("ERP 增量：沿用 %d 根锁定历史行，新增 %d 根" % (kept, n - kept))
+            elif r and (r4(erp[k]) != r[1] or r4(pe[k]) != r[2] or r4(yy[k]) != r[3]):
+                refreshed += 1
+        if dates[-1] <= old_asof and refreshed == 0 and n == len(oldmap):
+            print("ERP 增量：最新交易日 %s 已到位且暂定行无更新（lockedBase=%s），跳过覆写"
+                  % (dates[-1], locked_base))
+            return
+        print("ERP 增量：锁定 %d 根历史行(≤%s)，刷新 %d 根暂定行，新增 %d 根"
+              % (kept, locked_base, refreshed, max(0, n - len(oldmap))))
 
     # 1250 日滚动均值 ±2σ（样本标准差 ddof=1）
     mid, up, dn, sd = [None] * n, [None] * n, [None] * n, [None] * n
@@ -289,13 +291,14 @@ def main():
     # 历史条件概率：历史上 ERP >= 当前档位下界后，未来 N 日沪深300 表现
     lower_tier = next((lo for lo, nm in TIERS if nm == tier), 0)
     cond_erp = quantile(erp, lower_tier / 100.0) if lower_tier > 0 else None
+    q10 = quantile(erp, 0.10)
     cond_prob = []
     for h in HORIZONS:
         wins, rets, samples = 0, [], 0
         for t in range(n - h):
             if cond_erp is not None and erp[t] < cond_erp:
                 continue
-            if lower_tier == 0 and erp[t] > quantile(erp, 0.10):
+            if lower_tier == 0 and erp[t] > q10:
                 continue
             r = cc[t + h] / cc[t] - 1
             samples += 1
@@ -361,16 +364,24 @@ def main():
     }
     stance, action, falsify = advice_map[tier]
 
+    last_anchor = max((ad for ad, _ in pe_anchors if ad <= d[-1]), default=d[-1])
+    last_anchor_fmt = "%s-%s-%s" % (last_anchor[:4], last_anchor[4:6], last_anchor[6:8])
+    last_bond = max((bd for bd in bond if bd <= d[-1]), default="")
+    anchor_exact = (last_anchor == d[-1])
     meta = {
         "locked": True,
-        "computedBy": ("fetch_erp.py（一次性计算并锁定，页面/复盘/报告只读，不二次计算、不改口径）；"
-                       "盘后 --incremental 仅在出现新交易日时按同一口径追加新行，已锁定历史数值不回溯修改"),
+        "computedBy": ("fetch_erp.py（基准日 ≤ %s 永久锁定，基准日后暂定行随官方中债10Y与月末PE锚点更新自动刷新；"
+                       "页面/复盘/报告只读，不二次计算、不改口径）" % locked_base),
         "formula": "ERP = 100 / 沪深300 PE-TTM − 中债10年期国债收益率（单位：百分点）",
         "channel": "1250 交易日滚动均值 ± 2σ（样本标准差 ddof=1）",
         "tierRule": "全样本分位：≥98 极端低估 / 95-98 深度低估 / 90-95 低估 / 75-90 偏便宜 / 50-75 中性 / 10-50 偏贵 / <10 极贵",
-        "dailyPeMethod": ("乐咕仅提供月末 PE-TTM(addTtmPe)。日频序列由相邻两个官方月末锚点按沪深300"
-                          "日收盘比例分段重构，端点精确锚定官方值；最后一个锚点之后按盈利不变、"
-                          "PE 随价格比例变动。最新交易日 2026-11-13 本身是官方锚点，当日读数非插值。"),
+        "dailyPeMethod": ("乐咕提供月末及最新官方 PE-TTM(addTtmPe) 锚点。日频序列由相邻两个官方锚点按沪深300"
+                          "日收盘比例分段重构，端点精确锚定官方值；最新官方 PE 锚点为 %s%s。"
+                          % (last_anchor_fmt,
+                             "（与当日一致，当日读数为官方实测值）" if anchor_exact
+                             else "（其后按盈利不变、PE 随收盘比例外推，待下一锚点到位自动回刷）")),
+        "lastPeAnchor": last_anchor,
+        "lastBondDate": last_bond,
         "pointConversion": "点位 = 当前沪深300收盘 × 目标PE / 当前PE，其中 目标PE = 100/(目标ERP + 当前10Y)；假设盈利与国债收益率不变",
         "condProbDef": "历史条件＝ERP 处于当前档位（或不低于该档下界）；统计其后 20/60/120 交易日沪深300 收益。样本重叠，仅作描述",
         "sources": ["乐咕乐股 index-basic-pe / addTtmPe", "东方财富 RPTA_WEB_TREASURYYIELD / EMM00166466",
@@ -404,8 +415,10 @@ def main():
     else:
         out["lockedSnapshot"] = snapshot
         out["meta"]["lockedBase"] = d[-1]
-    with open(OUT, "w", encoding="utf-8") as f:
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OUT)
     print("saved erp.json | asof %s | 日频 %d 根 | ERP %.4f | 分位 %.2f%% | 档位 %s" %
           (d[-1], n, erp_now, p_now, tier))
     print("  PE-TTM %.4f | 盈利收益率 %.4f | 10Y %.4f | 中枢 %.4f ±2σ [%.4f, %.4f] | σ偏离 %.3f" %

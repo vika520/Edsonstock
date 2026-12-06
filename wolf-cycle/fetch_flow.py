@@ -137,12 +137,20 @@ def calendar_from(kl, nsyms):
 
 
 def fetch_index_ohlcv():
-    """4 个宽基指数 OHLCV（不复权），2016 起；OBV / A-D / 相对强度的真实输入。"""
+    """4 个宽基指数 OHLCV（不复权），2016 起；按 2 年分段避免腾讯 640 根上限截断。"""
     out = {}
-    today_iso = dt.date.today().isoformat()
+    today = dt.date.today()
+    today_iso = today.isoformat()
+    spans = []
+    y = 2016
+    while y <= today.year:
+        y_end = min(y + 1, today.year)
+        b = today_iso if y_end == today.year else ("%d-12-31" % y_end)
+        spans.append(("%d-01-01" % y, b))
+        y += 2
     for code in INDEX_CODES:
         allrows = {}
-        for a, b in (("2016-01-01", "2020-12-31"), ("2021-01-01", today_iso)):
+        for a, b in spans:
             raw = None
             for host in TX_HOSTS:
                 try:
@@ -163,6 +171,23 @@ def fetch_index_ohlcv():
                 except (ValueError, IndexError):
                     continue
             time.sleep(0.12)
+        # 若 fqkline 区间查询比当日滞后 1 日，用无日期区间接口补齐最新 12 根（含真实成交量）
+        for host in TX_HOSTS:
+            try:
+                u_tail = "https://%s/appstock/app/fqkline/get?param=%s,day,,,12," % (host, code)
+                raw = json.loads(http(u_tail, "https://gu.qq.com/", timeout=15, tries=2)
+                                 .decode("utf-8", "ignore"))
+                node = (raw.get("data") or {}).get(code) or {}
+                for r in (node.get("day") or node.get("qfqday") or []):
+                    try:
+                        allrows[r[0].replace("-", "")] = [r[0].replace("-", ""),
+                                                           float(r[2]), float(r[3]),
+                                                           float(r[4]), float(r[5])]
+                    except (ValueError, IndexError):
+                        continue
+                break
+            except Exception:
+                continue
         rows = [allrows[k] for k in sorted(allrows)]
         if len(rows) < 1500:
             raise RuntimeError("指数 %s 日线不足: %d" % (code, len(rows)))
@@ -392,10 +417,12 @@ def build_incremental():
             C.append([None] * len(old_dates))
             V.append([0.0] * len(old_dates))
             rawLast.append(None)
-    pos = {s: i for i, s in enumerate(old_syms)}
+    # 关键不变量：必须遍历全部 old_syms（而非 kl.items()），
+    # 确保停牌/退市/当日抓取失败的股票也在 newdates 补齐 (None, 0.0)，
+    # 绝不出现 len(C[j]) != len(alldates) 导致时间轴错位！
     exd = collections.Counter()
-    for s, rows in kl.items():
-        j = pos[s]
+    for j, s in enumerate(old_syms):
+        rows = kl.get(s) or []
         bydate = {d: (c, v) for d, c, v in rows}
         for d in newdates:
             c, v = bydate.get(d, (None, 0.0))
@@ -426,6 +453,19 @@ def build_incremental():
         alldates = alldates[s0:]
         C = [c[s0:] for c in C]
         V = [v[s0:] for v in V]
+    # 清理滑窗内全空（如已迁码的旧 bj43/bj83/bj87 或长期退市）僵尸标的
+    alive_idx = [j for j in range(len(old_syms)) if any(x is not None for x in C[j])]
+    if len(alive_idx) < len(old_syms):
+        pruned = len(old_syms) - len(alive_idx)
+        old_syms = [old_syms[j] for j in alive_idx]
+        C = [C[j] for j in alive_idx]
+        V = [V[j] for j in alive_idx]
+        rawLast = [rawLast[j] for j in alive_idx]
+        log("清理滑窗内全空僵尸代码 %d 只，剩余有效 %d 只" % (pruned, len(old_syms)))
+    # 长度严格校验
+    bad_len = sum(1 for c in C if len(c) != len(alldates))
+    if bad_len:
+        raise RuntimeError("flow_state 矩阵长度不一致：%d 只 != %d 根，中止写入" % (bad_len, len(alldates)))
     start = max(0, len(alldates) - len(newdates))
     if not newdates:
         start = len(alldates) - 1

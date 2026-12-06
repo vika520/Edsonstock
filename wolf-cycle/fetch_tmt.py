@@ -29,6 +29,7 @@ import datetime as dt
 import json
 import os
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,39 +40,69 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 URL = ("https://push2.eastmoney.com/api/qt/ulist.np/get"
        "?secids={}&fltt=2&fields=f12,f14,f6,f3")
 
+# 已知 11 个东财 TMT 二级行业板块精确代码（默认 1 次批量请求直取，避免扫 701 码触发 push2 限流）
+KNOWN_TMT_CODES = [
+    "BK1036", "BK1037", "BK0459", "BK1038", "BK1039",  # 电子（5）
+    "BK0448", "BK0736",                                 # 通信（2）
+    "BK0737", "BK0447", "BK0735",                       # 计算机（3）
+    "BK0486",                                           # 传媒（1）
+]
+
 GROUPS = {
     "电子": ["半导体", "消费电子", "元件", "光学光电子", "电子化学品Ⅱ", "电子化学品",
              "其他电子Ⅱ", "其他电子", "电子设备", "电子元件", "电子制造"],
     "通信": ["通信设备", "通信服务", "通信运营", "电信运营"],
-    "计算机": ["软件开发", "互联网服务", "IT服务", "计算机设备", "计算机应用"],
+    "计算机": ["软件开发", "互联网服务", "IT服务", "IT服务Ⅱ", "计算机设备", "计算机应用"],
     "传媒": ["游戏", "影视院线", "出版", "广告营销", "数字媒体", "文化传媒",
              "传媒", "广播电视", "院线"],
 }
 
 
-def fetch_boards():
-    codes = ["BK%04d" % i for i in range(400, 1101)]
-    batches = [codes[i:i + 60] for i in range(0, len(codes), 60)]
-    out = {}
-
-    def one(b):
-        u = URL.format(",".join("90." + c for c in b))
-        # 东财 push2 在本机代理下对 Python urllib 会直接断连，必须用 curl 子进程
+def _fetch_secids(codes, retries=4):
+    u = URL.format(",".join("90." + c for c in codes))
+    for attempt in range(retries):
         try:
-            r = subprocess.run(["curl", "-s", "-m", "20", "-A", UA,
+            r = subprocess.run(["curl", "-sS", "-m", "20", "-A", UA,
                                 "-H", "Referer: https://quote.eastmoney.com/", u],
                                capture_output=True, timeout=25)
             d = json.loads(r.stdout.decode("utf-8", "replace"))
             diff = ((d.get("data") or {}).get("diff") or [])
-            return [x for x in diff if x.get("f14") and isinstance(x.get("f6"), (int, float))]
+            out = {}
+            for x in diff:
+                if x.get("f12") and x.get("f14") and isinstance(x.get("f6"), (int, float)):
+                    out[x["f12"]] = {"name": x["f14"], "amount": float(x["f6"]), "chg": x.get("f3")}
+            if out:
+                return out
         except Exception:
-            return []
+            pass
+        time.sleep(0.8 * (attempt + 1))
+    return {}
 
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        for rows in ex.map(one, batches):
-            for x in rows:
-                out[x["f12"]] = {"name": x["f14"], "amount": float(x["f6"]),
-                                 "chg": x.get("f3")}
+
+def fetch_tmt_boards():
+    """精准单批直取 11 个 TMT 板块，缺项逐个补齐；任一缺失则报错拒绝发布残缺口径。"""
+    out = _fetch_secids(KNOWN_TMT_CODES, retries=5)
+    for _round in range(3):
+        miss = [c for c in KNOWN_TMT_CODES if c not in out]
+        if not miss:
+            break
+        time.sleep(0.8)
+        out.update(_fetch_secids(miss, retries=3))
+    miss = [c for c in KNOWN_TMT_CODES if c not in out]
+    if miss:
+        raise RuntimeError("TMT 11 个板块未全齐（%d/11，缺 %s），拒绝写入残缺占比"
+                           % (len(out), ",".join(miss)))
+    return out
+
+
+def fetch_boards():
+    """全量扫描 BK0400..BK1100（仅 --discover / --dump 排查板块代码时使用）。"""
+    codes = ["BK%04d" % i for i in range(400, 1101)]
+    batches = [codes[i:i + 60] for i in range(0, len(codes), 60)]
+    out = {}
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        for part in ex.map(lambda b: _fetch_secids(b, retries=3), batches):
+            out.update(part)
     return out
 
 
@@ -235,7 +266,8 @@ def standalone_backfill():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", action="store_true", help="打印全部抓到的行业板块")
+    ap.add_argument("--dump", action="store_true", help="扫描并打印全部抓到的行业板块")
+    ap.add_argument("--discover", action="store_true", help="全量扫描 BK0400..1100（默认直取已知 11 板块）")
     ap.add_argument("--date", default="", help="指定 asof（默认取 workbench 最新交易日）")
     ap.add_argument("--backfill", action="store_true",
                     help="尝试用东财板块历史 K 线回补同口径 TMT 成交占比（接口不可达时优雅跳过）")
@@ -243,14 +275,20 @@ def main():
     if a.backfill:
         return standalone_backfill()
 
-    boards = fetch_boards()
-    if len(boards) < 50:
-        raise RuntimeError("东财板块样本不足：%d" % len(boards))
+    if a.dump or a.discover:
+        boards = fetch_boards()
+        if len(boards) < 50:
+            raise RuntimeError("东财板块样本不足：%d" % len(boards))
+    else:
+        boards = fetch_tmt_boards()
     if a.dump:
         for code, v in sorted(boards.items(), key=lambda x: -x[1]["amount"]):
             print("%-9s %-12s %14.0f 亿  %s" % (code, v["name"], v["amount"] / 1e8, v["chg"]))
         print("TOTAL", len(boards))
     groups = classify(boards)
+    n_hit = sum(len(v) for v in groups.values())
+    if n_hit < len(KNOWN_TMT_CODES):
+        raise RuntimeError("TMT 分类命中仅 %d/%d 个板块，拒绝写入" % (n_hit, len(KNOWN_TMT_CODES)))
 
     w = json.load(open(os.path.join(DATA, "workbench.json"), encoding="utf-8"))
     last = w["market"][-1]
@@ -307,8 +345,10 @@ def main():
         },
         "history": history,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OUT)
     print("saved tmt.json | asof %s | TMT %.2f 亿 / 两市 %.2f 亿 = %.4f%% | 历史 %d 日" %
           (asof, tmt / 1e8, market / 1e8, ratio, len(history)))
     for g, v in gsum.items():

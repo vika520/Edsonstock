@@ -116,9 +116,12 @@ def parse_options(raw, pid):
         except ValueError:
             continue
         m = re.search(r"<settlementprice>([^<]*)</settlementprice>", b)
-        s = float(m.group(1)) if m and m.group(1) not in ("", "0") else None
+        try:
+            s = float(m.group(1)) if m and m.group(1).strip() else None
+        except ValueError:
+            s = None
         oi = re.search(r"<openinterest>([^<]*)</openinterest>", b)
-        if s is None:
+        if s is None or s <= 0:
             continue
         out.append({"id": iid, "ym": parts[0][len(pid):], "cp": parts[1],
                     "k": k, "settle": s,
@@ -126,21 +129,22 @@ def parse_options(raw, pid):
     return out
 
 
-def bs_iv(price, S, K, T, cp, r=R_FREE):
-    """BS 反推单点隐含波动率（Newton 迭代）。"""
-    if not price or price <= 0 or T <= 0 or S <= 0:
+def b76_iv(price, F, K, T, cp, r=R_FREE):
+    """Black-76 反推单点隐含波动率（期货/远期 F 为标的，与 CBOE 远期平价 F 一致）。"""
+    if not price or price <= 0 or T <= 0 or F <= 0 or K <= 0:
         return None
-    intrinsic = max(0.0, (S - K * math.exp(-r * T))) if cp == "C" else \
-        max(0.0, (K * math.exp(-r * T) - S))
+    df = math.exp(-r * T)
+    intrinsic = df * max(0.0, F - K) if cp == "C" else df * max(0.0, K - F)
     if price <= intrinsic + 1e-9:
         return None
     sig = 0.3
+    rt = math.sqrt(T)
     for _ in range(60):
-        d1 = (math.log(S / K) + (r + sig * sig / 2) * T) / (sig * math.sqrt(T))
-        d2 = d1 - sig * math.sqrt(T)
-        c = S * _phi(d1) - K * math.exp(-r * T) * _phi(d2) if cp == "C" else \
-            K * math.exp(-r * T) * _phi(-d2) - S * _phi(-d1)
-        vega = S * math.sqrt(T) * _pdf(d1)
+        d1 = (math.log(F / K) + 0.5 * sig * sig * T) / (sig * rt)
+        d2 = d1 - sig * rt
+        c = df * (F * _phi(d1) - K * _phi(d2)) if cp == "C" else \
+            df * (K * _phi(-d2) - F * _phi(-d1))
+        vega = df * F * rt * _pdf(d1)
         if vega < 1e-9:
             break
         diff = c - price
@@ -186,9 +190,20 @@ def vix_for_pid(contracts, today, pid):
     (t1, v1, f1), (t2, v2, f2) = variances
     if t2 <= t1 or v1 is None or v2 is None:
         return None, "期限结构异常"
-    w = (TARGET_DAYS / 365.0 - t1) / (t2 - t1)
-    w = max(0.0, min(1.0, w))
-    var30 = (1 - w) * (t1 * v1) * 365.0 / TARGET_DAYS + w * (t2 * v2) * 365.0 / TARGET_DAYS
+    t_target = TARGET_DAYS / 365.0
+    if t1 <= t_target <= t2:
+        # 标准 CBOE 30 日总方差线性插值
+        w = (t_target - t1) / (t2 - t1)
+        var30 = ((1.0 - w) * (t1 * v1) + w * (t2 * v2)) * (365.0 / TARGET_DAYS)
+    elif t1 > t_target:
+        # 近月剩余 <7 天切换到次月+第三月时，days1 常在 31~40 天：
+        # 绝不能用 t1/t_target > 1 放大 v1，改用年化方差斜率向 30 日外推并设保护带
+        slope_v = v1 + (v2 - v1) * (t_target - t1) / (t2 - t1)
+        var30 = max(0.5 * v1, min(1.5 * v1, slope_v))
+        w = 0.0
+    else:
+        var30 = v2
+        w = 1.0
     if var30 <= 0:
         return None, "方差非正"
     vix = 100 * math.sqrt(var30)
@@ -203,54 +218,56 @@ def vix_for_pid(contracts, today, pid):
 
 
 def _variance_one_month(chain, T):
-    """单到期月方差：返回 (方差, 远期F)。"""
+    """单到期月方差（CBOE 白皮书精确版）：返回 (年化方差, 远期F)。"""
     calls = {c["k"]: c for c in chain if c["cp"] == "C"}
     puts = {c["k"]: c for c in chain if c["cp"] == "P"}
     ks = sorted(set(calls) & set(puts))
     if len(ks) < 5:
         return None
-    # 找 K*：abs(C-P) 最小且 Put-Call 差变号处
-    best = None
-    for k in ks:
-        d = calls[k]["settle"] - puts[k]["settle"]
-        if best is None or abs(d) < abs(best[1]):
-            best = (k, d)
-    kstar, _ = best
-    # F = K* + e^{rT}(C−P)
-    F = kstar + math.exp(R_FREE * T) * (calls[kstar]["settle"] - puts[kstar]["settle"])
-    # 逐行权价取虚值一侧
+    # 1) 找 |C-P| 最小行权价求远期 F = K_atm + e^{rT}(C−P)
+    k_atm = min(ks, key=lambda k: abs(calls[k]["settle"] - puts[k]["settle"]))
+    F = k_atm + math.exp(R_FREE * T) * (calls[k_atm]["settle"] - puts[k_atm]["settle"])
+    if F <= 0:
+        return None
+    # 2) CBOE 规则：K0 = 严格 <= F 的最大行权价
+    le_f = [k for k in ks if k <= F]
+    k0 = le_f[-1] if le_f else ks[0]
+    # 3) 逐行权价取虚值一侧；K0 取 Call/Put 均值
     q = {}
     for k in ks:
-        if k == kstar:
-            q[k] = (calls[k]["settle"] + puts[k]["settle"]) / 2
-        elif k < kstar:
+        if k == k0:
+            q[k] = (calls[k]["settle"] + puts[k]["settle"]) / 2.0
+        elif k < k0:
             q[k] = puts[k]["settle"]
         else:
             q[k] = calls[k]["settle"]
     qk = sorted(q)
     contrib = 0.0
     for i, k in enumerate(qk):
-        dk = qk[i + 1] - qk[i - 1] if 0 < i < len(qk) - 1 else \
-            ((qk[1] - qk[0]) if i == 0 else (qk[-1] - qk[-2]))
-        dk /= 2.0
+        if 0 < i < len(qk) - 1:
+            dk = (qk[i + 1] - qk[i - 1]) / 2.0
+        elif i == 0:
+            dk = qk[1] - qk[0]
+        else:
+            dk = qk[-1] - qk[-2]
         if dk <= 0:
             continue
         contrib += (dk / (k * k)) * math.exp(R_FREE * T) * q[k]
-    var = (2.0 / T) * contrib - (1.0 / T) * (F / kstar - 1.0) ** 2
+    var = (2.0 / T) * contrib - (1.0 / T) * (F / k0 - 1.0) ** 2
     if var <= 0:
         return None
     return var, F
 
 
 def _skew(chain, F, T):
-    """90%K Put IV − 110%K Call IV。"""
+    """90%K Put IV − 110%K Call IV（Black-76 口径）。"""
     k_lo, k_hi = F * 0.90, F * 1.10
     p_lo = _nearest(chain, "P", k_lo)
     c_hi = _nearest(chain, "C", k_hi)
     if not p_lo or not c_hi:
         return None
-    iv_p = bs_iv(p_lo["settle"], F, p_lo["k"], T, "P")
-    iv_c = bs_iv(c_hi["settle"], F, c_hi["k"], T, "C")
+    iv_p = b76_iv(p_lo["settle"], F, p_lo["k"], T, "P")
+    iv_c = b76_iv(c_hi["settle"], F, c_hi["k"], T, "C")
     if iv_p is None or iv_c is None:
         return None
     return round(iv_p - iv_c, 2)
@@ -285,14 +302,14 @@ def binom_ge(n, k, p):
     return min(1.0, tot)
 
 
-def causal_test(series, closes):
-    """expanding 90 分位、首次进入去重、5/20/60 日胜率 vs 基准。"""
+def causal_test(series, closes, io_dates):
+    """expanding 全样本 90 分位（与页面一致，无未来函数）、首次进入去重、5/20/60 日胜率 vs 基准。"""
     out = {}
     entries, prev = [], False
     for t in range(60, len(series)):
         if series[t] is None:
             continue
-        hist = [v for v in series[max(0, t - 250):t + 1] if v is not None]
+        hist = [v for v in series[:t + 1] if v is not None]
         if len(hist) < 60:
             continue
         h = sorted(hist)
@@ -312,21 +329,17 @@ def causal_test(series, closes):
         bw = sum(1 for r in base if r > 0)
         br = bw / len(base) if base else 0.5
         wr = wins / len(valid)
+        pv = binom_ge(len(valid), wins, br)
         out[horizon] = {
             "events": len(valid), "winRate": round(100 * wr, 2),
             "baseline": round(100 * br, 2),
             "avgRet": round(100 * sum(rets) / len(rets), 2),
-            "p": round(binom_ge(len(valid), wins, br), 4),
-            "sig": binom_ge(len(valid), wins, br) < 0.05,
+            "p": round(pv, 4),
+            "sig": pv < 0.05,
         }
-    return {"entries": len(entries), "entryDates": [ _idx_date(t) for t in entries ], "fwd": out}
-
-
-_IDX_DATES = []
-
-
-def _idx_date(t):
-    return _IDX_DATES[t] if t < len(_IDX_DATES) else "?"
+    return {"entries": len(entries),
+            "entryDates": [io_dates[t] if t < len(io_dates) else "?" for t in entries],
+            "fwd": out}
 
 
 def fetch_day(date):
@@ -342,13 +355,12 @@ def trade_dates_from_indices():
     return [r[0] for r in rows], [float(r[1]) for r in rows]
 
 
-def build(dates_wanted, spot_cache):
+def build(dates_wanted):
     """逐日计算，返回 series 行。"""
     dates, closes = trade_dates_from_indices()
-    global _IDX_DATES
-    _IDX_DATES = dates
+    date_pos = {d: i for i, d in enumerate(dates)}
     results = {}
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=8) as ex:
         for date, raw in ex.map(fetch_day, dates_wanted):
             if not raw:
                 log("  %s XML 拉取失败，跳过" % date)
@@ -366,9 +378,8 @@ def build(dates_wanted, spot_cache):
                     row[pid + "_err"] = err
                 else:
                     row[pid] = v
-            S = spot_cache.get(date)
-            row["hv30"] = hv30([c for d, c in zip(dates, closes) if d <= date][-31:]) \
-                if S else None
+            idx_i = date_pos.get(date)
+            row["hv30"] = hv30(closes[max(0, idx_i - 30):idx_i + 1]) if idx_i is not None else None
             results[date] = row
     return results
 
@@ -377,34 +388,34 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--incremental", action="store_true")
     ap.add_argument("--backfill", type=int, default=0)
+    ap.add_argument("--recalc-all", action="store_true",
+                    help="覆盖重算 2019-12-23 起全部历史交易日（用于修复公式后重建全史）")
     ap.add_argument("--rebuild-check", action="store_true")
     a = ap.parse_args()
 
     dates, closes = trade_dates_from_indices()
-    spot = {}
-    for pid, code in UNDER.items():
-        pass
-    # 现货缓存（IO/沪深300 主口径必需，HO/MO 可缺）
-    spot = tx_spot("sh000300")
 
     old = {}
     if os.path.exists(OUT):
         old = json.load(open(OUT, encoding="utf-8"))
 
-    if a.backfill:
-        want = [d for d in dates[-a.backfill:]]
-    else:
-        # 增量 = 补齐全部缺失交易日（不只是最后一天）：失败日次日自动补算，
-        # 否则像 11-26 那样的单日失败会永久丢失（11-27/30 因此假跑成功）。
-        # 从 IO 期权上市（2019-12-23）起算——之前无期权数据，请求只会失败。
+    if a.recalc_all:
         want = [d for d in dates if d >= "20191223"]
-    have = {r["date"] for r in (old.get("rows") or [])}
-    todo = [d for d in want if d not in have]
+        todo = list(want)
+        have = {r["date"] for r in (old.get("rows") or [])}
+    elif a.backfill:
+        want = [d for d in dates[-a.backfill:] if d >= "20191223"]
+        have = {r["date"] for r in (old.get("rows") or [])}
+        todo = [d for d in want if d not in have]
+    else:
+        want = [d for d in dates if d >= "20191223"]
+        have = {r["date"] for r in (old.get("rows") or [])}
+        todo = [d for d in want if d not in have]
     log("待计算 %d 个交易日（已有 %d）" % (len(todo), len(have)))
     if not todo and have and max(have) < dates[-1]:
         log("警告：最新交易日 %s 无数据且无可计算项，请检查中金所 XML 与代理" % dates[-1])
     if todo:
-        new = build(todo, spot)
+        new = build(todo)
         rows = (old.get("rows") or []) + [new[d] for d in sorted(new)]
         rows.sort(key=lambda r: r["date"])
         # 同日重算覆盖
@@ -417,16 +428,28 @@ def main():
 
     rows = [r for r in (old.get("rows") or [])
             if not (r["date"] < "20191223" and not (r.get("IO") or {}).get("vix"))]
-    old["rows"] = rows  # 过滤 IO 期权上市（2019-12-23）前的占位空行，防再积累
+    # 顺手补齐旧行缺失的 hv30（原脚本受 tx_spot 420 日上限限制，1261 天为 null）
+    date_pos = {d: i for i, d in enumerate(dates)}
+    for r in rows:
+        if r.get("hv30") is None:
+            idx_i = date_pos.get(r["date"])
+            if idx_i is not None:
+                r["hv30"] = hv30(closes[max(0, idx_i - 30):idx_i + 1])
+    old["rows"] = rows
     io_series = [(r["date"], (r.get("IO") or {}).get("vix")) for r in rows]
     valid = [v for _, v in io_series if v]
     last = rows[-1] if rows else {}
     io = (last.get("IO") or {})
+    is_stale = bool(last.get("date") and dates and last.get("date") < dates[-1])
+    if is_stale:
+        log("警告：EdsonVIX 最新日期 %s 落后于指数日历 %s（中金所当日 XML 尚未发布或抓取失败）" %
+            (last.get("date"), dates[-1]))
     snapshot = {
         "asof": last.get("date"),
         "vix": io.get("vix"), "skew": io.get("skew"),
         "hv30": last.get("hv30"),
         "percentile": None, "seriesDays": len(valid),
+        "stale": is_stale,
     }
     if valid:
         s = sorted(valid)
@@ -436,25 +459,30 @@ def main():
         snapshot["max"] = s[-1]
         snapshot["median"] = s[len(s) // 2]
     old["meta"] = {
-        "method": "CBOE 2003 方差互换（近月+次月 → 30 日插值）；K* 交汇定远期；r=%.1f%% 固定" % (R_FREE * 100),
+        "method": "CBOE 2003 方差互换（近月+次月 → 30 日插值/外推）；K0≤F；Black-76 Skew；r=%.1f%% 固定" % (R_FREE * 100),
         "under": {"IO": "沪深300（主口径）", "HO": "上证50（对照）", "MO": "中证1000（对照）"},
         "source": "中金所日行情 XML（结算价/行权价/持仓，真实）",
         "disclosure": [
             "自编指数，方法同 CBOE VIX / 原版 iVIX(000188, 2018-02 停发)，非官方复刻",
-            "深度虚值合约流动性差时结算价可能滞后；r 固定 1.8%",
+            "深度虚值合约流动性差时结算价可能滞后；r 固定 1.8%；近月剩余<7日切换次月+第三月时用年化方差斜率外推至30日",
             "A 股期权深度与美股不同，绝对值不与美股 VIX 横比，看自身分位",
-            "Skew = 90%K Put IV − 110%K Call IV（BS 反推，近月）",
+            "Skew = 90%K Put IV − 110%K Call IV（Black-76 反推，近月）",
         ],
         "lockedBase": old.get("meta", {}).get("lockedBase") or last.get("date"),
+        "stale": is_stale,
     }
     old["snapshot"] = snapshot
-    # 因果检验（IO 序列）
+    # 因果检验（IO 序列，传入 io_dates 对齐真实日期）
     idx_close = {d: c for d, c in zip(dates, closes)}
-    aligned_c = [idx_close.get(d) for d, _ in io_series]
+    io_dates = [d for d, _ in io_series]
+    aligned_c = [idx_close.get(d) for d in io_dates]
     if all(aligned_c):
-        old["causal"] = causal_test([v for _, v in io_series], aligned_c)
+        old["causal"] = causal_test([v for _, v in io_series], aligned_c, io_dates)
 
-    json.dump(old, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(old, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OUT)
     log("saved %s · %d 日 · IO VIX=%s（%s 分位）" %
         (os.path.basename(OUT), snapshot["seriesDays"], snapshot["vix"], snapshot["percentile"]))
     if a.rebuild_check:

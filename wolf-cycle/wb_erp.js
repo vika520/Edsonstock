@@ -185,24 +185,30 @@ function drawPoint(){
   x.clearRect(0,0,w,h);
   x.font='11px "Noto Sans SC","PingFang SC",sans-serif';
   const cur=num(SNAP.close);
-  const gaps=TH.map(t=>Math.abs(num(t.gapPct)||0));
+  const rawGaps=TH.map(t=>num(t.gapPct)||0);
+  const allNeg=rawGaps.every(v=>v<=0);
+  const allPos=rawGaps.every(v=>v>=0);
+  const gaps=rawGaps.map(v=>Math.abs(v));
   const mx=Math.max(1,...gaps)*1.18;
   hline(x,L,L+W,T-4,C.line2);
   /* 刻度 0 / mx/4 / mx/2 / 3mx/4 / mx */
   for(let i=0;i<=4;i++){
     const v=mx*i/4,px=L+W*i/4;
     vline(x,T,T+H,px,C.line);
-    txt(x,'−'+f1(v)+'%',px,T+H+14,C.dim2,'center',9);
+    const pfx=allNeg?'−':(allPos?'+':'±');
+    txt(x,(v===0?'0%':pfx+f1(v)+'%'),px,T+H+14,C.dim2,'center',9);
   }
   const rowH=H/TH.length;
   TH.forEach((t,k)=>{
     const cy=T+rowH*k+rowH/2;
-    const gp=Math.abs(num(t.gapPct)||0);
+    const gval=num(t.gapPct)||0;
+    const gp=Math.abs(gval);
     const bw=W*gp/mx;
     const c=[C.accent,C.up,'#d35fa8',C.purple][k];
+    const signStr=(gval>0?'+':(gval<0?'−':''))+raw(gp)+'%';
     txt(x,String(k+1).padStart(2,'0')+' '+t.name,L-10,cy,C.dim,'right',10);
     rect(x,L,cy-9,bw,18,c+'44',c+'99');
-    txt(x,'−'+raw(Math.abs(num(t.gapPct)))+'%',L+Math.max(6,bw-6),cy,c,'right',10);
+    txt(x,signStr,L+Math.max(40,bw-6),cy,c,'right',10);
     txt(x,raw(t.point)+' 点  ·  ERP '+raw(t.erp)+'  ·  PE '+raw(t.pe),L+6,cy,C.white,'left',9.5);
   });
   txt(x,'当前沪深300 '+raw(cur)+' 点（假设盈利与 10Y 不变，点位 = 现价 × 目标PE / 当前PE）',
@@ -283,9 +289,11 @@ function drawEvent(){
 function drawTables(){
   let a='';
   TH.forEach((t,k)=>{
+    const gpCls=col(num(t.gapPct));
+    const sgn=v=>(num(v)!=null&&num(v)>0?'+':'')+raw(v);
     a+='<tr><td class="l">'+esc(t.name)+'</td><td>'+raw(t.erp)+'</td><td>'+raw(t.erpGap)+'</td>'+
       '<td>'+raw(t.pe)+'</td><td>'+raw(t.point)+'</td>'+
-      '<td class="down">'+raw(t.gapPoint)+'</td><td class="down">'+raw(t.gapPct)+'</td></tr>';
+      '<td class="'+gpCls+'">'+sgn(t.gapPoint)+'</td><td class="'+gpCls+'">'+sgn(t.gapPct)+'</td></tr>';
   });
   $('#ep-thtab tbody').innerHTML=a;
   let b='';

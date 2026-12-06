@@ -139,29 +139,60 @@ def tx_kline(sym, want=12, allow_sina=False):
 
 
 def fetch_breadth():
-    """新浪全 A 快照统计涨跌家数与成交额，替代 880005。"""
+    """新浪全 A 快照统计涨跌家数与成交额，替代 880005。
+    动态查总股数定页数、对缺页重试 3 轮并做完整性硬校验，同时将停牌股与平盘分离。"""
+    import math
+    expected = 5500
+    try:
+        cnt_url = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+                   "Market_Center.getHQNodeStockCount?node=hs_a")
+        cnt_val = int(json.loads(http(cnt_url, timeout=15).decode("utf-8", "ignore")))
+        if cnt_val >= 5000:
+            expected = cnt_val
+    except Exception:
+        pass
+    n_pages = max(60, int(math.ceil(expected / 100.0)) + 2)
+
     def page(i):
-        try:
-            return json.loads(http(SINA_HQ.format(i), timeout=15).decode("utf-8", "ignore")) or []
-        except Exception:
-            return []
+        for _ in range(3):
+            try:
+                arr = json.loads(http(SINA_HQ.format(i), timeout=15).decode("utf-8", "ignore"))
+                if isinstance(arr, list):
+                    return i, arr
+            except Exception:
+                time.sleep(0.5)
+        return i, None
+
     t = time.time()
+    page_data = {}
     with ThreadPoolExecutor(max_workers=6) as ex:
-        pages = list(ex.map(page, range(1, 60)))
+        for i, arr in ex.map(page, range(1, n_pages + 1)):
+            page_data[i] = arr
+    # 对失败页再补抓一轮
+    failed_pages = [i for i, arr in page_data.items() if arr is None]
+    if failed_pages:
+        time.sleep(0.8)
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for i, arr in ex.map(page, failed_pages):
+                if arr is not None:
+                    page_data[i] = arr
     seen = {}
-    for p in pages:
-        for r in p or []:
+    for arr in page_data.values():
+        for r in arr or []:
             seen[r["symbol"]] = r
     rows = list(seen.values())
-    if len(rows) < 5000:
-        raise RuntimeError("全 A 快照只取到 %d 只，疑似限频，终止" % len(rows))
-    up = dn = fl = 0
+    if len(rows) < expected - 50:
+        raise RuntimeError("全 A 快照缺页：仅取到 %d / 预期 %d 只，终止以防成交额截断" % (len(rows), expected))
+    up = dn = fl = susp = 0
     amount = 0.0
     volume = 0.0
     for r in rows:
         try:
             c, a, v = float(r["changepercent"]), float(r["amount"]), float(r["volume"])
         except (ValueError, KeyError, TypeError):
+            continue
+        if v <= 0 and a <= 0:
+            susp += 1
             continue
         amount += a
         volume += v / 100.0           # 股 -> 手
@@ -172,11 +203,11 @@ def fetch_breadth():
         else:
             fl += 1
     total = up + dn + fl
-    if total < 5000 or amount <= 0:
-        raise RuntimeError("涨跌家数统计异常: up=%d dn=%d amount=%.0f" % (up, dn, amount))
-    log("全市场快照 %d 只 / 涨 %d 跌 %d 平 %d / 成交额 %.1f 亿 / %.1fs"
-        % (len(rows), up, dn, fl, amount / 1e8, time.time() - t))
-    return {"dn": dn, "up": up, "fl": fl, "tt": total,
+    if total < 4800 or amount <= 0:
+        raise RuntimeError("涨跌家数统计异常: up=%d dn=%d susp=%d amount=%.0f" % (up, dn, susp, amount))
+    log("全市场快照 %d/%d 只（停牌 %d）/ 涨 %d 跌 %d 平 %d / 成交额 %.1f 亿 / %.1fs"
+        % (len(rows), expected, susp, up, dn, fl, amount / 1e8, time.time() - t))
+    return {"dn": dn, "up": up, "fl": fl, "tt": total, "susp": susp,
             "amount": int(round(amount)), "volume": int(round(volume))}
 
 
@@ -195,6 +226,31 @@ def fetch_indices():
 
 
 def fetch_etfs(codes):
+    # 1 次批量取腾讯 qt.gtimg.cn 当日精确成交额（元），替代 vol×100×close 估算
+    exact_amt = {}
+    try:
+        import re
+        syms = [("%s%s" % ("sh" if c[0] == "5" else "sz", c)) for c in codes]
+        raw = http("https://qt.gtimg.cn/q=" + ",".join(syms), ref="https://gu.qq.com/", timeout=15).decode("gbk", "ignore")
+        for line in raw.splitlines():
+            m = re.search(r'v_(?:sh|sz)(\d{6})="([^"]+)"', line)
+            if not m:
+                continue
+            code, body = m.group(1), m.group(2)
+            parts = body.split("~")
+            qdate = parts[30][:8] if len(parts) > 30 and len(parts[30]) >= 8 else ""
+            amt = None
+            if len(parts) > 35 and "/" in parts[35]:
+                sp = parts[35].split("/")
+                if len(sp) >= 3 and sp[2].replace(".", "", 1).isdigit():
+                    amt = int(round(float(sp[2])))
+            if amt is None and len(parts) > 37 and parts[37].replace(".", "", 1).isdigit():
+                amt = int(round(float(parts[37]) * 1e4))
+            if qdate and amt and amt > 0:
+                exact_amt[code] = (qdate, amt)
+    except Exception:
+        pass
+
     out = {}
     failed = []
     for code in codes:
@@ -205,16 +261,18 @@ def fetch_etfs(codes):
             failed.append(code)
             continue
         rows = []
+        ex_d, ex_a = exact_amt.get(code, ("", None))
         for r in ks:
             try:
+                d = r[0].replace("-", "")
                 c = round(float(r[2]), 4)
-                amt = int(float(r[5]) * 100 * c)   # 成交额估算，已校验中位偏差 -0.05%
-                rows.append([r[0].replace("-", ""), c, amt])
+                amt = ex_a if (d == ex_d and ex_a) else int(float(r[5]) * 100 * c)
+                rows.append([d, c, amt])
             except (ValueError, IndexError):
                 continue
         if rows:
             out[code] = rows
-    log("ETF 日线 %d/%d 成功%s" % (len(out), len(codes),
+    log("ETF 日线 %d/%d 成功（当日精确成交额 %d 只）%s" % (len(out), len(codes), len(exact_amt),
         ("，失败 " + ",".join(failed)) if failed else ""))
     if len(out) < 25:
         raise RuntimeError("ETF 日线成功数不足 25 只，终止")

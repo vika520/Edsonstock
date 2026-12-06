@@ -708,12 +708,12 @@ tbody tr.click{cursor:pointer}
         <div class="card">
           <div class="card-h"><span class="t">价差 z 值</span><span class="spacer"></span><span class="d">σ</span></div>
           <div class="card-b"><div class="cv h340"><canvas id="sx-z"></canvas></div>
-            <div class="cv-note">柱＝(收盘−STH80)/250日σ。≥+2 过热、≤−2 冷却。z 值连续为负且加深＝趋势下跌中的逆势陷阱（连续触发连续失效）。</div></div>
+            <div class="cv-note">柱＝(价差 − 250日均值) / 250日σ。≥+2 过热、≤−2 冷却。z 值连续为负且加深＝趋势下跌中的逆势陷阱（连续触发连续失效）。</div></div>
         </div>
         <div class="card">
-          <div class="card-h"><span class="t">逐日读数（近 20 日）</span><span class="spacer"></span><span class="d">收盘 / STH80 / 价差 / z</span></div>
+          <div class="card-h"><span class="t">逐日读数（近 20 日）</span><span class="spacer"></span><span class="d">收盘 / STH80 / 价差 / z / 档位</span></div>
           <div class="card-b"><div class="tw" style="max-height:340px"><table id="sx-tab"><thead><tr>
-            <th class="l">日期</th><th>收盘</th><th>STH80</th><th>价差</th><th>z</th>
+            <th class="l">日期</th><th>收盘</th><th>STH80</th><th>价差</th><th>z</th><th>档位</th>
           </tr></thead><tbody></tbody></table></div></div>
         </div>
       </div>

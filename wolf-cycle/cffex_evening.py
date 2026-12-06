@@ -315,8 +315,20 @@ def main():
             backup = f.read()
         result = refresh(asof)
         if result in ("skip", "unavailable"):
+            # 即使 extras.json 已补齐，若 vix.json 仍落后于 asof 也补算一次
+            vix_p = os.path.join(DATA, "vix.json")
+            vix_asof = (du.jload(vix_p).get("snapshot") or {}).get("asof") if os.path.isfile(vix_p) else ""
+            if result == "skip" and vix_asof and vix_asof < asof:
+                log("extras.json 已补齐但 vix.json 停留在 %s，补跑 EdsonVIX" % vix_asof)
+                du.fetch_vix_snapshot()
+                github = rebuild_and_deploy(asof)
+                log("=== 完成：%s EdsonVIX 已补齐并同步 ===" % asof)
+                write_log(asof, True, github=github)
+                return 0
             write_log(asof, True)
             return 0
+        # CFFEX 当日 XML 已就绪，同步补跑 EdsonVIX（与 16:00 同源，避免 VIX 滞后一日）
+        du.fetch_vix_snapshot()
         github = rebuild_and_deploy(asof)
         log("=== 完成：%s 中金所日行情已补齐，复盘/单篇/工作台已重建并同步 NAS + GitHub ===" % asof)
         write_log(asof, True, github=github)

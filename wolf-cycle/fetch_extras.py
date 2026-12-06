@@ -47,6 +47,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -127,8 +129,10 @@ def jload(path, fallback):
 
 
 def jdump(path, obj):
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
 
 
 def xml_tag(block, tag):
@@ -380,44 +384,67 @@ def fetch_etf_quarterly():
 
 
 def fetch_etf_shares_est(date):
-    """份额估计 = 当日总市值 f116 / 当日收盘价（workbench.json ETF 日线）。"""
+    """日度份额快照（亿份）：优先东财 RPT_FUND_ETFLIST(DEC_TOTALSHARE) 单批直取，
+    次选腾讯 qt.gtimg.cn 批量直取，最后仅对缺项降级 push2 f116/f43。"""
     w = jload(WORKBENCH, {})
     etfs = w.get("etfs") or {}
-    px = {}
-    for code, o in etfs.items():
-        for r in (o.get("rows") or []):
-            if r[0] == date:
-                px[code] = r[1]
+    codes = list(etfs.keys())
+    res = {c: None for c in codes}
 
-    def one(code):
-        secid = ("1." if code[0] == "5" else "0.") + code
-        u = P + "/stock/get?secid=%s&fields=f57,f58,f43,f116,f117" % secid
-        d = (jget(u, "https://quote.eastmoney.com/", retries=3).get("data") or {})
-        mv = num(d.get("f116")) or num(d.get("f117"))
-        close = num(d.get("f43"))
-        if close and close > 100:      # 行情价格按 1/1000 缩放
-            close = close / 1000.0
-        if mv and close:
-            return code, round(mv / close / 1e8, 4)   # 亿份
-        return code, None
+    # 1) 优先东财数据中心 RPT_FUND_ETFLIST（不走 push2，1 次批量直取官方最新总份额）
+    try:
+        in_list = ",".join('"%s"' % c for c in codes)
+        flt = urllib.parse.quote('(SECURITY_CODE in (%s))' % in_list, safe="")
+        u = (E + "?reportName=RPT_FUND_ETFLIST&columns=SECURITY_CODE,DEC_TOTALSHARE"
+             "&pageSize=500&pageNumber=1&filter=%s&source=WEB&client=WEB" % flt)
+        data = ((jget(u, "https://data.eastmoney.com/", retries=3).get("result") or {}).get("data") or [])
+        for r in data:
+            c = r.get("SECURITY_CODE")
+            sh = num(r.get("DEC_TOTALSHARE"))
+            if c in res and sh and sh > 0:
+                res[c] = round(sh / 1e8, 4)
+    except Exception:
+        pass
 
-    # 该端点在本机代理下有约一半概率 schannel 断连，低并发 + 多轮重试补齐
-    res = {}
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        for code, v in ex.map(one, list(etfs.keys())):
-            res[code] = v
-    for round_ in range(2):
-        miss = [c for c, v in res.items() if v is None]
-        if not miss:
-            break
+    # 2) 次选腾讯 qt.gtimg.cn（1 次批量请求，parts[72]=精确总份额，与 DEC_TOTALSHARE 一致）
+    miss = [c for c, v in res.items() if v is None]
+    if miss:
+        syms = [("%s%s" % ("sh" if c[0] == "5" else "sz", c)) for c in miss]
+        raw = curl("https://qt.gtimg.cn/q=" + ",".join(syms), "https://gu.qq.com/", retries=2, timeout=18)
+        for line in (raw or "").splitlines():
+            m = re.search(r'v_(?:sh|sz)(\d{6})="([^"]+)"', line)
+            if not m:
+                continue
+            code, body = m.group(1), m.group(2)
+            parts = body.split("~")
+            sh = num(parts[72]) if len(parts) > 72 else None
+            if code in res and sh and sh > 0:
+                res[code] = round(sh / 1e8, 4)
+
+    # 3) 仅剩少量缺项时降级东财 push2 f116/f43
+    miss = [c for c, v in res.items() if v is None]
+    if miss:
+        def one(code):
+            secid = ("1." if code[0] == "5" else "0.") + code
+            u = P + "/stock/get?secid=%s&fields=f57,f58,f43,f116,f117" % secid
+            d = (jget(u, "https://quote.eastmoney.com/", retries=2).get("data") or {})
+            mv = num(d.get("f116")) or num(d.get("f117"))
+            close = num(d.get("f43"))
+            if close and close > 100:
+                close = close / 1000.0
+            if mv and close:
+                return code, round(mv / close / 1e8, 4)
+            return code, None
+
         with ThreadPoolExecutor(max_workers=2) as ex:
             for code, v in ex.map(one, miss):
                 if v is not None:
                     res[code] = v
+
     ok = sum(1 for v in res.values() if v is not None)
-    print("  ETF 份额估计:", ok, "/", len(etfs), "只")
+    print("  ETF 份额快照:", ok, "/", len(etfs), "只")
     if ok < len(etfs) * 0.6:
-        warn("ETF 当日市值端点本次仅成功 %d/%d 只，份额估计样本不足，页面标注" % (ok, len(etfs)))
+        warn("ETF 当日份额快照本次仅成功 %d/%d 只，样本不足，不写入日度历史" % (ok, len(etfs)))
     return res
 
 
@@ -444,15 +471,16 @@ def fetch_sentiment(date):
     zt, dt_, zb = pools["zt"], pools["dt"], pools["zb"]
     # 服务端 qdate 与请求日期不一致时，不写入历史（防止把当日数据伪装成历史）
     served = {str(x["qdate"]) for x in pools.values() if x["qdate"]}
-    if served and served != {date}:
-        warn("涨跌停池返回的 qdate=%s 与请求 %s 不一致，本次只作当日快照、不回补历史"
+    qdate_mismatch = bool(served and served != {date})
+    if qdate_mismatch:
+        warn("涨跌停池返回的 qdate=%s 与请求 %s 不一致，本次只作当日快照、不写入历史"
              % (",".join(sorted(served)), date))
     lbc = [num(x.get("lbc"), 0) or 0 for x in zt["pool"]]
     maxlb = max(lbc) if lbc else 0
     lb2 = sum(1 for v in lbc if v >= 2)
     nzt, nzb = zt["tc"] or len(zt["pool"]), zb["tc"] or len(zb["pool"])
     return {
-        "date": date,
+        "date": date, "qdateMismatch": qdate_mismatch, "servedDates": sorted(served),
         "zt": nzt, "dt": dt_["tc"] or len(dt_["pool"]), "zb": nzb,
         "maxLb": maxlb, "lb2": lb2,
         "zbRate": round(nzb / (nzt + nzb) * 100, 2) if (nzt + nzb) else None,
@@ -476,9 +504,11 @@ def fetch_industry():
     def one(b):
         ids = ",".join("90." + c for c in b)
         a = jget(P + "/ulist.np/get?secids=%s&fltt=2&fields=f12,f14,f9" % ids,
-                 "https://quote.eastmoney.com/", retries=2)
+                 "https://quote.eastmoney.com/", retries=3)
+        time.sleep(0.18)
         c = jget(P + "/ulist.np/get?secids=%s&fltt=2&fields=f12,f14,f6,f3" % ids,
-                 "https://quote.eastmoney.com/", retries=2)
+                 "https://quote.eastmoney.com/", retries=3)
+        time.sleep(0.18)
         r = {}
         for x in ((a.get("data") or {}).get("diff") or []):
             if x.get("f12") and isinstance(x.get("f9"), (int, float)):
@@ -494,15 +524,16 @@ def fetch_industry():
         return r
 
     def collect(bs):
-        with ThreadPoolExecutor(max_workers=3) as ex:
+        with ThreadPoolExecutor(max_workers=2) as ex:
             return list(ex.map(one, bs))
 
     parts = collect(batches)
-    for _round in range(2):
+    for _round in range(3):
         # 某个批次整批断连时补抓，避免横截面样本数随机腰斩
         empty = [b for b, part in zip(batches, parts) if len(part) < 5]
         if not empty:
             break
+        time.sleep(0.6)
         fixed = collect(empty)
         fi = iter(fixed)
         parts = [next(fi) if len(part) < 5 else part for part in parts]
@@ -514,8 +545,8 @@ def fetch_industry():
             for k, v in pe.items() if v.get("pe") is not None and v["pe"] > 0]
     rows.sort(key=lambda x: x["pe"])
     print("  行业 PE:", len(rows), "个（已剔除 PE<=0 / 缺失）")
-    if len(rows) < 20:
-        warn("行业 PE 本次仅取到 %d 个，横截面分位样本不足，页面标注" % len(rows))
+    if len(rows) < 150:
+        warn("行业 PE 本次仅取到 %d 个（不足 150），横截面不完整，不写入日度历史" % len(rows))
     return rows
 
 
@@ -575,27 +606,73 @@ def fetch_events():
 
 # ---------------------------------------------------------------- 跨市场
 CROSS_IDS = "100.HSI,100.NDX,100.DJIA,100.SPX,100.UDI,101.GC00Y"
+CROSS_ORDER = ["HSI", "NDX", "DJIA", "SPX", "UDI", "GC00Y"]
+QT_CROSS_MAP = [
+    ("hkHSI", "HSI", "恒生指数"),
+    ("usNDX", "NDX", "纳斯达克100"),
+    ("usDJI", "DJIA", "道琼斯"),
+    ("usINX", "SPX", "标普500"),
+]
 
 
 def fetch_cross():
-    # 逐个抓，避免某个 secid 让整批请求被代理断连
+    qmap = {}
+    # 1) 优先腾讯 qt.gtimg.cn 单批获取四大外盘股指（免受东财 push2 限流影响）
+    qt_raw = curl("https://qt.gtimg.cn/q=" + ",".join(s for s, _, _ in QT_CROSS_MAP),
+                  "https://gu.qq.com/", retries=3, timeout=18)
+    for qsym, code, name in QT_CROSS_MAP:
+        m = re.search(r'v_%s="([^"]+)"' % re.escape(qsym), qt_raw or "")
+        if not m:
+            continue
+        p = m.group(1).split("~")
+        px = num(p[3]) if len(p) > 3 else None
+        chg = num(p[32]) if len(p) > 32 else None
+        if px is not None:
+            qmap[code] = {"code": code, "name": name, "price": px, "chg": chg}
+
+    # 2) 美元指数 UDI & COMEX 黄金 GC00Y（及腾讯未命中的标的）走东财 push2
+    em_targets = [(sid, sid.split(".", 1)[1]) for sid in CROSS_IDS.split(",")
+                  if sid.split(".", 1)[1] not in qmap]
+
     def one(sid):
         d = (jget(P + "/ulist.np/get?fltt=2&invt=2&secids=%s&fields=f1,f2,f3,f4,f12,f13,f14"
                   % sid, "https://quote.eastmoney.com/", retries=3).get("data") or {})
         return (d.get("diff") or [{}])[0]
-    diffs = []
-    sids = CROSS_IDS.split(",")
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        diffs = list(ex.map(one, sids))
+
     for _round in range(2):
-        miss = [s for s, x in zip(sids, diffs) if not x.get("f12")]
+        miss = [sid for sid, c in em_targets if c not in qmap]
         if not miss:
             break
         with ThreadPoolExecutor(max_workers=2) as ex:
-            fixed = dict(zip(miss, ex.map(one, miss)))
-        diffs = [fixed.get(s, x) if not x.get("f12") else x for s, x in zip(sids, diffs)]
-    quotes = [{"code": x.get("f12"), "name": x.get("f14"), "price": num(x.get("f2")),
-               "chg": num(x.get("f3"))} for x in diffs if x.get("f12")]
+            for x in ex.map(one, miss):
+                c = x.get("f12")
+                if c and num(x.get("f2")) is not None:
+                    qmap[c] = {"code": c, "name": x.get("f14"), "price": num(x.get("f2")),
+                               "chg": num(x.get("f3"))}
+        if any(c not in qmap for _, c in em_targets):
+            time.sleep(0.5)
+
+    # 3) 若 UDI / GC00Y 仍缺失，降级新浪外汇/外盘期货实时接口（DINIW / hf_GC）
+    if "UDI" not in qmap or "GC00Y" not in qmap:
+        sraw = curl("https://hq.sinajs.cn/list=DINIW,hf_GC", "https://finance.sina.com.cn/", retries=2)
+        if "UDI" not in qmap:
+            m = re.search(r'DINIW="([^"]+)"', sraw or "")
+            if m:
+                p = m.group(1).split(",")
+                px, prev = (num(p[1]) if len(p) > 1 else None), (num(p[3]) if len(p) > 3 else None)
+                chg = round((px / prev - 1) * 100, 2) if (px and prev) else None
+                if px:
+                    qmap["UDI"] = {"code": "UDI", "name": "美元指数", "price": px, "chg": chg}
+        if "GC00Y" not in qmap:
+            m = re.search(r'hf_GC="([^"]+)"', sraw or "")
+            if m:
+                p = m.group(1).split(",")
+                px, prev = (num(p[0]) if len(p) > 0 else None), (num(p[7]) if len(p) > 7 else None)
+                chg = round((px / prev - 1) * 100, 2) if (px and prev) else None
+                if px:
+                    qmap["GC00Y"] = {"code": "GC00Y", "name": "COMEX黄金", "price": px, "chg": chg}
+
+    quotes = [qmap[c] for c in CROSS_ORDER if c in qmap]
     fx = {"usdcny": None, "usdcnh": None, "date": ""}
     raw = curl("https://hq.sinajs.cn/list=fx_susdcny,fx_susdcnh",
                "https://finance.sina.com.cn/", retries=2)
@@ -710,17 +787,23 @@ def main():
     quarterly = _q or (old.get("etfFlow") or {}).get("quarterly") or {}
     shares_new = fetch_etf_shares_est(asof)
     etf_old = old.get("etfFlow") or {}
-    daily_old = etf_old.get("daily") or []
+    # 清洗历史上样本严重残缺（有效只数 <20）的损坏行
+    daily_old = [r for r in (etf_old.get("daily") or [])
+                 if isinstance(r, list) and len(r) == 2 and isinstance(r[1], dict)
+                 and sum(1 for v in r[1].values() if v is not None) >= 20]
     prev_same = next((r[1] for r in reversed(daily_old) if r[0] == asof), {}) or {}
     ok_new = sum(1 for v in shares_new.values() if v is not None)
     ok_old = sum(1 for v in prev_same.values() if v is not None)
-    # 端点整体限流时绝不写空：成功数跌破上一版一半就沿用，页面读数不会突然归零
-    if ok_old > 0 and ok_new < max(1, int(ok_old * 0.5)):
-        fallback("ETF 份额估计本次仅 %d 只成功（上一版 %d 只），沿用上一版当日读数（非当日新数据）" % (ok_new, ok_old))
-        shares = dict(prev_same)
+    min_ok = max(20, int(len(shares_new) * 0.6))
+    # 严格不写残缺行：成功数不足 min_ok 时，有当日有效旧值才沿用，否则不写入 asof 行
+    if ok_new >= min_ok:
+        daily = [r for r in daily_old if r[0] != asof] + [[asof, shares_new]]
+    elif ok_old >= min_ok:
+        fallback("ETF 份额快照本次仅 %d 只成功（上一版 %d 只），沿用上一版当日读数（非当日新数据）" % (ok_new, ok_old))
+        daily = [r for r in daily_old if r[0] != asof] + [[asof, dict(prev_same)]]
     else:
-        shares = shares_new
-    daily = [r for r in daily_old if r[0] != asof] + [[asof, shares]]
+        fallback("ETF 份额快照本次仅 %d 只成功（低于阈值 %d），本日留空不写残缺行" % (ok_new, min_ok))
+        daily = [r for r in daily_old if r[0] != asof]
     daily.sort(key=lambda r: r[0])
 
     # 6. 短线情绪
@@ -730,6 +813,11 @@ def main():
     if not (sent_new["zt"] or sent_new["dt"] or sent_new["zb"]):
         fallback("涨跌停 / 跌停 / 炸板三池本次全空，不写入假的 0 行，沿用上一版历史与快照")
         sent = sent_old.get("snapshot") or sent_new
+        srows = list(sent_old.get("rows") or [])
+    elif sent_new.get("qdateMismatch"):
+        fallback("涨跌停三池 qdate=%s 与请求 %s 不一致，不写入历史行，保留旧历史"
+                 % (",".join(sent_new.get("servedDates") or []), asof))
+        sent = sent_new
         srows = list(sent_old.get("rows") or [])
     else:
         sent = sent_new
@@ -746,9 +834,10 @@ def main():
     # 7. 估值与事件
     print("[7/8] 行业 PE / 业绩预告 / 事件")
     _ind = fetch_industry()
-    if not _ind:
-        fallback("行业 PE 本次抓取失败，沿用上一版横截面（非当日新数据）")
-    industry = _ind or (old.get("valuation") or {}).get("industry") or []
+    ind_fresh = len(_ind) >= 150
+    if not ind_fresh:
+        fallback("行业 PE 本次仅取到 %d 个（不足 150），横截面沿用上一版且不写入当日历史" % len(_ind))
+    industry = _ind if ind_fresh else ((old.get("valuation") or {}).get("industry") or _ind)
     pes = sorted(x["pe"] for x in industry if x.get("pe"))
     vstat = None
     if len(pes) >= 20:
@@ -756,36 +845,48 @@ def main():
                  "median": pes[len(pes) // 2], "p75": pes[len(pes) * 3 // 4],
                  "max": pes[-1], "mean": sum(pes) / len(pes)}
     vdaily_old = (old.get("valuation") or {}).get("daily") or []
-    vdaily = [r for r in vdaily_old if r[0] != asof]
-    if vstat:
+    if ind_fresh and vstat:
+        vdaily = [r for r in vdaily_old if r[0] != asof]
         vdaily.append([asof, vstat["median"], vstat["p25"], vstat["p75"], vstat["n"]])
     else:
-        vdaily = list(vdaily_old)      # 取数失败时保留上一版当日行，不写空
+        # 严禁把上一交易日旧横截面盖上 asof 日期写入日度历史
+        vdaily = [r for r in vdaily_old if r[0] != asof]
     vdaily.sort(key=lambda r: r[0])
-    forecast = fetch_forecast() or (old.get("valuation") or {}).get("forecast") or {}
-    events = fetch_events() or old.get("events") or {}
+    _fc = fetch_forecast()
+    if not (_fc and _fc.get("rows")):
+        fallback("业绩预告本次抓取为空，沿用上一版数据")
+    forecast = _fc if (_fc and _fc.get("rows")) else ((old.get("valuation") or {}).get("forecast") or _fc or {})
+    _ev = fetch_events()
+    if not (_ev and (_ev.get("unlock") or _ev.get("billboard"))):
+        fallback("事件日历（解禁/龙虎榜）本次抓取为空，沿用上一版数据")
+    events = _ev if (_ev and (_ev.get("unlock") or _ev.get("billboard"))) else (old.get("events") or _ev or {})
 
     # 8. 跨市场
     print("[8/8] 跨市场与宏观")
     cross = fetch_cross()
     cross_old = old.get("cross") or {}
-    if not cross["quotes"] and (cross_old.get("quotes") or []):
+    fresh_quotes = bool(cross["quotes"])
+    fresh_fx = cross["fx"].get("usdcny") is not None
+    fresh_bond = cross["bond"].get("y10") is not None
+    if not fresh_quotes and (cross_old.get("quotes") or []):
         cross["quotes"] = cross_old["quotes"]
-        fallback("外盘行情本次全部失败，KPI 沿用上一版读数（非当日新数据）")
-    if cross["fx"].get("usdcny") is None and (cross_old.get("fx") or {}).get("usdcny") is not None:
+        fallback("外盘行情本次全部失败，KPI 沿用上一版读数（非当日新数据，不写入当日历史）")
+    if not fresh_fx and (cross_old.get("fx") or {}).get("usdcny") is not None:
         cross["fx"] = cross_old["fx"]
-    if cross["bond"].get("y10") is None and (cross_old.get("bond") or {}).get("y10") is not None:
+    if not fresh_bond and (cross_old.get("bond") or {}).get("y10") is not None:
         cross["bond"] = cross_old["bond"]
     cdaily_old = cross_old.get("daily") or []
-    cdaily = [r for r in cdaily_old if r[0] != asof]
-    q = {x["code"]: x for x in cross["quotes"]}
-    if cross["quotes"] or cross["fx"].get("usdcny") is not None:
+    # 严禁把沿用的旧外盘盖上新日期写入 cross.daily：只有本次实抓到外盘行情才写外盘列
+    if fresh_quotes or fresh_fx or fresh_bond:
+        cdaily = [r for r in cdaily_old if r[0] != asof]
+        qf = {x["code"]: x for x in cross["quotes"]} if fresh_quotes else {}
         cdaily.append([asof,
-                       (q.get("HSI") or {}).get("chg"), (q.get("NDX") or {}).get("chg"),
-                       (q.get("SPX") or {}).get("chg"), (q.get("UDI") or {}).get("price"),
-                       cross["fx"].get("usdcny"), cross["bond"].get("y10")])
+                       (qf.get("HSI") or {}).get("chg"), (qf.get("NDX") or {}).get("chg"),
+                       (qf.get("SPX") or {}).get("chg"), (qf.get("UDI") or {}).get("price"),
+                       cross["fx"].get("usdcny") if fresh_fx else None,
+                       cross["bond"].get("y10") if fresh_bond else None])
     else:
-        cdaily = list(cdaily_old)      # 全部失败时保留上一版，不写全 null 行
+        cdaily = [r for r in cdaily_old if r[0] != asof]
     cdaily.sort(key=lambda r: r[0])
 
     out = {
