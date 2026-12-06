@@ -5,22 +5,24 @@ const R=XL.rows||[];
 const allD=R.map(r=>r[0]);
 const view=()=>W.range>0&&R.length>W.range?R.slice(-W.range):R.slice();
 const IV=1e8;                                    // 报表原始单位为元
+const div=(v,d)=>v==null?null:v/d;
 
 function dec(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];
   const bal=xnum(a[5]), prev=xnum(b[5]), chg=(bal!=null&&prev!=null)?(bal-prev)/IV:null;
   const net=xnum(a[3]), buy=xnum(a[2]), pct=xnum(a[6]);
-  const amt=M.a[M.n-1];
+  const j=a[0]!=null?M.dateIdx[a[0]]:null;
+  const amt=j!=null?M.a[j]:null;
   const ratio=buy!=null&&amt?buy/1e8/amt*100:null;
   let level='杠杆水位：常态',tone=C.dim;
   if(chg!=null&&chg>150){level='融资余额明显回升';tone=C.up;}
   else if(chg!=null&&chg<-150){level='融资余额明显回落';tone=C.down;}
   const body=
-    '截至 <b>'+dateFmt(a[0]||'')+'</b>（T+1 披露），两融余额 <b>'+xf(bal/1e12,4)+' 万亿元</b>，'+
+    '截至 <b>'+dateFmt(a[0]||'')+'</b>（T+1 披露），两融余额 <b>'+xf(div(bal,1e12),4)+' 万亿元</b>，'+
     '较上一交易日 <b style="color:'+(chg>0?C.up:C.down)+'">'+xsgn(chg)+' 亿元</b>；'+
-    '其中融资余额 '+xf(xnum(a[1])/IV,0)+' 亿、融券余额 '+xf(xnum(a[4])/IV,0)+' 亿。'+
-    '当日融资买入额 '+xf(buy/IV,0)+' 亿，约占两市成交额 <b>'+xf(ratio,2)+'%</b>；'+
-    '融资净买入 '+xsgn(net/IV)+' 亿，两融余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
+    '其中融资余额 '+xf(div(xnum(a[1]),IV),0)+' 亿、融券余额 '+xf(div(xnum(a[4]),IV),0)+' 亿。'+
+    '当日融资买入额 '+xf(div(buy,IV),0)+' 亿，约占同期全市场成交额 <b>'+xf(ratio,2)+'%</b>（按 '+dateFmt(a[0]||'')+' 对齐）；'+
+    '融资净买入 '+xsgn(div(net,IV))+' 亿，融资余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
     '两融是<b>真实可核验的杠杆资金</b>，但属于同步指标：余额上升往往与指数上涨同时发生，'+
     '不能单独当作领先信号；且披露滞后一个交易日，不适合做盘中择时。<br>'+
     '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
@@ -30,14 +32,14 @@ function dec(){
 }
 function kpi(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];
-  const bal=xnum(a[5]), prev=xnum(b[5]);
+  const bal=xnum(a[5]), prev=xnum(b[5]), chg=(bal!=null&&prev!=null)?(bal-prev)/IV:null;
   XKPI('LV_KPI',[
-    ['两融余额',xf(bal/1e12,4)+' 万亿',dateFmt(a[0]||'')+' · T+1'],
-    ['日变动',xsgn((bal-prev)/IV)+' 亿','较上一交易日',xcls((bal-prev)/IV)],
-    ['融资买入额',xf0(xnum(a[2])/IV)+' 亿','当日'],
-    ['融资净买入',xsgn(xnum(a[3])/IV)+' 亿','当日',xcls(xnum(a[3]))],
-    ['融券余额',xf0(xnum(a[4])/IV)+' 亿','当日'],
-    ['占流通市值',xf(xnum(a[6]),3)+'%','东财报表口径'],
+    ['两融余额',xf(div(bal,1e12),4)+' 万亿',dateFmt(a[0]||'')+' · T+1'],
+    ['日变动',xsgn(chg)+' 亿','较上一交易日',xcls(chg)],
+    ['融资买入额',xf0(div(xnum(a[2]),IV))+' 亿','当日'],
+    ['融资净买入',xsgn(div(xnum(a[3]),IV))+' 亿','当日',xcls(xnum(a[3]))],
+    ['融券余额',xf0(div(xnum(a[4]),IV))+' 亿','当日'],
+    ['融资占流通市值',xf(xnum(a[6]),3)+'%','RZYEZB 报表口径'],
     ['历史样本',xf0(R.length)+' 日',dateFmt(allD[0]||'')+' 起'],
     ['ETF 季度申赎',xf0(Object.values(XE.quarterly||{}).reduce((s,v)=>s+v.length,0))+' 期','真实季报']
   ]);
@@ -45,7 +47,7 @@ function kpi(){
 function drawBal(){
   const r=view(), d=r.map(z=>z[0]);
   XTS('lv-bal',d,[
-    {name:'两融余额(万亿)',data:r.map(z=>xnum(z[5])/1e12),color:C.up,width:1.6},
+    {name:'两融余额(万亿)',data:r.map(z=>div(xnum(z[5]),1e12)),color:C.up,width:1.6},
     {name:'上证指数(右)',data:d.map(dt=>{const j=M.dateIdx[dt];return j==null?null:M.px[j];}),color:C.white,axis:'right'}
   ],{fmt:v=>Number(v).toFixed(3),fmt2:f0,pad:{l:56,r:62,t:18,b:24}});
 }
@@ -58,14 +60,16 @@ function drawNet(){
 }
 function drawRatio(){
   const r=view(), d=r.map(z=>z[0]);
-  XTS('lv-ratio',d,[{name:'两融余额/流通市值',data:r.map(z=>z[6]),color:C.purple}],
+  XTS('lv-ratio',d,[{name:'融资余额/流通市值',data:r.map(z=>z[6]),color:C.purple}],
       {fmt:v=>Number(v).toFixed(2)+'%'});
 }
 function drawEtf(){
   const q=XE.quarterly||{}, m={};
   Object.keys(q).forEach(c=>(q[c]||[]).forEach(z=>{
+    const b=xnum(z[1]), sl=xnum(z[2]);
+    if(b==null||sl==null) return;
     const s=m[z[0]]||(m[z[0]]={buy:0,sell:0,n:0});
-    s.buy+=xnum(z[1])||0;s.sell+=xnum(z[2])||0;s.n++;
+    s.buy+=b;s.sell+=sl;s.n++;
   }));
   const ds=Object.keys(m).sort().slice(-8);
   XBAR('lv-etf',ds.map(dt=>({label:dateFmt(dt),value:m[dt].buy-m[dt].sell,
@@ -77,10 +81,10 @@ function drawTab(){
   XTAB('lv-tab',r.map((z,i)=>{
     const prev=R[R.length-2-i];
     const d=prev&&xnum(z[5])!=null&&xnum(prev[5])!=null?(z[5]-prev[5])/IV:null;
-    return '<tr><td class="l">'+dateFmt(z[0])+'</td><td>'+xf0(xnum(z[1])/IV)+'</td>'+
-      '<td class="'+xcls(d)+'">'+xsgn(d)+'</td><td>'+xf0(xnum(z[2])/IV)+'</td>'+
-      '<td class="'+xcls(xnum(z[3]))+'">'+xsgn(xnum(z[3])/IV)+'</td>'+
-      '<td>'+xf0(xnum(z[4])/IV)+'</td><td>'+xf0(xnum(z[5])/IV)+'</td>'+
+    return '<tr><td class="l">'+dateFmt(z[0])+'</td><td>'+xf0(div(xnum(z[1]),IV))+'</td>'+
+      '<td class="'+xcls(d)+'">'+xsgn(d)+'</td><td>'+xf0(div(xnum(z[2]),IV))+'</td>'+
+      '<td class="'+xcls(xnum(z[3]))+'">'+xsgn(div(xnum(z[3]),IV))+'</td>'+
+      '<td>'+xf0(div(xnum(z[4]),IV))+'</td><td>'+xf0(div(xnum(z[5]),IV))+'</td>'+
       '<td>'+xf(xnum(z[6]),3)+'%</td></tr>';
   }));
 }

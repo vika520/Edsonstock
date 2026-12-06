@@ -4,8 +4,10 @@ const W={range:120,grp:'all'};
 const LAST=ELAST;
 const todayVr=E.cvr[LAST], todayChg=E_PXCHG[LAST];
 const todayAmt=E.coreTotal[LAST], todayRatio=E.ratio[LAST];
-const Q=XE.quarterly||{}, DAILY=(XE.daily||[]);
-const lastDay=DAILY[DAILY.length-1]||[null,{}], prevDay=DAILY.length>1?DAILY[DAILY.length-2]:null;
+const Q=XE.quarterly||{}, DAILY_RAW=(XE.daily||[]);
+const DAILY=DAILY_RAW.filter(r=>Object.values(r[1]||{}).filter(v=>v!=null).length>=20);
+const lastDay=DAILY[DAILY.length-1]||DAILY_RAW[DAILY_RAW.length-1]||[null,{}];
+const prevDay=DAILY.length>1?DAILY[DAILY.length-2]:null;
 const sharesNow=lastDay[1]||{}, sharesPrev=prevDay?prevDay[1]:null;
 const sumShares=o=>Object.values(o||{}).reduce((s,v)=>s+(xnum(v)||0),0);
 const okN=Object.values(sharesNow).filter(v=>v!=null).length;
@@ -13,10 +15,11 @@ const common=sharesPrev?Object.keys(sharesNow).filter(k=>sharesPrev[k]!=null&&sh
 const netEst=common.length?common.reduce((s,k)=>s+(sharesNow[k]-sharesPrev[k]),0):null;
 const qNet=[];
 Object.keys(Q).forEach(c=>(Q[c]||[]).slice(0,1).forEach(z=>{
-  qNet.push({code:c,name:(E.by[c]||{}).name||c,buy:xnum(z[1]),sell:xnum(z[2]),
-             shares:xnum(z[3]),period:z[0],net:(xnum(z[1])||0)-(xnum(z[2])||0)});
+  const b=xnum(z[1]), s=xnum(z[2]);
+  qNet.push({code:c,name:(E.by[c]||{}).name||c,buy:b,sell:s,
+             shares:xnum(z[3]),period:z[0],net:(b!=null&&s!=null)?(b-s):null});
 }));
-const qTotalNet=qNet.reduce((s,x)=>s+x.net,0);
+const qTotalNet=qNet.reduce((s,x)=>s+(x.net||0),0);
 /* 逐日方向代理：Σ sign(当日涨跌) × 当日成交额，只用真实日线，可回看全历史 */
 const N=E.dates.length;
 const DIR=new Array(N).fill(null);
@@ -27,12 +30,7 @@ for(let i=1;i<N;i++){
   });
   if(ok)DIR[i]=s0;
 }
-const MA20=new Array(N).fill(null);
-for(let i=0;i<N;i++){
-  let t=0,c=0;
-  for(let j=Math.max(0,i-19);j<=i;j++){if(E.coreTotal[j]!=null){t+=E.coreTotal[j];c++;}}
-  if(c)MA20[i]=t/c;
-}
+const MA20=ma(E.coreTotal,20,1);
 const dayDir=DIR[LAST]==null?null:DIR[LAST];
 const dayMa=MA20[LAST];
 
@@ -216,9 +214,9 @@ function drawQuarterTable(){
   Object.keys(Q).forEach(c=>(Q[c]||[]).slice(0,4).forEach(z=>{
     const b=xnum(z[1]),s=xnum(z[2]);
     rows.push({d:z[0],c:c,name:(E.by[c]||{}).name||c,b:b,s:s,
-               net:(b||0)-(s||0),sh:xnum(z[3])});
+               net:(b!=null&&s!=null)?(b-s):null,sh:xnum(z[3])});
   }));
-  rows.sort((a,b)=>b.d.localeCompare(a.d)||Math.abs(b.net)-Math.abs(a.net));
+  rows.sort((a,b)=>b.d.localeCompare(a.d)||Math.abs(b.net||0)-Math.abs(a.net||0));
   $('#etf-gcount').textContent='共 '+rows.length+' 条季度记录（8 只 × 最近 4 期）';
   XTAB('etf-gtab',rows.map(r=>'<tr><td class="l">'+dateFmt(r.d)+'</td>'+
     '<td class="l">'+esc(r.name.slice(0,12))+'</td><td>'+xf(r.b,2)+'</td><td>'+xf(r.s,2)+'</td>'+

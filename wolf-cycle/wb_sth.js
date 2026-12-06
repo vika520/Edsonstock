@@ -80,7 +80,11 @@ function dec(){
     '<span style="color:#5C6570">因果检验（spread≤mean−2σ 首次进入）：</span>'+
     (f20&&f60
       ? '历史触发 '+xf0((f20.events||0))+' 次；其后 20 日胜率 '+xf(f20.winRate,1)+'%（基准 '+xf(f20.baseline,1)+'%，p='+f20.p+'）、'+
-        '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+(f60.sig?'<b style="color:'+C.accent+'">60日显著</b>':'<b>均不显著</b>')+
+        '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+
+        ((f20.sig&&f60.sig)?'<b style="color:'+C.accent+'">20日与60日均显著</b>'
+         :f60.sig?'<b style="color:'+C.accent+'">60日显著</b>'
+         :f20.sig?'<b style="color:'+C.accent+'">20日显著（60日不显著）</b>'
+         :'<b>均不显著</b>')+
         '。注意：−2σ 是逆势信号，持续阴跌中会连续触发连续失效（2026-09 宁德即为例）。'
       : '样本不足');
   XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body);
@@ -243,7 +247,7 @@ function sxMove(e){
   if(!sxDrag) return;
   const L=(T().dates||[]).length; if(!L||VIEW.n<=0){return;}
   const c=e.currentTarget, geo=c._sxGeo; if(!geo) return;
-  const dx=e.clientX-sxDrag.x;
+  const dx=(e.clientX-c.getBoundingClientRect().left)-sxDrag.x;
   if(!sxDrag.moved && Math.abs(dx)<3) return;
   sxDrag.moved=true;
   const delta=Math.round(dx/geo.W*VIEW.n);

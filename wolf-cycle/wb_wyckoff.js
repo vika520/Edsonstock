@@ -490,10 +490,12 @@ function drawInfo(){
   $('#wy-evcount').textContent=S.ev.length+' 个事件 / '+(S.segs||[]).length+' 段';
 }
 function drawLegend(){
-  $('#wy-legend').innerHTML=EVDEF.map(e=>
-    '<tr><td class="l"><span class="pill" style="background:'+e[3]+'22;color:'+e[3]+'">'+esc(e[0])+'</span></td>'+
-    '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
-    '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>').join('');
+  $('#wy-legend').innerHTML=EVDEF.map(e=>{
+    const col=dye(e[3]);
+    return '<tr><td class="l"><span class="pill" style="background:'+col+'22;color:'+col+'">'+esc(e[0])+'</span></td>'+
+      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
+      '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>';
+  }).join('');
 }
 function caveat(){
   const cv=WK.coverage||{};

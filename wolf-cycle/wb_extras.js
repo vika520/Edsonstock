@@ -56,11 +56,13 @@ function XBAR(id, rows, opts) {
   let hi = centered ? Math.max(...vals.map(Math.abs)) * 1.12 : Math.max(...vals) * 1.12;
   if (hi === lo) hi = lo + 1;
   const X = v => g.L + (v - lo) / (hi - lo) * g.W;
-  for (let k = 0; k <= 3; k++) {
-    const v = lo + (hi - lo) * k / 3;
-    hline(x, g.L, g.L + g.W, g.B - k / 3 * g.H, k === 0 ? C.line2 : C.line);
-    txt(x, (opts.fmt || f1)(v), g.L - 7, g.B - k / 3 * g.H, C.dim2, 'right');
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    const gx = X(v);
+    vline(x, g.T, g.B, gx, C.line);
+    txt(x, (opts.fmt || f1)(v), gx, g.B + 12, C.dim2, 'center');
   }
+  hline(x, g.L, g.L + g.W, g.B, C.line2);
   if (centered) vline(x, g.T, g.B, X(0), C.line2);
   const bh = g.H / rows.length;
   rows.forEach((r, i) => {
@@ -69,10 +71,15 @@ function XBAR(id, rows, opts) {
     const a = Math.min(X(0), X(v)), b = Math.max(X(0), X(v));
     rect(x, centered ? a : g.L, y, centered ? Math.max(1, b - a) : Math.max(1, X(v) - g.L), h,
          (r.color || (v >= 0 ? C.up : C.down)) + 'bb');
-    txt(x, r.label, g.L - 7, y + h / 2, C.txt, 'right');
-    txt(x, (opts.labelFmt || f1)(v) + (opts.unit || ''),
-        (centered ? (v >= 0 ? b : a) : X(v)) + 5, y + h / 2, C.txt, 'left');
-    if (r.right) txt(x, r.right, g.L + g.W + 6, y + h / 2, C.dim2, 'right');
+    txt(x, r.label, g.L - 8, y + h / 2, C.txt, 'right');
+    const lbl = (opts.labelFmt || f1)(v) + (opts.unit || '');
+    if (centered && v < 0) {
+      txt(x, lbl, Math.max(g.L + 2, a - 5), y + h / 2, C.txt, a - g.L > 44 ? 'right' : 'left');
+    } else {
+      const rx = (centered ? b : X(v)) + 5;
+      txt(x, lbl, Math.min(g.L + g.W - 2, rx), y + h / 2, C.txt, (g.L + g.W - rx) < 42 ? 'right' : 'left');
+    }
+    if (r.right) txt(x, r.right, g.L + g.W + 8, y + h / 2, C.dim2, 'left');
   });
 }
 
@@ -176,7 +183,8 @@ function XTS(id, dates, series, opts) {
     let h = '<b>' + dateFmt(dates[i]) + '</b>';
     series.forEach(s => {
       const v = (s.data || [])[i];
-      h += '<br>' + s.name + '：<b>' + (v == null || !isFinite(v) ? '—' : (opts.fmt || f2)(v)) + '</b>';
+      const fn = (s.axis === 'right' && opts.fmt2) ? opts.fmt2 : (opts.fmt || f2);
+      h += '<br>' + s.name + '：<b>' + (v == null || !isFinite(v) ? '—' : fn(v)) + '</b>';
     });
     return h;
   });

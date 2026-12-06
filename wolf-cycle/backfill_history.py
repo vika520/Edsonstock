@@ -35,7 +35,8 @@ OUT = os.path.join(DATA, "history.json")
 
 DC = "https://datacenter-web.eastmoney.com/api/data/v1/get?"
 THS = "https://data.10jqka.com.cn/dataapi/limit_up/"
-QQ = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,2024-01-01,2026-12-31,800,qfq"
+TX_HOSTS = ["web.ifzq.gtimg.cn", "ifzq.gtimg.cn"]
+QQ = "https://%s/appstock/app/fqkline/get?param=%s,day,,,600,"
 THS_FIELD = ("199112,10,9001,330323,330324,330325,9002,330329,133971,133970,"
              "1968584,3475914,9003,9004")
 
@@ -150,7 +151,7 @@ def ths_day(d):
     heights = [t.get("height") for t in tiers if isinstance(t.get("height"), int)]
     lb2 = sum(t.get("number") or len(t.get("code_list") or [])
               for t in tiers if isinstance(t, dict) and (t.get("height") or 0) >= 2)
-    return {"zt": total, "maxLb": max(heights) if heights else None, "lb2": lb2 or None}
+    return {"zt": total, "maxLb": max(heights) if heights else None, "lb2": lb2}
 
 
 def build_sentiment(dates):
@@ -176,9 +177,13 @@ def build_sentiment(dates):
 
 # ---------------------------------------------------------------- 3. 跨市场日度
 def qq_close(code):
-    j = jparse(curl(QQ % code, retries=2))
-    node = (j.get("data") or {}).get(code) or {}
-    arr = node.get("day") or node.get("qfqday") or []
+    arr = []
+    for host in TX_HOSTS:
+        j = jparse(curl(QQ % (host, code), "https://gu.qq.com/", retries=2))
+        node = (j.get("data") or {}).get(code) or {}
+        arr = node.get("day") or node.get("qfqday") or []
+        if arr:
+            break
     out = {}
     for r in arr:
         try:
@@ -207,13 +212,11 @@ def build_cross():
     se = erp.get("series") or {}
     fi = (se.get("fields") or []).index("y10") if "y10" in (se.get("fields") or []) else 3
     y10 = {r[0]: r[fi] for r in (se.get("rows") or []) if len(r) > fi}
-    # 以港股交易日为主轴（与 A 股交易日接近），美股取「不晚于当日」的最近一次收盘
+    # 以港股交易日为主轴（与 A 股交易日接近），美股严格取早于当日（< d）的前一交易夜收盘，避免历史段引入未来函数
     days = sorted(chg["hsi"])[-460:]
 
     def at(m, d):
-        if d in m:
-            return m[d]
-        prev = [x for x in m if x <= d]
+        prev = [x for x in m if x < d]
         return m[prev[-1]] if prev else None
 
     rows = [[d, chg["hsi"].get(d), at(chg["ndx"], d), at(chg["spx"], d),
@@ -221,8 +224,8 @@ def build_cross():
     print("  跨市场历史：%d 个交易日（%s ~ %s）；中债10Y 库 %d 日；美元指数/汇率无历史源，留空"
           % (len(rows), rows[0][0] if rows else "-", rows[-1][0] if rows else "-", len(y10)))
     return {"fields": ["date", "hsi", "ndx", "spx", "udi", "fx", "y10"], "daily": rows,
-            "source": "腾讯 hkHSI / us.IXIC / us.INX / us.DJI 日线涨跌幅 + erp.json 中债 10Y 日频",
-            "note": "美股为不晚于该日的最近收盘（隔夜），跨时区不同步；美元指数与人民币汇率无免费日度历史源，历史列留空，当日 KPI 仍有读数。"}
+            "source": "腾讯 hkHSI / us.IXIC / us.INX 日线涨跌幅 + erp.json 中债 10Y 日频",
+            "note": "美股严格取早于该日（< d）的前一交易夜收盘，避免历史段引入未来函数；美元指数与人民币汇率无免费日度历史源，历史列留空，当日 KPI 仍有读数。"}
 
 
 # ---------------------------------------------------------------- 4. 不可回补项（显式声明）
@@ -253,22 +256,31 @@ def main():
     old = jload(OUT, {}) or {}
     print("=== 历史回补 %s ===" % ("增量" if inc else "全量"))
 
-    dates = trade_dates(8 if inc else 250)
+    # 增量模式多取 1 天（9 天）用于计算第 2 天起的晋级率分母，防止窗口首日 promo=None 抹除旧记录
+    dates = trade_dates(9 if inc else 250)
     val = build_valuation(6 if inc else args.pages, keep=250)
     sen = build_sentiment(dates)
     cro = build_cross()
 
     # 增量模式下把新数据合并进已有序列，避免覆盖已回补的长历史
-    def merge_rows(oldrows, newrows, key=0):
-        m = {r[key]: r for r in (oldrows or [])}
+    def merge_rows(oldrows, newrows, key=0, preserve_idx=None):
+        m = {r[key]: list(r) for r in (oldrows or [])}
         for r in newrows or []:
-            m[r[key]] = r
+            nr = list(r)
+            if preserve_idx is not None and nr[key] in m:
+                if nr[preserve_idx] is None and m[nr[key]][preserve_idx] is not None:
+                    nr[preserve_idx] = m[nr[key]][preserve_idx]
+            m[nr[key]] = nr
         return [m[k] for k in sorted(m)]
 
     if inc and old:
         val["daily"] = merge_rows((old.get("valuation") or {}).get("daily"), val["daily"])
-        sen["rows"] = merge_rows((old.get("sentiment") or {}).get("rows"), sen["rows"])
-        cro["daily"] = merge_rows((old.get("cross") or {}).get("daily"), cro["daily"])
+        sen["rows"] = merge_rows((old.get("sentiment") or {}).get("rows"), sen["rows"], preserve_idx=4)
+        if cro["daily"]:
+            cro["daily"] = merge_rows((old.get("cross") or {}).get("daily"), cro["daily"])
+        else:
+            print("  [warn] 跨市场日线拉取为空，保留上一版 cross.daily（需检查腾讯接口）")
+            cro["daily"] = (old.get("cross") or {}).get("daily") or []
 
     out = {
         "meta": {

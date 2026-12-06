@@ -115,17 +115,18 @@ def read_wave(idx):
     piv, trend = causal_pivots(c, 0.08)
     last = piv[-1] if piv else None
     n = len(c)
-    lag = (n - 1 - last["confirm"]) if last else None
+    lag = (last["confirm"] - last["i"]) if last else None
+    since = (n - 1 - last["confirm"]) if last else None
     seg_hi, seg_lo = max(c[last["i"]:]) if last else c[-1], min(c[last["i"]:]) if last else c[-1]
     pos = (c[-1] - seg_lo) / (seg_hi - seg_lo) * 100 if seg_hi > seg_lo else 50
-    phase = "上行确认段" if trend == 1 else "下行确认段"
-    txt = ("因果 ZigZag（反转阈值 8%%）最近一次确认%s在 %.2f（%s），确认滞后 %d 根；"
-           "当前处于%s，未确认段位于 %.0f%% 分位。" %
+    phase = "未确认上行段" if trend == 1 else "未确认下行段"
+    txt = ("因果 ZigZag（反转阈值 8%%）最近一次确认%s在 %.2f（%s），该拐点确认滞后 %d 根（距确认已过去 %d 根）；"
+           "当前处于%s，段内价格位于 %.0f%% 分位。" %
            ("高点" if last and last["t"] == "H" else "低点",
             last["p"] if last else c[-1], rows[last["i"]][0] if last else "—",
-            lag or 0, phase, pos))
+            lag or 0, since or 0, phase, pos))
     return {"phase": phase, "pivot": last["p"] if last else None,
-            "pivotType": last["t"] if last else None, "lag": lag, "segPos": pos,
+            "pivotType": last["t"] if last else None, "lag": lag, "sinceConfirm": since, "segPos": pos,
             "text": txt, "kpis": [
                 {"k": "因果相位", "v": phase},
                 {"k": "最近确认极值", "v": fmt(last["p"] if last else None, 2)},
@@ -327,7 +328,7 @@ def read_wyckoff(wy, bt):
         i = e.get("i")
         recent.append({"code": e.get("code"),
                        "date": rows[i][0] if isinstance(i, int) and 0 <= i < len(rows) else "—",
-                       "close": e.get("close")})
+                       "close": e.get("px") if e.get("px") is not None else e.get("close")})
     rng = res.get("rng") or {}
     lo, hi = rng.get("lo"), rng.get("hi")
     pos = ((rows[-1][4] - lo) / (hi - lo) * 100) if (lo and hi and hi > lo) else None
@@ -561,7 +562,10 @@ def read_sth(sth):
              fmt(f20.get("p"), 3) if f20 else "—",
              fmt(f60.get("winRate"), 1, "%") if f60 else "—",
              fmt(f60.get("p"), 3) if f60 else "—",
-             "60 日显著" if (f60 or {}).get("sig") else "均不显著"))
+             ("20 日与 60 日均显著" if ((f20 or {}).get("sig") and (f60 or {}).get("sig"))
+              else "60 日显著" if (f60 or {}).get("sig")
+              else "20 日显著（60 日不显著）" if (f20 or {}).get("sig")
+              else "均不显著")))
     return {
         "kpis": [{"k": "STH80 成本", "v": fmt(s.get("sth80"), 2)},
                  {"k": "收盘", "v": fmt(s.get("close"), 2)},

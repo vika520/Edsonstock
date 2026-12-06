@@ -7,8 +7,12 @@ const uDates=Object.keys(uBy).sort().slice(0,18);
 
 function dec(){
   const cap=U.reduce((s,x)=>s+(xnum(x.cap)||0),0);
-  const near=U.filter(x=>x.date<='20261213').length;
-  const bAmt=B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e4;
+  const baseStr=String(D.asof||'').replace(/\D/g,'');
+  const baseDt=baseStr.length===8?new Date(+baseStr.slice(0,4),+baseStr.slice(4,6)-1,+baseStr.slice(6,8)):new Date();
+  const cutDt=new Date(baseDt.getTime()+30*86400000);
+  const cutStr=''+cutDt.getFullYear()+String(cutDt.getMonth()+1).padStart(2,'0')+String(cutDt.getDate()).padStart(2,'0');
+  const near=U.filter(x=>x.date<=cutStr).length;
+  const bAmt=B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e8;
   const top=B.slice().sort((a,b)=>(xnum(b.amt)||0)-(xnum(a.amt)||0))[0]||{};
   const maxU=U.slice().sort((a,b)=>(xnum(b.cap)||0)-(xnum(a.cap)||0))[0]||{};
   let level='供给压力：可观测',tone=C.dim;

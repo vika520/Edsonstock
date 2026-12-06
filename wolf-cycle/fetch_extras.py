@@ -107,7 +107,11 @@ def jget(url, referer=None, retries=3):
 
 def num(v, default=None):
     try:
-        if v is None or v == "" or v == "-":
+        if v is None:
+            return default
+        if isinstance(v, str):
+            v = v.replace(",", "").strip()
+        if v == "" or v == "-":
             return default
         return float(v)
     except Exception:
@@ -226,11 +230,13 @@ def parse_cffex_day(raw, date, spot):
         far = arr[-1]
         today = dt.date(int(date[:4]), int(date[4:6]), int(date[6:8]))
         s = sp.get(FUT_SPOT[pid])
-        days = max(1, (near["exp"] - today).days)
+        raw_days = (near["exp"] - today).days
+        days = max(0, raw_days)
         days2 = max(1, (second["exp"] - today).days)
         basis = near["close"] - s if s else None
         basis2 = second["close"] - s if s else None
-        ann = (basis / s * 365 / days * 100) if (basis is not None and s) else None
+        # 交割当日(raw_days<=0)剩余天数归零，不再强压为 1 天导致年化贴水爆炸
+        ann = (basis / s * 365 / raw_days * 100) if (basis is not None and s and raw_days >= 1) else None
         # 次月合约年化：临近到期时当月年化会被 365/days 放大，次月口径更平滑
         ann2 = (basis2 / s * 365 / days2 * 100) if (basis2 is not None and s) else None
         frows[pid] = {
@@ -353,7 +359,7 @@ def fetch_etf_quarterly():
             if len(cells) >= 4 and re.match(r"\d{4}-\d{2}-\d{2}", cells[0]):
                 rows.append([cells[0].replace("-", ""),
                              num(cells[1]), num(cells[2]), num(cells[3]),
-                             num(cells[4].replace(",", "")) if len(cells) > 4 else None])
+                             num(cells[4]) if len(cells) > 4 else None])
         return code, rows[:12]
 
     with ThreadPoolExecutor(max_workers=2) as ex:
@@ -601,14 +607,17 @@ def fetch_cross():
     m = re.search(r'fx_susdcnh="([^"]+)"', raw or "")
     if m:
         fx["usdcnh"] = num(m.group(1).split(",")[1])
-    cn = ((jget(E + "?reportName=RPTA_WEB_TREASURYYIELD&columns=ALL&pageSize=3&pageNumber=1"
+    cn = ((jget(E + "?reportName=RPTA_WEB_TREASURYYIELD&columns=ALL&pageSize=60&pageNumber=1"
                 "&sortColumns=SOLAR_DATE&sortTypes=-1&source=WEB&client=WEB", retries=2)
            .get("result") or {}).get("data") or [])
     bond = {"date": "", "y10": None, "rows": []}
     for r in cn:
         try:
-            bond["rows"].append([(r.get("SOLAR_DATE") or "")[:10].replace("-", ""),
-                                 num(r.get("EMM00166469"))])
+            # EMM00166466 = 中债 10 年期国债到期收益率（与 ERP 同源；原 EMM00166469 实为 30 年期）
+            v10 = num(r.get("EMM00166466"))
+            dstr = (r.get("SOLAR_DATE") or "")[:10].replace("-", "")
+            if dstr and v10 is not None:
+                bond["rows"].append([dstr, v10])
         except Exception:
             pass
     if bond["rows"]:

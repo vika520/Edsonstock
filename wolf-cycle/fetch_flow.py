@@ -139,9 +139,10 @@ def calendar_from(kl, nsyms):
 def fetch_index_ohlcv():
     """4 个宽基指数 OHLCV（不复权），2016 起；OBV / A-D / 相对强度的真实输入。"""
     out = {}
+    today_iso = dt.date.today().isoformat()
     for code in INDEX_CODES:
         allrows = {}
-        for a, b in (("2016-01-01", "2020-12-31"), ("2021-01-01", "2026-12-31")):
+        for a, b in (("2016-01-01", "2020-12-31"), ("2021-01-01", today_iso)):
             raw = None
             for host in TX_HOSTS:
                 try:

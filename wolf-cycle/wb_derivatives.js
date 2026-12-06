@@ -40,7 +40,7 @@ function kpi(){
   const snap=(XD.snapshot||{})[p]||{}, rank=(XD.rank||{})[p]||{};
   const o=orows(W.opt,60), ol=o[o.length-1]||[];
   XKPI('DV_KPI',[
-    ['当月基差',xf(last[fi('basis')],1)+' 点','期货−现货',xcls(-xnum(last[fi('basis')]))],
+    ['当月基差',xf(last[fi('basis')],1)+' 点','期货−现货',xcls(xnum(last[fi('basis')]))],
     ['当月年化贴水',xf(last[fi('annNear')],2)+'%','剩 '+xf0(last[fi('daysToExpiry')])+' 天'],
     ['次月年化贴水',xf(last[fi('annSecond')],2)+'%','剩 '+xf0(last[fi('days2')])+' 天','amber'],
     ['当月持仓',xf0(last[fi('nearOI')])+' 手',esc(last[fi('nearId')]||'')],
@@ -59,8 +59,9 @@ function drawBasis(){
 }
 function drawAnn(){
   const r=rows(W.prod,W.range), d=r.map(z=>z[0]);
+  const di=fi('daysToExpiry'), ai=fi('annNear');
   XTS('dv-ann',d,[
-    {name:'当月年化',data:r.map(z=>z[fi('annNear')]),color:C.accent},
+    {name:'当月年化(剩>2天)',data:r.map(z=>(xnum(z[di])!=null&&z[di]<=2)?null:z[ai]),color:C.accent},
     {name:'次月年化',data:r.map(z=>z[fi('annSecond')]),color:C.blue,width:1.8},
     {name:'零轴',data:d.map(()=>0),color:C.line2,width:1,dash:[2,4]}
   ],{zero:true,fmt:f1});

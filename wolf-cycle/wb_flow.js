@@ -450,7 +450,7 @@ function drawTmtTable(){
     const b=g[nm]||{},bs=b.boards||[];
     bs.forEach((z,k)=>{
       h+='<tr><td class="l">'+(k===0?nm:'')+'</td><td class="l">'+esc(z.name)+'</td>'+
-        '<td>'+f2(z.amount/1e8)+'</td><td>'+f2(market?z.amount/market*100:null)+'</td>'+
+        '<td>'+f2(z.amount/1e8)+'</td><td>'+f2(market?(z.amount/1e8)/market*100:null)+'</td>'+
         '<td class="'+cls(z.chg)+'">'+sgn(z.chg)+'</td></tr>';
     });
   });

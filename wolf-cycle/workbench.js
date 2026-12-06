@@ -441,11 +441,13 @@ function XBAR(id, rows, opts) {
   let hi = centered ? Math.max(...vals.map(Math.abs)) * 1.12 : Math.max(...vals) * 1.12;
   if (hi === lo) hi = lo + 1;
   const X = v => g.L + (v - lo) / (hi - lo) * g.W;
-  for (let k = 0; k <= 3; k++) {
-    const v = lo + (hi - lo) * k / 3;
-    hline(x, g.L, g.L + g.W, g.B - k / 3 * g.H, k === 0 ? C.line2 : C.line);
-    txt(x, (opts.fmt || f1)(v), g.L - 7, g.B - k / 3 * g.H, C.dim2, 'right');
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    const gx = X(v);
+    vline(x, g.T, g.B, gx, C.line);
+    txt(x, (opts.fmt || f1)(v), gx, g.B + 12, C.dim2, 'center');
   }
+  hline(x, g.L, g.L + g.W, g.B, C.line2);
   if (centered) vline(x, g.T, g.B, X(0), C.line2);
   const bh = g.H / rows.length;
   rows.forEach((r, i) => {
@@ -454,10 +456,15 @@ function XBAR(id, rows, opts) {
     const a = Math.min(X(0), X(v)), b = Math.max(X(0), X(v));
     rect(x, centered ? a : g.L, y, centered ? Math.max(1, b - a) : Math.max(1, X(v) - g.L), h,
          (r.color || (v >= 0 ? C.up : C.down)) + 'bb');
-    txt(x, r.label, g.L - 7, y + h / 2, C.txt, 'right');
-    txt(x, (opts.labelFmt || f1)(v) + (opts.unit || ''),
-        (centered ? (v >= 0 ? b : a) : X(v)) + 5, y + h / 2, C.txt, 'left');
-    if (r.right) txt(x, r.right, g.L + g.W + 6, y + h / 2, C.dim2, 'right');
+    txt(x, r.label, g.L - 8, y + h / 2, C.txt, 'right');
+    const lbl = (opts.labelFmt || f1)(v) + (opts.unit || '');
+    if (centered && v < 0) {
+      txt(x, lbl, Math.max(g.L + 2, a - 5), y + h / 2, C.txt, a - g.L > 44 ? 'right' : 'left');
+    } else {
+      const rx = (centered ? b : X(v)) + 5;
+      txt(x, lbl, Math.min(g.L + g.W - 2, rx), y + h / 2, C.txt, (g.L + g.W - rx) < 42 ? 'right' : 'left');
+    }
+    if (r.right) txt(x, r.right, g.L + g.W + 8, y + h / 2, C.dim2, 'left');
   });
 }
 
@@ -561,7 +568,8 @@ function XTS(id, dates, series, opts) {
     let h = '<b>' + dateFmt(dates[i]) + '</b>';
     series.forEach(s => {
       const v = (s.data || [])[i];
-      h += '<br>' + s.name + '：<b>' + (v == null || !isFinite(v) ? '—' : (opts.fmt || f2)(v)) + '</b>';
+      const fn = (s.axis === 'right' && opts.fmt2) ? opts.fmt2 : (opts.fmt || f2);
+      h += '<br>' + s.name + '：<b>' + (v == null || !isFinite(v) ? '—' : fn(v)) + '</b>';
     });
     return h;
   });
@@ -936,8 +944,10 @@ const W={range:120,grp:'all'};
 const LAST=ELAST;
 const todayVr=E.cvr[LAST], todayChg=E_PXCHG[LAST];
 const todayAmt=E.coreTotal[LAST], todayRatio=E.ratio[LAST];
-const Q=XE.quarterly||{}, DAILY=(XE.daily||[]);
-const lastDay=DAILY[DAILY.length-1]||[null,{}], prevDay=DAILY.length>1?DAILY[DAILY.length-2]:null;
+const Q=XE.quarterly||{}, DAILY_RAW=(XE.daily||[]);
+const DAILY=DAILY_RAW.filter(r=>Object.values(r[1]||{}).filter(v=>v!=null).length>=20);
+const lastDay=DAILY[DAILY.length-1]||DAILY_RAW[DAILY_RAW.length-1]||[null,{}];
+const prevDay=DAILY.length>1?DAILY[DAILY.length-2]:null;
 const sharesNow=lastDay[1]||{}, sharesPrev=prevDay?prevDay[1]:null;
 const sumShares=o=>Object.values(o||{}).reduce((s,v)=>s+(xnum(v)||0),0);
 const okN=Object.values(sharesNow).filter(v=>v!=null).length;
@@ -945,10 +955,11 @@ const common=sharesPrev?Object.keys(sharesNow).filter(k=>sharesPrev[k]!=null&&sh
 const netEst=common.length?common.reduce((s,k)=>s+(sharesNow[k]-sharesPrev[k]),0):null;
 const qNet=[];
 Object.keys(Q).forEach(c=>(Q[c]||[]).slice(0,1).forEach(z=>{
-  qNet.push({code:c,name:(E.by[c]||{}).name||c,buy:xnum(z[1]),sell:xnum(z[2]),
-             shares:xnum(z[3]),period:z[0],net:(xnum(z[1])||0)-(xnum(z[2])||0)});
+  const b=xnum(z[1]), s=xnum(z[2]);
+  qNet.push({code:c,name:(E.by[c]||{}).name||c,buy:b,sell:s,
+             shares:xnum(z[3]),period:z[0],net:(b!=null&&s!=null)?(b-s):null});
 }));
-const qTotalNet=qNet.reduce((s,x)=>s+x.net,0);
+const qTotalNet=qNet.reduce((s,x)=>s+(x.net||0),0);
 /* 逐日方向代理：Σ sign(当日涨跌) × 当日成交额，只用真实日线，可回看全历史 */
 const N=E.dates.length;
 const DIR=new Array(N).fill(null);
@@ -959,12 +970,7 @@ for(let i=1;i<N;i++){
   });
   if(ok)DIR[i]=s0;
 }
-const MA20=new Array(N).fill(null);
-for(let i=0;i<N;i++){
-  let t=0,c=0;
-  for(let j=Math.max(0,i-19);j<=i;j++){if(E.coreTotal[j]!=null){t+=E.coreTotal[j];c++;}}
-  if(c)MA20[i]=t/c;
-}
+const MA20=ma(E.coreTotal,20,1);
 const dayDir=DIR[LAST]==null?null:DIR[LAST];
 const dayMa=MA20[LAST];
 
@@ -1148,9 +1154,9 @@ function drawQuarterTable(){
   Object.keys(Q).forEach(c=>(Q[c]||[]).slice(0,4).forEach(z=>{
     const b=xnum(z[1]),s=xnum(z[2]);
     rows.push({d:z[0],c:c,name:(E.by[c]||{}).name||c,b:b,s:s,
-               net:(b||0)-(s||0),sh:xnum(z[3])});
+               net:(b!=null&&s!=null)?(b-s):null,sh:xnum(z[3])});
   }));
-  rows.sort((a,b)=>b.d.localeCompare(a.d)||Math.abs(b.net)-Math.abs(a.net));
+  rows.sort((a,b)=>b.d.localeCompare(a.d)||Math.abs(b.net||0)-Math.abs(a.net||0));
   $('#etf-gcount').textContent='共 '+rows.length+' 条季度记录（8 只 × 最近 4 期）';
   XTAB('etf-gtab',rows.map(r=>'<tr><td class="l">'+dateFmt(r.d)+'</td>'+
     '<td class="l">'+esc(r.name.slice(0,12))+'</td><td>'+xf(r.b,2)+'</td><td>'+xf(r.s,2)+'</td>'+
@@ -1868,10 +1874,12 @@ function drawInfo(){
   $('#wy-evcount').textContent=S.ev.length+' 个事件 / '+(S.segs||[]).length+' 段';
 }
 function drawLegend(){
-  $('#wy-legend').innerHTML=EVDEF.map(e=>
-    '<tr><td class="l"><span class="pill" style="background:'+e[3]+'22;color:'+e[3]+'">'+esc(e[0])+'</span></td>'+
-    '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
-    '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>').join('');
+  $('#wy-legend').innerHTML=EVDEF.map(e=>{
+    const col=dye(e[3]);
+    return '<tr><td class="l"><span class="pill" style="background:'+col+'22;color:'+col+'">'+esc(e[0])+'</span></td>'+
+      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
+      '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>';
+  }).join('');
 }
 function caveat(){
   const cv=WK.coverage||{};
@@ -2442,7 +2450,7 @@ function drawTmtTable(){
     const b=g[nm]||{},bs=b.boards||[];
     bs.forEach((z,k)=>{
       h+='<tr><td class="l">'+(k===0?nm:'')+'</td><td class="l">'+esc(z.name)+'</td>'+
-        '<td>'+f2(z.amount/1e8)+'</td><td>'+f2(market?z.amount/market*100:null)+'</td>'+
+        '<td>'+f2(z.amount/1e8)+'</td><td>'+f2(market?(z.amount/1e8)/market*100:null)+'</td>'+
         '<td class="'+cls(z.chg)+'">'+sgn(z.chg)+'</td></tr>';
     });
   });
@@ -3321,7 +3329,11 @@ function dec(){
     '<span style="color:#5C6570">因果检验（spread≤mean−2σ 首次进入）：</span>'+
     (f20&&f60
       ? '历史触发 '+xf0((f20.events||0))+' 次；其后 20 日胜率 '+xf(f20.winRate,1)+'%（基准 '+xf(f20.baseline,1)+'%，p='+f20.p+'）、'+
-        '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+(f60.sig?'<b style="color:'+C.accent+'">60日显著</b>':'<b>均不显著</b>')+
+        '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+
+        ((f20.sig&&f60.sig)?'<b style="color:'+C.accent+'">20日与60日均显著</b>'
+         :f60.sig?'<b style="color:'+C.accent+'">60日显著</b>'
+         :f20.sig?'<b style="color:'+C.accent+'">20日显著（60日不显著）</b>'
+         :'<b>均不显著</b>')+
         '。注意：−2σ 是逆势信号，持续阴跌中会连续触发连续失效（2026-09 宁德即为例）。'
       : '样本不足');
   XDEC('SX_DEC','STH 成本判读 · '+dateFmt(t.dates[i]||''),level,tone,body);
@@ -3484,7 +3496,7 @@ function sxMove(e){
   if(!sxDrag) return;
   const L=(T().dates||[]).length; if(!L||VIEW.n<=0){return;}
   const c=e.currentTarget, geo=c._sxGeo; if(!geo) return;
-  const dx=e.clientX-sxDrag.x;
+  const dx=(e.clientX-c.getBoundingClientRect().left)-sxDrag.x;
   if(!sxDrag.moved && Math.abs(dx)<3) return;
   sxDrag.moved=true;
   const delta=Math.round(dx/geo.W*VIEW.n);
@@ -3684,7 +3696,7 @@ function kpi(){
   const snap=(XD.snapshot||{})[p]||{}, rank=(XD.rank||{})[p]||{};
   const o=orows(W.opt,60), ol=o[o.length-1]||[];
   XKPI('DV_KPI',[
-    ['当月基差',xf(last[fi('basis')],1)+' 点','期货−现货',xcls(-xnum(last[fi('basis')]))],
+    ['当月基差',xf(last[fi('basis')],1)+' 点','期货−现货',xcls(xnum(last[fi('basis')]))],
     ['当月年化贴水',xf(last[fi('annNear')],2)+'%','剩 '+xf0(last[fi('daysToExpiry')])+' 天'],
     ['次月年化贴水',xf(last[fi('annSecond')],2)+'%','剩 '+xf0(last[fi('days2')])+' 天','amber'],
     ['当月持仓',xf0(last[fi('nearOI')])+' 手',esc(last[fi('nearId')]||'')],
@@ -3703,8 +3715,9 @@ function drawBasis(){
 }
 function drawAnn(){
   const r=rows(W.prod,W.range), d=r.map(z=>z[0]);
+  const di=fi('daysToExpiry'), ai=fi('annNear');
   XTS('dv-ann',d,[
-    {name:'当月年化',data:r.map(z=>z[fi('annNear')]),color:C.accent},
+    {name:'当月年化(剩>2天)',data:r.map(z=>(xnum(z[di])!=null&&z[di]<=2)?null:z[ai]),color:C.accent},
     {name:'次月年化',data:r.map(z=>z[fi('annSecond')]),color:C.blue,width:1.8},
     {name:'零轴',data:d.map(()=>0),color:C.line2,width:1,dash:[2,4]}
   ],{zero:true,fmt:f1});
@@ -3779,22 +3792,24 @@ const R=XL.rows||[];
 const allD=R.map(r=>r[0]);
 const view=()=>W.range>0&&R.length>W.range?R.slice(-W.range):R.slice();
 const IV=1e8;                                    // 报表原始单位为元
+const div=(v,d)=>v==null?null:v/d;
 
 function dec(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];
   const bal=xnum(a[5]), prev=xnum(b[5]), chg=(bal!=null&&prev!=null)?(bal-prev)/IV:null;
   const net=xnum(a[3]), buy=xnum(a[2]), pct=xnum(a[6]);
-  const amt=M.a[M.n-1];
+  const j=a[0]!=null?M.dateIdx[a[0]]:null;
+  const amt=j!=null?M.a[j]:null;
   const ratio=buy!=null&&amt?buy/1e8/amt*100:null;
   let level='杠杆水位：常态',tone=C.dim;
   if(chg!=null&&chg>150){level='融资余额明显回升';tone=C.up;}
   else if(chg!=null&&chg<-150){level='融资余额明显回落';tone=C.down;}
   const body=
-    '截至 <b>'+dateFmt(a[0]||'')+'</b>（T+1 披露），两融余额 <b>'+xf(bal/1e12,4)+' 万亿元</b>，'+
+    '截至 <b>'+dateFmt(a[0]||'')+'</b>（T+1 披露），两融余额 <b>'+xf(div(bal,1e12),4)+' 万亿元</b>，'+
     '较上一交易日 <b style="color:'+(chg>0?C.up:C.down)+'">'+xsgn(chg)+' 亿元</b>；'+
-    '其中融资余额 '+xf(xnum(a[1])/IV,0)+' 亿、融券余额 '+xf(xnum(a[4])/IV,0)+' 亿。'+
-    '当日融资买入额 '+xf(buy/IV,0)+' 亿，约占两市成交额 <b>'+xf(ratio,2)+'%</b>；'+
-    '融资净买入 '+xsgn(net/IV)+' 亿，两融余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
+    '其中融资余额 '+xf(div(xnum(a[1]),IV),0)+' 亿、融券余额 '+xf(div(xnum(a[4]),IV),0)+' 亿。'+
+    '当日融资买入额 '+xf(div(buy,IV),0)+' 亿，约占同期全市场成交额 <b>'+xf(ratio,2)+'%</b>（按 '+dateFmt(a[0]||'')+' 对齐）；'+
+    '融资净买入 '+xsgn(div(net,IV))+' 亿，融资余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
     '两融是<b>真实可核验的杠杆资金</b>，但属于同步指标：余额上升往往与指数上涨同时发生，'+
     '不能单独当作领先信号；且披露滞后一个交易日，不适合做盘中择时。<br>'+
     '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
@@ -3804,14 +3819,14 @@ function dec(){
 }
 function kpi(){
   const a=R[R.length-1]||[], b=R[R.length-2]||[];
-  const bal=xnum(a[5]), prev=xnum(b[5]);
+  const bal=xnum(a[5]), prev=xnum(b[5]), chg=(bal!=null&&prev!=null)?(bal-prev)/IV:null;
   XKPI('LV_KPI',[
-    ['两融余额',xf(bal/1e12,4)+' 万亿',dateFmt(a[0]||'')+' · T+1'],
-    ['日变动',xsgn((bal-prev)/IV)+' 亿','较上一交易日',xcls((bal-prev)/IV)],
-    ['融资买入额',xf0(xnum(a[2])/IV)+' 亿','当日'],
-    ['融资净买入',xsgn(xnum(a[3])/IV)+' 亿','当日',xcls(xnum(a[3]))],
-    ['融券余额',xf0(xnum(a[4])/IV)+' 亿','当日'],
-    ['占流通市值',xf(xnum(a[6]),3)+'%','东财报表口径'],
+    ['两融余额',xf(div(bal,1e12),4)+' 万亿',dateFmt(a[0]||'')+' · T+1'],
+    ['日变动',xsgn(chg)+' 亿','较上一交易日',xcls(chg)],
+    ['融资买入额',xf0(div(xnum(a[2]),IV))+' 亿','当日'],
+    ['融资净买入',xsgn(div(xnum(a[3]),IV))+' 亿','当日',xcls(xnum(a[3]))],
+    ['融券余额',xf0(div(xnum(a[4]),IV))+' 亿','当日'],
+    ['融资占流通市值',xf(xnum(a[6]),3)+'%','RZYEZB 报表口径'],
     ['历史样本',xf0(R.length)+' 日',dateFmt(allD[0]||'')+' 起'],
     ['ETF 季度申赎',xf0(Object.values(XE.quarterly||{}).reduce((s,v)=>s+v.length,0))+' 期','真实季报']
   ]);
@@ -3819,7 +3834,7 @@ function kpi(){
 function drawBal(){
   const r=view(), d=r.map(z=>z[0]);
   XTS('lv-bal',d,[
-    {name:'两融余额(万亿)',data:r.map(z=>xnum(z[5])/1e12),color:C.up,width:1.6},
+    {name:'两融余额(万亿)',data:r.map(z=>div(xnum(z[5]),1e12)),color:C.up,width:1.6},
     {name:'上证指数(右)',data:d.map(dt=>{const j=M.dateIdx[dt];return j==null?null:M.px[j];}),color:C.white,axis:'right'}
   ],{fmt:v=>Number(v).toFixed(3),fmt2:f0,pad:{l:56,r:62,t:18,b:24}});
 }
@@ -3832,14 +3847,16 @@ function drawNet(){
 }
 function drawRatio(){
   const r=view(), d=r.map(z=>z[0]);
-  XTS('lv-ratio',d,[{name:'两融余额/流通市值',data:r.map(z=>z[6]),color:C.purple}],
+  XTS('lv-ratio',d,[{name:'融资余额/流通市值',data:r.map(z=>z[6]),color:C.purple}],
       {fmt:v=>Number(v).toFixed(2)+'%'});
 }
 function drawEtf(){
   const q=XE.quarterly||{}, m={};
   Object.keys(q).forEach(c=>(q[c]||[]).forEach(z=>{
+    const b=xnum(z[1]), sl=xnum(z[2]);
+    if(b==null||sl==null) return;
     const s=m[z[0]]||(m[z[0]]={buy:0,sell:0,n:0});
-    s.buy+=xnum(z[1])||0;s.sell+=xnum(z[2])||0;s.n++;
+    s.buy+=b;s.sell+=sl;s.n++;
   }));
   const ds=Object.keys(m).sort().slice(-8);
   XBAR('lv-etf',ds.map(dt=>({label:dateFmt(dt),value:m[dt].buy-m[dt].sell,
@@ -3851,10 +3868,10 @@ function drawTab(){
   XTAB('lv-tab',r.map((z,i)=>{
     const prev=R[R.length-2-i];
     const d=prev&&xnum(z[5])!=null&&xnum(prev[5])!=null?(z[5]-prev[5])/IV:null;
-    return '<tr><td class="l">'+dateFmt(z[0])+'</td><td>'+xf0(xnum(z[1])/IV)+'</td>'+
-      '<td class="'+xcls(d)+'">'+xsgn(d)+'</td><td>'+xf0(xnum(z[2])/IV)+'</td>'+
-      '<td class="'+xcls(xnum(z[3]))+'">'+xsgn(xnum(z[3])/IV)+'</td>'+
-      '<td>'+xf0(xnum(z[4])/IV)+'</td><td>'+xf0(xnum(z[5])/IV)+'</td>'+
+    return '<tr><td class="l">'+dateFmt(z[0])+'</td><td>'+xf0(div(xnum(z[1]),IV))+'</td>'+
+      '<td class="'+xcls(d)+'">'+xsgn(d)+'</td><td>'+xf0(div(xnum(z[2]),IV))+'</td>'+
+      '<td class="'+xcls(xnum(z[3]))+'">'+xsgn(div(xnum(z[3]),IV))+'</td>'+
+      '<td>'+xf0(div(xnum(z[4]),IV))+'</td><td>'+xf0(div(xnum(z[5]),IV))+'</td>'+
       '<td>'+xf(xnum(z[6]),3)+'%</td></tr>';
   }));
 }
@@ -4252,8 +4269,12 @@ const uDates=Object.keys(uBy).sort().slice(0,18);
 
 function dec(){
   const cap=U.reduce((s,x)=>s+(xnum(x.cap)||0),0);
-  const near=U.filter(x=>x.date<='20261213').length;
-  const bAmt=B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e4;
+  const baseStr=String(D.asof||'').replace(/\D/g,'');
+  const baseDt=baseStr.length===8?new Date(+baseStr.slice(0,4),+baseStr.slice(4,6)-1,+baseStr.slice(6,8)):new Date();
+  const cutDt=new Date(baseDt.getTime()+30*86400000);
+  const cutStr=''+cutDt.getFullYear()+String(cutDt.getMonth()+1).padStart(2,'0')+String(cutDt.getDate()).padStart(2,'0');
+  const near=U.filter(x=>x.date<=cutStr).length;
+  const bAmt=B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e8;
   const top=B.slice().sort((a,b)=>(xnum(b.amt)||0)-(xnum(a.amt)||0))[0]||{};
   const maxU=U.slice().sort((a,b)=>(xnum(b.cap)||0)-(xnum(a.cap)||0))[0]||{};
   let level='供给压力：可观测',tone=C.dim;
@@ -4396,7 +4417,7 @@ function caveat(){
     '<b>不是盘中实时。</b>公开源均为盘后 / 收盘后可得，外盘指数为各自最近一个收盘，港股与 A 股同日但收盘时点不同，美股为前一交易夜；汇率与商品为连续报价的某一时点快照。',
     '<b>不可直接对齐交易日。</b>把美股隔夜涨跌与 A 股当日收盘放在同一张图里只是语境对照，二者时间窗不重合，不能据此计算领先 / 滞后相关性；本页已有 '+D.length+' 日历史，但<b>仍不输出相关系数或分位</b>，避免因时区错位得出伪结论。',
     '<b>历史回补与缺口。</b>恒指 / 纳指 / 标普 / 道指来自腾讯日线并按日回补 '+D.length+' 个交易日；中债 10Y 在第 12 栏 ERP 的锁定序列里有 5233 日。<b>美元指数与人民币汇率没有免费日度历史源</b>，历史列留空，当日 KPI 仍有读数；不插值、不用其它口径替代。',
-    '<b>中债 10Y 口径。</b>东财 RPTA_WEB_TREASURYYIELD 的 EMM00166469 字段（10 年期国债到期收益率，%），与第 12 栏 ERP 固定口径同源；ERP 的历史序列由 fetch_erp.py 另做月末锚点重构，二者不互相覆盖。',
+    '<b>中债 10Y 口径。</b>东财 RPTA_WEB_TREASURYYIELD 的 EMM00166466 字段（10 年期国债到期收益率，%），与第 15 栏 ERP 固定口径同源；ERP 的历史序列由 fetch_erp.py 另做月末锚点重构，二者不互相覆盖。',
     '<b>汇率方向。</b>USDCNY 数值上行代表人民币走弱；新浪外汇返回为 GBK 编码，本页只解析数值字段，不展示中文名称。',
     '<b>北向资金已不再日频披露。</b>自 2024-08-19 起交易所取消北向资金日度净买入披露，因此本工作台不构建日频北向净流入因子，也不用港股走势反推北向。',
     '<b>语境而非信号。</b>跨市场数据在本工作台只作为 A 股当日结构的外部背景，未做样本外因果检验，不构成投资建议。'
