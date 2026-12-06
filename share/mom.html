@@ -228,8 +228,8 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 .side .logo .brandwrap{display:flex;align-items:center;min-height:36px;padding-right:26px}
 .side .logo .brand{display:block;width:100%;max-width:150px;height:auto;opacity:.97;pointer-events:none}
 .side .logo .t{font-family:var(--font-wordmark);font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--paper)}
-.side .logo .s{font-family:var(--font-wordmark);font-size:10px;font-weight:500;color:var(--gold-on-navy);
-  margin-top:10px;letter-spacing:.18em;text-transform:uppercase}
+.side .logo .s{font-family:var(--font-body);font-size:11.5px;font-weight:500;color:var(--gold-on-navy);
+  margin-top:8px;letter-spacing:.12em}
 .side .logo .mini{display:none;align-items:center;justify-content:center;height:32px}
 .side .logo .mini .mark{display:block;width:32px;height:32px}
 #collapseBtn{position:absolute;right:10px;top:16px;width:28px;height:28px;line-height:1;z-index:2;
@@ -631,10 +631,47 @@ html[data-theme="dark"] .sh-inline-btn{color:var(--gold-on-navy)}
   padding:9px 16px;border-radius:6px;background:var(--navy-deep);color:#F4F1EA;border:1px solid var(--gold);
   font-size:12.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.35);transition:opacity .2s ease,transform .2s ease}
 #SH_TOAST.show{opacity:1;transform:translate(-50%,0)}
+/* 右下角悬浮分享按钮（自适应桌面端与手机端安全区） */
+.sh-fab{
+  position:fixed;right:24px;bottom:24px;z-index:110;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:44px;padding:0 16px;border-radius:999px;cursor:pointer;
+  background:var(--chrome,#0C305A);color:var(--paper,#F4F1EA);
+  border:1.5px solid var(--gold,#f0b429);
+  font-family:var(--font-body,system-ui,sans-serif);font-size:13px;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 10px 26px rgba(8,30,56,.34),0 2px 6px rgba(8,30,56,.18);
+  transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sh-fab svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--gold-on-navy,#fdd071);transition:stroke .18s ease}
+.sh-fab:hover{
+  background:var(--gold,#f0b429);color:var(--navy-deep,#081E38);
+  transform:translateY(-2px);box-shadow:0 14px 30px rgba(8,30,56,.4)}
+.sh-fab:hover svg{stroke:var(--navy-deep,#081E38)}
+.sh-fab:active{transform:scale(.95)}
+@media(max-width:720px){
+  .sh-fab{
+    right:max(14px,env(safe-area-inset-right));
+    bottom:max(18px,calc(14px + env(safe-area-inset-bottom)));
+    height:48px;min-width:48px;padding:0 15px;font-size:13px;
+    box-shadow:0 8px 22px rgba(8,30,56,.42)}
+  #SH_MODAL{padding:0;align-items:flex-end}
+  .sh-card{width:100%;max-height:90vh;border-radius:14px 14px 0 0;border-bottom:0}
+  .sh-hd{padding:14px 16px 12px}
+  .sh-hd h3{font-size:15.5px}
+  .sh-bd{padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+  .sh-tabs button{padding:7px 4px;font-size:11.5px}
+  .sh-ft{padding:9px 14px calc(10px + env(safe-area-inset-bottom));font-size:10.5px}
+  #SH_TOAST{bottom:max(76px,calc(70px + env(safe-area-inset-bottom)));max-width:90vw;text-align:center}
+}
+@media(max-width:420px){
+  .sh-fab{width:48px;padding:0;border-radius:50%}
+  .sh-fab .sh-fab-tx{display:none}
+  .sh-fab svg{width:20px;height:20px;flex:0 0 20px}
+}
 @media(max-width:860px){
   .mhead{padding:16px 16px 14px;min-height:0;flex-wrap:wrap}
   .mhead h1{font-size:1.6rem}
-  .view{padding:16px 14px 40px}
+  .view{padding:16px 14px 80px}
   .kpi .v{font-size:1.45rem}
   .kpis{grid-template-columns:repeat(2,1fr)}
 }
@@ -846,6 +883,7 @@ html,body{height:auto;min-height:100%}
     </div>
   </div>
 </div>
+<button type="button" id="SHARE_FAB" class="sh-fab" aria-label="分享当前栏目" title="分享当前栏目独立 HTML、链接与社交海报"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span class="sh-fab-tx">分享</span></button>
 <div id="SH_TOAST" role="status" aria-live="polite"></div>
 <script id="DATA" type="application/json">{"meta":{"marketSource":"新浪全 A 快照统计涨跌家数与成交额（2026-11-14 前为通达信 880005 Amount；两口径 2026-11-13 对照：涨 765 一致、成交额差 0.01%）","etfSource":"通达信 MCP 日线（5 只核心 ETF，含真实成交额）+ 腾讯行情公开日线（其余 ETF，成交额=成交量(手)×100×收盘价估算）","boardSource":"新浪财经板块快照（行业 / 概念 / 地域），当日收盘横截面，GBK 解码","indexSource":"腾讯证券行情 (web.ifzq.gtimg.cn) 日线，不复权","asof":"20261204","fetchedAt":"2026-12-04","caveat":"无公开日度 ETF 份额/申赎与真实资金流数据；国家队持仓仅季度披露。页面中的『净流入』『主动净买入』『护盘』均为量价代理，不是真实资金数据。","etfCount":32,"quotaNote":"通达信 MCP 于 2026-11-14 达到调用配额，其余 ETF 改由腾讯公开接口补齐"},"asof":"20261204","market":[["20261203",1644039565868,1054741233,1866,3533,183,5582],["20261204",2039725548593,1257945082,5095,460,26,5581]],"px":{"20261203":3664.02,"20261204":3618.69},"etfs":{},"boards":[],"boardMom":{}}</script><script id="MOM" type="application/json">{
  "meta": {
@@ -5353,7 +5391,7 @@ function buildOfflineHtml(ctx){
           }
         }catch(e){}
       });
-      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
+      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, #SHARE_FAB, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
       const body = clone.querySelector('body');
       if(body){
         const hdr = document.createElement('div');
@@ -5916,8 +5954,10 @@ function closeShareModal(){
 }
 
 function bindEvents(){
-  const btn = document.getElementById('SHARE_BTN');
-  if(btn) btn.addEventListener('click', openShareModal);
+  ['SHARE_BTN', 'SHARE_FAB'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', openShareModal);
+  });
   const modal = document.getElementById('SH_MODAL');
   if(!modal) return;
   modal.addEventListener('click', e=>{ if(e.target === modal) closeShareModal(); });

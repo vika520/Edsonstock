@@ -453,6 +453,43 @@ html[data-theme="dark"] .sh-inline-btn{color:var(--gold-on-navy)}
   padding:9px 16px;border-radius:6px;background:var(--navy-deep);color:#F4F1EA;border:1px solid var(--gold);
   font-size:12.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.35);transition:opacity .2s ease,transform .2s ease}
 #SH_TOAST.show{opacity:1;transform:translate(-50%,0)}
+/* 右下角悬浮分享按钮（自适应桌面端与手机端安全区） */
+.sh-fab{
+  position:fixed;right:24px;bottom:24px;z-index:110;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:44px;padding:0 16px;border-radius:999px;cursor:pointer;
+  background:var(--chrome,#0C305A);color:var(--paper,#F4F1EA);
+  border:1.5px solid var(--gold,#f0b429);
+  font-family:var(--font-body,system-ui,sans-serif);font-size:13px;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 10px 26px rgba(8,30,56,.34),0 2px 6px rgba(8,30,56,.18);
+  transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sh-fab svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--gold-on-navy,#fdd071);transition:stroke .18s ease}
+.sh-fab:hover{
+  background:var(--gold,#f0b429);color:var(--navy-deep,#081E38);
+  transform:translateY(-2px);box-shadow:0 14px 30px rgba(8,30,56,.4)}
+.sh-fab:hover svg{stroke:var(--navy-deep,#081E38)}
+.sh-fab:active{transform:scale(.95)}
+@media(max-width:720px){
+  .sh-fab{
+    right:max(14px,env(safe-area-inset-right));
+    bottom:max(18px,calc(14px + env(safe-area-inset-bottom)));
+    height:48px;min-width:48px;padding:0 15px;font-size:13px;
+    box-shadow:0 8px 22px rgba(8,30,56,.42)}
+  #SH_MODAL{padding:0;align-items:flex-end}
+  .sh-card{width:100%;max-height:90vh;border-radius:14px 14px 0 0;border-bottom:0}
+  .sh-hd{padding:14px 16px 12px}
+  .sh-hd h3{font-size:15.5px}
+  .sh-bd{padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+  .sh-tabs button{padding:7px 4px;font-size:11.5px}
+  .sh-ft{padding:9px 14px calc(10px + env(safe-area-inset-bottom));font-size:10.5px}
+  #SH_TOAST{bottom:max(76px,calc(70px + env(safe-area-inset-bottom)));max-width:90vw;text-align:center}
+}
+@media(max-width:420px){
+  .sh-fab{width:48px;padding:0;border-radius:50%}
+  .sh-fab .sh-fab-tx{display:none}
+  .sh-fab svg{width:20px;height:20px;flex:0 0 20px}
+}
 
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkVkc29uU3RvY2siPgogIDx0aXRsZT5FZHNvblN0b2NrPC90aXRsZT4KICA8IS0tIOa3seiJsuW6le+8jOS4juW3peS9nOWPsOS+p+agjyAjMGQxMTE3IOS4gOiHtO+8m+S/neivgea1heiJsiAvIOa3seiJsuagh+etvuagj+mDveiDveeci+a4hSAtLT4KICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzBkMTExNyIvPgogIDwhLS0gbG9nbyDlj7Pkvqflm77lvaLkuYvkuIDvvJo1IOagueeUseefruWIsOmrmOeahOepuuW/g+afse+8jOW6lemDqOWvuem9kCAtLT4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlOGVjZjMiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxyZWN0IHg9IjYiICB5PSI0MiIgd2lkdGg9IjgiIGhlaWdodD0iMTIiLz4KICAgIDxyZWN0IHg9IjE4IiB5PSIzNiIgd2lkdGg9IjgiIGhlaWdodD0iMTgiLz4KICAgIDxyZWN0IHg9IjMwIiB5PSIyOSIgd2lkdGg9IjgiIGhlaWdodD0iMjUiLz4KICAgIDxyZWN0IHg9IjQyIiB5PSIyMiIgd2lkdGg9IjgiIGhlaWdodD0iMzIiLz4KICAgIDxyZWN0IHg9IjU0IiB5PSIxNCIgd2lkdGg9IjgiIGhlaWdodD0iNDAiLz4KICA8L2c+CiAgPCEtLSBsb2dvIOWPs+S+p+WbvuW9ouS5i+S6jO+8muW3puS4i+WQkeWPs+S4iueahOS4iuWNh+aKmOe6vyArIOWPs+S4iueureWktO+8iOmHkSA9IOW3peS9nOWPsCBhY2NlbnTvvIkgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBiNDI5IiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik00IDUwIEwyMSAzMiBMMzEgMzggTDU3IDciLz4KICAgIDxwYXRoIGQ9Ik00NCA3IEg1NyBWMjAiLz4KICA8L2c+Cjwvc3ZnPgo=">
@@ -1172,6 +1209,7 @@ setRange();refresh();
     </div>
   </div>
 </div>
+<button type="button" id="SHARE_FAB" class="sh-fab" aria-label="分享当前栏目" title="分享当前栏目独立 HTML、链接与社交海报"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span class="sh-fab-tx">分享</span></button>
 <div id="SH_TOAST" role="status" aria-live="polite"></div>
 <script>
 window.EDSON_STANDALONE = true;
@@ -1650,7 +1688,7 @@ function buildOfflineHtml(ctx){
           }
         }catch(e){}
       });
-      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
+      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, #SHARE_FAB, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
       const body = clone.querySelector('body');
       if(body){
         const hdr = document.createElement('div');
@@ -2213,8 +2251,10 @@ function closeShareModal(){
 }
 
 function bindEvents(){
-  const btn = document.getElementById('SHARE_BTN');
-  if(btn) btn.addEventListener('click', openShareModal);
+  ['SHARE_BTN', 'SHARE_FAB'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', openShareModal);
+  });
   const modal = document.getElementById('SH_MODAL');
   if(!modal) return;
   modal.addEventListener('click', e=>{ if(e.target === modal) closeShareModal(); });

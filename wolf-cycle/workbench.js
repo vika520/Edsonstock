@@ -4969,7 +4969,7 @@ function buildOfflineHtml(ctx){
           }
         }catch(e){}
       });
-      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
+      clone.querySelectorAll('script, #SH_MODAL, #SH_TOAST, #SHARE_FAB, .sh-standalone-bar, .sh-standalone-ft').forEach(s=>s.remove());
       const body = clone.querySelector('body');
       if(body){
         const hdr = document.createElement('div');
@@ -5532,8 +5532,10 @@ function closeShareModal(){
 }
 
 function bindEvents(){
-  const btn = document.getElementById('SHARE_BTN');
-  if(btn) btn.addEventListener('click', openShareModal);
+  ['SHARE_BTN', 'SHARE_FAB'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', openShareModal);
+  });
   const modal = document.getElementById('SH_MODAL');
   if(!modal) return;
   modal.addEventListener('click', e=>{ if(e.target === modal) closeShareModal(); });

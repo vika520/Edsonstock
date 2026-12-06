@@ -475,6 +475,11 @@ def main():
     share_css = extract_share_css(tpl)
     modal_html = (
         extract_balanced_div(tpl, 'id="SH_MODAL"')
+        + '\n<button type="button" id="SHARE_FAB" class="sh-fab" aria-label="分享当前栏目" title="分享当前栏目独立 HTML、链接与社交海报">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>'
+        + '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'
+        + '</svg><span class="sh-fab-tx">分享</span></button>'
         + '\n<div id="SH_TOAST" role="status" aria-live="polite"></div>'
     )
     share_js = load_text(os.path.join(HERE, "wb_share.js"))
