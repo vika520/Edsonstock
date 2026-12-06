@@ -704,6 +704,15 @@ def stage(asof, stats):
                              "archive": "review-%s.html" % asof}
     except Exception as e:
         log("警告：复盘信息读取失败：%s" % str(e)[:100])
+    try:
+        ar = jload(os.path.join(DATA, "ai_reports.json"))
+        ars = ar.get("reports") or []
+        status["aiReports"] = {"note": "Ai 研报（文章列表 + 全文专题库）",
+                               "count": len(ars),
+                               "latest": ars[0]["date"] if ars else None,
+                               "ids": [x.get("id") for x in ars]}
+    except Exception as e:
+        log("警告：AI 研报信息读取失败：%s" % str(e)[:100])
     jdump(os.path.join(DEPLOY, "status.json"), status)
     log("暂存目录 %s 已生成 %d 个文件" % (DEPLOY, len(names) + 1))
     return status
@@ -733,6 +742,19 @@ def deploy():
         if rf.returncode != 0:
             raise RuntimeError("字体目录同步失败:\n%s\n%s" % (rf.stdout, rf.stderr))
         log("已同步主题字体目录 fonts/")
+    ar_src = os.path.join(ROOT, "ai-reports")
+    if os.path.isdir(ar_src):
+        ra = subprocess.run(["scp", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                             ar_src, "%s:%s/" % (NAS, NAS_HTML)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if ra.returncode != 0:
+            raise RuntimeError("AI 研报配图目录同步失败:\n%s\n%s" % (ra.stdout, ra.stderr))
+        log("已同步 AI 研报配图目录 ai-reports/")
+    # Windows scp -r 在 Linux 端常将新建目录权限设为 0700，导致容器内 nginx 无法遍历返回 404/403
+    subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", NAS,
+         "chmod -R a+rX %s/fonts %s/ai-reports 2>/dev/null || true" % (NAS_HTML, NAS_HTML)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
     log("已同步 %d 个文件到 %s:%s" % (len(names), NAS, NAS_HTML))
     # 远端校验
     chk = subprocess.run(
@@ -750,11 +772,11 @@ def sync_project():
     """同步脚本/模板/JS 与聚合数据到 NAS 工程备份目录；失败只警告，不影响站点可用。"""
     scripts = ["wb_core.js", "wb_extras.js", "wb_rotate.js", "wb_volume.js",
                "wb_etf.js", "wb_daily.js", "wb_wyckoff.js", "wb_flow.js",
-               "wb_review.js", "wb_erp.js",
+               "wb_ai_reports.js", "wb_review.js", "wb_erp.js", "wb_sth.js", "wb_mom.js", "wb_vix.js",
                "wb_derivatives.js", "wb_leverage.js", "wb_sentiment.js",
                "wb_valuation.js", "wb_events.js", "wb_cross.js",
                "template_workbench.html", "template.html", "template_breadth.html",
-               "views.json",
+               "views.json", "import_ai_report.py",
                "build_workbench.py", "build_html.py", "build_breadth.py", "build_review.py",
                "build_review_page.py", "build_wyckoff_backtest_report.py", "brand.py",
                "fetch_wyckoff.py", "fetch_flow.py", "fetch_extras.py",
@@ -766,7 +788,7 @@ def sync_project():
                "verify_review_page.py", "verify_nas_wyckoff.py",
                "verify_nas_flow.py", "verify_nas_review.py", "verify_nas_erp_tmt.py",
                "probe_flow.py"]
-    datafiles = ["flow.json", "wyckoff.json", "reviews.json", "erp.json", "vix.json", "sth.json", "mom.json", "erp_q90_study.json", "erp_q75_study.json",
+    datafiles = ["flow.json", "wyckoff.json", "reviews.json", "ai_reports.json", "erp.json", "vix.json", "sth.json", "mom.json", "erp_q90_study.json", "erp_q75_study.json",
                  "tmt.json", "extras.json", "history.json"]
     base = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
     try:

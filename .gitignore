@@ -30,9 +30,10 @@ wolf-cycle/data/flow_state.json
 wolf-cycle/data/_probe_*
 wolf-cycle/cffex_probe.xml
 
-# 截图 / 预览 PNG：仅本地交付用，不入库（仓库只保留构建必需的 logo）
+# 截图 / 预览 PNG：仅本地交付用，不入库（仓库保留构建必需的 logo 与 AI 研报配图）
 *.png
 !wolf-cycle/assets/edsonstock-logo.png
+!ai-reports/**/*.png
 
 # 编辑器 / 系统
 .vscode/

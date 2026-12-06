@@ -269,7 +269,8 @@ const HEAD={
   valuation:['VIEW 16','行业估值与预期修正',[]],
   events:['VIEW 17','筹码供给与事件',[]],
   cross:['VIEW 18','跨市场与宏观',[]],
-  review:['VIEW 19','每日复盘',[]],
+  ai_reports:['VIEW 19','Ai 研报',[]],
+  review:['VIEW 20','每日复盘',[]],
 };
 /* ---- 动态栏目顺序 ----------------------------------------------------
    VIEW_ORDER 由 build_workbench.py 从 views.json 注入。

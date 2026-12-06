@@ -246,6 +246,53 @@ tbody tr.click{cursor:pointer}
 .rv-next .d{font-family:var(--font-num);font-weight:600;font-size:11px;color:var(--gold-on-light);letter-spacing:.16em}
 .rv-next .t{font-size:14px;color:var(--ink);margin-top:8px}
 .rv-next .s{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.ar-thumb .ar-tb{font-size:10px;letter-spacing:.04em;color:color-mix(in srgb,var(--paper) 84%,var(--navy));
+  margin-top:4px;padding:1px 5px;border-radius:3px;background:color-mix(in srgb,var(--paper) 14%,transparent);
+  max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-meta-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 16px}
+.ar-ext{margin-left:auto;font-size:12px;font-weight:600;color:var(--link);text-decoration:none;
+  border-bottom:1px solid color-mix(in srgb,var(--link) 45%,transparent);padding-bottom:1px}
+.ar-ext:hover{color:var(--gold-on-light);border-color:var(--gold)}
+.ar-sum-lbl{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gold-on-light);margin-bottom:6px}
+.ar-toc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;margin:0 0 20px;
+  border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface)}
+.ar-toc-lbl{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gold-on-light);margin-right:4px}
+.ar-toc-btn{background:var(--card);border:1px solid var(--hairline);color:var(--ink);border-radius:4px;
+  padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit;text-align:left;line-height:1.4;
+  transition:border-color .15s ease,color .15s ease}
+.ar-toc-btn:hover{border-color:var(--gold);color:var(--link)}
+.ar-body{color:var(--ink);font-size:14.5px;line-height:1.85;max-width:92ch}
+.ar-body h2{font-family:var(--font-display);font-size:1.18rem;font-weight:600;line-height:1.45;
+  color:var(--ink);margin:28px 0 12px;padding:0 0 8px 12px;border-left:3px solid var(--gold);
+  border-bottom:1px solid var(--hairline);scroll-margin-top:16px}
+.ar-body h3{font-family:var(--font-display);font-size:1.03rem;font-weight:600;line-height:1.5;
+  color:var(--link);margin:22px 0 10px;scroll-margin-top:16px}
+.ar-body h4{font-size:.95rem;font-weight:600;color:var(--gold-on-light);margin:16px 0 8px}
+.ar-body p{margin:0 0 13px;text-align:justify}
+.ar-body ul,.ar-body ol{margin:8px 0 16px;padding-left:22px}
+.ar-body li{margin:6px 0;line-height:1.8}
+.ar-body strong{color:var(--ink);font-weight:600}
+.ar-body a{color:var(--link);word-break:break-all}
+.ar-sup{font-size:10px;color:var(--gold-on-light);font-family:var(--font-num);margin:0 1px;vertical-align:super;line-height:0}
+.ar-tw{max-height:none;margin:16px 0 20px}
+.ar-tw thead th{white-space:normal;line-height:1.45;min-width:84px;vertical-align:bottom}
+.ar-tw tbody td{white-space:normal;line-height:1.6;font-family:var(--font-body);font-size:12.5px;vertical-align:top}
+.ar-fig{margin:18px 0 22px;padding:12px;border:1px solid var(--hairline);border-radius:var(--radius);
+  background:var(--surface);text-align:center}
+.ar-fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px;cursor:zoom-in;
+  background:#fff}
+.ar-fig figcaption{font-size:11.5px;color:var(--muted);margin-top:8px}
+.ar-refs{margin:28px 0 4px;border:1px solid var(--hairline);border-radius:var(--radius);background:var(--surface);padding:12px 16px}
+.ar-refs summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--gold-on-light);letter-spacing:.04em}
+.ar-refs ol{margin:12px 0 4px;padding-left:22px;font-size:12px;line-height:1.75;color:var(--muted)}
+.ar-refs li{margin:3px 0;word-break:break-word}
+.ar-refs a{color:var(--link);text-decoration:none}
+.ar-refs a:hover{text-decoration:underline}
+#AR_LB{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px;background:rgba(8,14,24,.88);cursor:zoom-out}
+#AR_LB.open{display:flex}
+#AR_LB img{max-width:95vw;max-height:86vh;border-radius:6px;box-shadow:0 16px 48px rgba(0,0,0,.55);background:#fff}
+#AR_LB .ar-lb-cap{margin-top:12px;font-size:12px;color:#e6edf5;opacity:.85}
 @media(max-width:860px){
   .mhead{padding:16px 16px 14px;min-height:0;flex-wrap:wrap}
   .mhead h1{font-size:1.6rem}
@@ -293,8 +340,9 @@ tbody tr.click{cursor:pointer}
     <button data-v="mom"><span class="no">08</span><span class="txt"><span class="nm">散户反向指数</span><span class="sb">股吧情绪 · 四板块 · 买卖倾向</span></span></button>
     <button data-v="valuation"><span class="no">13</span><span class="txt"><span class="nm">行业估值与预期修正</span><span class="sb">PE 横截面 · 业绩预告方向</span></span></button>
     <button data-v="events"><span class="no">14</span><span class="txt"><span class="nm">筹码供给与事件</span><span class="sb">解禁 · 龙虎榜 · 事件日历</span></span></button>
-    <button data-v="cross"><span class="no">15</span><span class="txt"><span class="nm">跨市场与宏观</span><span class="sb">外盘 · 汇率 · 中债10Y</span></span></button>
-    <button data-v="review"><span class="no">16</span><span class="txt"><span class="nm">每日复盘</span><span class="sb">全栏汇总 · 短线与中长线建议</span></span></button>
+    <button data-v="cross"><span class="no">18</span><span class="txt"><span class="nm">跨市场与宏观</span><span class="sb">外盘 · 汇率 · 中债10Y</span></span></button>
+    <button data-v="ai_reports"><span class="no">19</span><span class="txt"><span class="nm">Ai 研报</span><span class="sb">深度专题 · 文章列表与全文</span></span></button>
+    <button data-v="review"><span class="no">20</span><span class="txt"><span class="nm">每日复盘</span><span class="sb">全栏汇总 · 短线与中长线建议</span></span></button>
   </div>
   <div class="foot">
     数据截止 <b id="ASOF">—</b><span style="font-size:9px">（每天更新会变动）</span><br>
@@ -310,7 +358,7 @@ tbody tr.click{cursor:pointer}
       <button type="button" data-theme="paper">军蓝</button>
       <button type="button" data-theme="dark">暗黑</button>
     </div>
-    <a class="daban-link" href="https://daban.edson.hk/" target="_blank" rel="noopener noreferrer" title="打开 EdsonStock 超短版">EdsonStock 超短版 <span class="dl-ar">↗</span></a>
+    <a class="daban-link" href="https://vip.edson.hk" target="_blank" rel="noopener noreferrer" title="打开 EdsonStock 超短版">EdsonStock 超短版 <span class="dl-ar">↗</span></a>
     <div class="badge" id="HD_DATE">—</div>
   </div>
   <div class="mbody">
@@ -742,6 +790,33 @@ tbody tr.click{cursor:pointer}
         </tr></thead><tbody></tbody></table></div></div>
       </div>
       <div class="caveat" id="FL_CAVEAT"></div>
+    </div>
+
+    <!-- 19 Ai 研报 -->
+    <div class="view" id="V_ai_reports">
+      <div class="lead"><div class="bar"></div><div>
+        <b>Ai 研报</b> — 收录跨资产关联、宏观流动性与 A 股结构等深度专题研究报告，采用「文章列表 — 文章全文」阅读模式，完整保留原文核心结论、量化数据表、图表（支持点击放大）与参考文献。
+      </div></div>
+      <div class="wbar">
+        <span class="lb">研报列表</span><span class="d" id="ar-count">—</span>
+        <span style="flex:1"></span>
+        <input type="text" id="ar-q" placeholder="搜索研报标题 / 标签 / 摘要" style="width:220px">
+      </div>
+      <div class="rv-wrap">
+        <div class="card">
+          <div class="card-h"><span class="t">研报文章</span><span class="spacer"></span>
+            <span class="d" id="ar-count2">—</span></div>
+          <div class="card-b" style="padding:10px"><div id="ar-list"></div>
+            <div class="rv-flag" style="margin-top:8px">点击左侧研报条目切换全文；正文内图表支持点击全屏查看。</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="t">研报全文</span><span class="spacer"></span>
+            <span class="d" id="ar-meta">—</span></div>
+          <div class="card-b" id="ar-detail"></div>
+        </div>
+      </div>
+      <div class="caveat" id="AR_CAVEAT"></div>
     </div>
 
     <!-- 09 每日复盘 -->
@@ -1191,10 +1266,12 @@ tbody tr.click{cursor:pointer}
 </div>
 
 <div id="TIP"></div>
+<div id="AR_LB" role="dialog" aria-label="图表大图预览"><img src="" alt=""><div class="ar-lb-cap"></div></div>
 <script id="DATA" type="application/json">__DATA__</script>
 <script id="WYCK" type="application/json">__WYCK__</script>
 <script id="FLOW" type="application/json">__FLOW__</script>
 <script id="REVIEWS" type="application/json">__REVIEWS__</script>
+<script id="AI_REPORTS" type="application/json">__AI_REPORTS__</script>
 <script id="ERP" type="application/json">__ERP__</script>
 <script id="TMT" type="application/json">__TMT__</script>
 <script id="VIX" type="application/json">__VIX__</script>

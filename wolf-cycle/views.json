@@ -18,6 +18,7 @@
     "valuation",
     "events",
     "cross",
+    "ai_reports",
     "review"
   ],
   "fixedNo": {
@@ -37,7 +38,8 @@
     "valuation": "16",
     "events": "17",
     "cross": "18",
-    "review": "19",
+    "ai_reports": "19",
+    "review": "20",
     "sth": "03",
     "mom": "08"
   },
@@ -82,6 +84,13 @@
         "valuation",
         "events",
         "cross"
+      ]
+    },
+    {
+      "name": "AI 研报",
+      "hint": "深度专题 · 跨资产与宏观策略",
+      "views": [
+        "ai_reports"
       ]
     },
     {

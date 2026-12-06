@@ -14,7 +14,7 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "A股市场结构工作台.html")
 TPL = os.path.join(HERE, "template_workbench.html")
 MODULES = ["wb_core.js", "wb_extras.js", "wb_rotate.js", "wb_volume.js", "wb_etf.js",
-           "wb_daily.js", "wb_wyckoff.js", "wb_flow.js", "wb_review.js", "wb_erp.js",
+           "wb_daily.js", "wb_wyckoff.js", "wb_flow.js", "wb_ai_reports.js", "wb_review.js", "wb_erp.js",
            "wb_sth.js", "wb_mom.js", "wb_derivatives.js", "wb_leverage.js", "wb_sentiment.js", "wb_vix.js",
            "wb_valuation.js", "wb_events.js", "wb_cross.js"]
 
@@ -92,6 +92,11 @@ def main():
     reviews = open(os.path.join(HERE, "data", "reviews.json"), encoding="utf-8").read()
     if "</script" in reviews.lower():
         raise RuntimeError("复盘数据中含 </script，需转义")
+    ai_rep_path = os.path.join(HERE, "data", "ai_reports.json")
+    ai_reports = (open(ai_rep_path, encoding="utf-8").read()
+                  if os.path.isfile(ai_rep_path) else '{"meta":{"count":0},"reports":[]}')
+    if "</script" in ai_reports.lower():
+        raise RuntimeError("AI 研报数据中含 </script，需转义")
     erp = open(os.path.join(HERE, "data", "erp.json"), encoding="utf-8").read()
     if "</script" in erp.lower():
         raise RuntimeError("ERP 数据中含 </script，需转义")
@@ -119,6 +124,7 @@ def main():
     html = html.replace("__WYCK__", wyck)
     html = html.replace("__FLOW__", flow)
     html = html.replace("__REVIEWS__", reviews)
+    html = html.replace("__AI_REPORTS__", ai_reports)
     html = html.replace("__ERP__", erp)
     html = html.replace("__TMT__", tmt)
     html = html.replace("__VIX__", vix)
