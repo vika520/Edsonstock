@@ -24,6 +24,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -776,6 +777,21 @@ def stage(asof, stats):
     return status
 
 
+def _is_local_nas():
+    """在 NAS 本机 Linux 上运行时，目标目录就在本地文件系统，直接本地原子拷贝，不走 ssh/scp 回环。"""
+    return os.name != "nt" and bool(NAS_HTML) and os.path.isdir(NAS_HTML)
+
+
+def _copy_atomic(src, dst):
+    tmp = dst + ".tmp.%d" % os.getpid()
+    shutil.copy2(src, tmp)
+    try:
+        os.chmod(tmp, 0o644)
+    except OSError:
+        pass
+    os.replace(tmp, dst)
+
+
 def deploy():
     st = jload(os.path.join(DEPLOY, "status.json"))
     arc = "review-%s.html" % (st.get("asof") or "")
@@ -785,6 +801,31 @@ def deploy():
     if os.path.isfile(os.path.join(DEPLOY, arc)):
         names.append(arc)
     paths = [os.path.join(DEPLOY, n) for n in names]
+
+    if _is_local_nas():
+        for n in names:
+            _copy_atomic(os.path.join(DEPLOY, n), os.path.join(NAS_HTML, n))
+        for sub, label in (("fonts", "主题字体目录 fonts/"), ("ai-reports", "AI 研报配图目录 ai-reports/")):
+            src_dir = os.path.join(ROOT, sub)
+            if os.path.isdir(src_dir):
+                dst_dir = os.path.join(NAS_HTML, sub)
+                shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+                subprocess.run(["chmod", "-R", "a+rX", dst_dir],
+                               capture_output=True, text=True)
+                log("已本地同步%s" % label)
+        log("已本地原子部署 %d 个文件到 %s" % (len(names), NAS_HTML))
+        chk = subprocess.run(
+            ["bash", "-c",
+             "ls -l %s/index.html %s/status.json | awk '{print $5, $9}'; "
+             "curl -s -o /dev/null -w 'HTTP %%{http_code}\\n' http://127.0.0.1:8391/status.json"
+             % (NAS_HTML, NAS_HTML)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        log("本机站点校验: " + (chk.stdout or chk.stderr).strip().replace("\n", " | "))
+        if "HTTP 200" not in chk.stdout:
+            raise RuntimeError("站点 HTTP 校验未通过，请检查 nginx 容器")
+        sync_project()
+        return
+
     target = "%s:%s/" % (NAS, NAS_HTML)
     r = subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"] + paths + [target],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -832,7 +873,7 @@ def sync_project():
                "wb_etf.js", "wb_daily.js", "wb_wyckoff.js", "wb_flow.js",
                "wb_ai_reports.js", "wb_review.js", "wb_erp.js", "wb_sth.js", "wb_mom.js", "wb_vix.js",
                "wb_derivatives.js", "wb_leverage.js", "wb_sentiment.js",
-               "wb_valuation.js", "wb_events.js", "wb_cross.js",
+               "wb_valuation.js", "wb_events.js", "wb_cross.js", "chart.js",
                "template_workbench.html", "template.html", "template_breadth.html",
                "views.json", "import_ai_report.py",
                "build_workbench.py", "build_html.py", "build_breadth.py", "build_review.py",
@@ -840,16 +881,37 @@ def sync_project():
                "fetch_wyckoff.py", "fetch_flow.py", "fetch_extras.py",
                "fetch_erp.py", "fetch_tmt.py", "fetch_vix.py", "fetch_sth.py", "fetch_mom.py", "erp_q90_study.py", "build_erp_q90_report.py",
                "erp_q75_study.py", "build_erp_q75_report.py",
-               "backfill_history.py", "daily_update.py",
+               "backfill_history.py", "backtest_wyckoff.py", "daily_update.py", "cffex_evening.py",
                "preview_wyckoff_long.py", "preview_flow.py", "preview_review.py",
                "preview_erp_tmt.py", "preview_extras.py", "preview_groups.py", "preview_vix.py", "preview_sth.py", "preview_mom.py",
                "verify_review_page.py", "verify_nas_wyckoff.py",
                "verify_nas_flow.py", "verify_nas_review.py", "verify_nas_erp_tmt.py",
                "probe_flow.py"]
-    datafiles = ["flow.json", "wyckoff.json", "reviews.json", "ai_reports.json", "erp.json", "vix.json", "sth.json", "mom.json", "erp_q90_study.json", "erp_q75_study.json",
+    datafiles = ["flow.json", "wyckoff.json", "wyckoff_backtest.json", "reviews.json", "ai_reports.json", "erp.json", "vix.json", "sth.json", "mom.json", "erp_q90_study.json", "erp_q75_study.json",
                  "tmt.json", "extras.json", "history.json"]
-    base = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
     try:
+        if _is_local_nas():
+            dst_wc = os.path.join(NAS_PROJECT, "wolf-cycle")
+            dst_data = os.path.join(dst_wc, "data")
+            dst_assets = os.path.join(dst_wc, "assets")
+            os.makedirs(dst_data, exist_ok=True)
+            for s in scripts:
+                p = os.path.join(HERE, s)
+                if os.path.isfile(p):
+                    shutil.copy2(p, os.path.join(dst_wc, s))
+            for d in datafiles:
+                p = os.path.join(DATA, d)
+                if os.path.isfile(p):
+                    shutil.copy2(p, os.path.join(dst_data, d))
+            assets = [a for a in ("favicon.svg", "edsonstock-logo.png")
+                      if os.path.isfile(os.path.join(HERE, "assets", a))]
+            if assets:
+                os.makedirs(dst_assets, exist_ok=True)
+                for a in assets:
+                    shutil.copy2(os.path.join(HERE, "assets", a), os.path.join(dst_assets, a))
+            log("工程源码与聚合数据已本地备份到 %s/" % dst_wc)
+            return
+        base = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
         subprocess.run(["ssh"] + base + [NAS, "mkdir -p %s/wolf-cycle/data" % NAS_PROJECT],
                        check=True, capture_output=True, text=True)
         a = [os.path.join(HERE, s) for s in scripts if os.path.isfile(os.path.join(HERE, s))]
@@ -872,10 +934,15 @@ def sync_project():
 
 
 def git_run(args, timeout=120):
-    """在仓库根执行 git 命令；禁用交互提示，避免定时任务无人值守时卡死。"""
+    """在仓库根执行 git 命令；禁用交互提示，Linux NAS 强制 HTTP/1.1 直连避免代理/TLS 断连。"""
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
-    return subprocess.run(["git"] + args, cwd=ROOT, env=env,
+    prefix = ["git"]
+    if os.name != "nt":
+        for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+            env.pop(k, None)
+        prefix += ["-c", "http.proxy=", "-c", "https.proxy=", "-c", "http.version=HTTP/1.1"]
+    return subprocess.run(prefix + args, cwd=ROOT, env=env,
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=timeout)
 
@@ -908,9 +975,21 @@ def git_sync(asof):
         r = git_run(["commit", "-m", msg], 180)
         if r.returncode != 0:
             raise RuntimeError("git commit 失败: %s" % (r.stderr or r.stdout)[-200:])
-        r = git_run(["push", GIT_REMOTE, "HEAD:%s" % GIT_BRANCH], 300)
-        if r.returncode != 0:
-            raise RuntimeError("git push 失败: %s" % (r.stderr or r.stdout)[-200:])
+        last_err = ""
+        for attempt in range(3):
+            r = git_run(["push", GIT_REMOTE, "HEAD:%s" % GIT_BRANCH], 300)
+            if r.returncode == 0:
+                last_err = ""
+                break
+            last_err = (r.stderr or r.stdout)[-200:]
+            if "non-fast-forward" in last_err or "fetch first" in last_err or "rejected" in last_err:
+                log("GitHub push 检测到远端领先，尝试 rebase 后重试（第 %d 次）" % (attempt + 1))
+                git_run(["pull", "--rebase", "--autostash", GIT_REMOTE, GIT_BRANCH], 180)
+            else:
+                log("GitHub push 第 %d 次失败，5 秒后重试：%s" % (attempt + 1, last_err[:120]))
+                time.sleep(5)
+        if last_err:
+            raise RuntimeError("git push 失败: %s" % last_err)
         sha = git_run(["rev-parse", "--short", "HEAD"], 30).stdout.strip()
         log("GitHub 同步完成：%d 个变更，commit %s 已推送 %s/%s" %
             (len(changed), sha, GIT_REMOTE, GIT_BRANCH))

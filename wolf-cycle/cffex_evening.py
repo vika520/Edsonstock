@@ -270,8 +270,15 @@ def refresh(asof, dry_run=False):
 
 
 def sync_self():
-    """把本脚本加入 NAS 工程备份（sync_project 的清单是主任务硬编码的，不含新脚本）。"""
+    """把本脚本加入 NAS 工程备份。"""
     try:
+        if du._is_local_nas():
+            import shutil
+            dst = os.path.join(du.NAS_PROJECT, "wolf-cycle")
+            os.makedirs(dst, exist_ok=True)
+            shutil.copy2(os.path.join(HERE, "cffex_evening.py"), os.path.join(dst, "cffex_evening.py"))
+            log("cffex_evening.py 已本地备份到 %s/" % dst)
+            return
         subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
                         os.path.join(HERE, "cffex_evening.py"),
                         "%s:%s/wolf-cycle/" % (du.NAS, du.NAS_PROJECT)],
