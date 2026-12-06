@@ -1,6 +1,6 @@
 /* ===== 19 Ai 研报：文章列表 + 全文详情（含图表放大、表格与参考文献） =====
    数据来自 import_ai_report.py 生成的 data/ai_reports.json，纯 DOM 渲染，无 canvas。
-   支持列表检索、目录锚点跳转、配图点击放大、参考文献折叠。
+   支持列表检索、摘要导读去重、双列目录跳转、配图点击放大、参考文献折叠。
 */
 (function(){
 const elData = document.getElementById('AI_REPORTS');
@@ -93,7 +93,7 @@ function renderList(){
     if(pane) pane.scrollTo({top:0, behavior:'smooth'});
   }));
 }
-function renderBlock(b, idx){
+function renderBlock(b){
   if(b.t === 'h2') return '<h2 id="ar-'+esc(b.id)+'">'+esc(b.text)+'</h2>';
   if(b.t === 'h3') return '<h3 id="ar-'+esc(b.id)+'">'+esc(b.text)+'</h3>';
   if(b.t === 'h4') return '<h4>'+esc(b.text)+'</h4>';
@@ -126,8 +126,16 @@ function renderDetail(){
   $('#ar-meta').textContent = esc(r.date)+' · '+esc(r.source || 'AI Research')+
     ' · '+fmtChars(st.chars)+(st.figures?' · '+st.figures+' 图':'')+(st.tables?' · '+st.tables+' 表':'');
 
+  const blocks = r.blocks || [];
+  // 提取文首连续导语段（首个表格/图表/H2 之前）作为「核心摘要」，避免与正文首段重复
+  let leadEnd = 0;
+  while(leadEnd < blocks.length && blocks[leadEnd].t === 'p') leadEnd++;
+  const leadBlocks = blocks.slice(0, leadEnd);
+  const bodyBlocks = blocks.slice(leadEnd);
+
   let h = '';
-  h += '<h2 class="rv-h1">'+esc(r.title)+'</h2>';
+  h += '<header class="ar-header">';
+  h += '<h2 class="ar-h1">'+esc(r.title)+'</h2>';
   h += '<div class="ar-meta-bar">';
   h += '<span class="tag real">'+esc(r.badge || '深度研报')+'</span>';
   h += '<span class="tag">'+esc(r.source || 'Gemini Deep Research')+'</span>';
@@ -140,22 +148,27 @@ function renderDetail(){
   if(su){
     h += '<a class="ar-ext" href="'+esc(su)+'" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>';
   }
-  h += '</div>';
+  h += '</div></header>';
 
-  if(r.digest){
-    h += '<div class="rv-sum"><div class="ar-sum-lbl">核心摘要</div>'+esc(r.digest)+'</div>';
+  if(leadBlocks.length){
+    h += '<div class="ar-exec"><div class="ar-sum-lbl">核心摘要 · EXECUTIVE SUMMARY</div>'+
+      leadBlocks.map(b=>'<p>'+renderRuns(b.runs)+'</p>').join('')+'</div>';
+  }else if(r.digest){
+    h += '<div class="ar-exec"><div class="ar-sum-lbl">核心摘要 · EXECUTIVE SUMMARY</div><p>'+esc(r.digest)+'</p></div>';
   }
 
   const toc = (r.toc || []).filter(t=>t.level===2);
   if(toc.length){
-    h += '<div class="ar-toc"><span class="ar-toc-lbl">目录导航</span>'+
-      toc.map(t=>'<button type="button" class="ar-toc-btn" data-target="ar-'+esc(t.id)+'">'+esc(t.text)+'</button>').join('')+
-      '</div>';
+    h += '<nav class="ar-toc" aria-label="研报目录"><div class="ar-toc-hd">目录导航</div><div class="ar-toc-grid">'+
+      toc.map((t,i)=>'<button type="button" class="ar-toc-btn" data-target="ar-'+esc(t.id)+'">'+
+        '<span class="ar-toc-no">'+String(i+1).padStart(2,'0')+'</span>'+
+        '<span class="ar-toc-tx">'+esc(t.text)+'</span></button>').join('')+
+      '</div></nav>';
   }
 
-  h += '<div class="ar-body">';
-  (r.blocks || []).forEach((b, idx)=>{ h += renderBlock(b, idx); });
-  h += '</div>';
+  h += '<article class="ar-body">';
+  bodyBlocks.forEach(b=>{ h += renderBlock(b); });
+  h += '</article>';
 
   const refs = r.references || [];
   if(refs.length){
