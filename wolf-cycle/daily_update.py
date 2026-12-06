@@ -609,12 +609,17 @@ def build():
 def stage(asof, stats):
     import shutil
     os.makedirs(DEPLOY, exist_ok=True)
-    # 品牌资源：SVG 小图标 + 附件 logo（HTML 已内嵌 base64，此处供站点直链 / 根目录请求）
+    # 品牌资源：SVG/ICO 小图标 + 附件 logo（HTML 已内嵌 base64，此处供站点直链 / 根目录请求）
     for name in ("favicon.svg", "edsonstock-logo.png"):
         src = os.path.join(HERE, "assets", name)
         if not os.path.isfile(src):
             raise RuntimeError("品牌资源缺失: %s" % src)
         shutil.copy2(src, os.path.join(DEPLOY, name))
+    ico_src = os.path.join(ROOT, "favicon.ico")
+    if not os.path.isfile(ico_src):
+        ico_src = os.path.join(HERE, "assets", "favicon.ico")
+    if os.path.isfile(ico_src):
+        shutil.copy2(ico_src, os.path.join(DEPLOY, "favicon.ico"))
     # 远端统一用 ASCII 文件名，避免跨平台 scp 中文名编码问题
     mapping = [("A股市场结构工作台.html", "workbench.html"),
                ("A股狼波周期指数走势图.html", "wolf-cycle.html"),
