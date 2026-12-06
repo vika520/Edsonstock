@@ -138,8 +138,8 @@ html[data-theme="dark"]{
   --gold:#f0b429;
   --gold-on-navy:#f0b429;
   --gold-on-light:#e6be5d;
-  --ink:#d5d9e0;
-  --muted:#8892a0;
+  --ink:#e2e7ef;
+  --muted:#9da8b8;
   --hairline:#222a35;
   --up:#e8453c;
   --down:#22a06b;
@@ -148,7 +148,7 @@ html[data-theme="dark"]{
   --chrome:#0d1117;
   --thead:#182029;
   --chart:#0b0e11;
-  --chart-ink:#8c96a3;
+  --chart-ink:#a8b2c0;
   --chart-line:rgba(255,255,255,.08);
   --chart-line-strong:rgba(255,255,255,.18);
   --chart-cross:rgba(210,220,235,.55);
@@ -157,13 +157,13 @@ html[data-theme="dark"]{
   --chart-bar:#3c4b5e;
   --bg:#07090c;
   --panel:#11151b;
-  --panel2:#151a22;
-  --panel3:#1b222c;
+  --panel2:#18202b;
+  --panel3:#1f2836;
   --line:#222a35;
   --line2:#2e3948;
-  --txt:#d5d9e0;
-  --dim:#8892a0;
-  --dim2:#5b6470;
+  --txt:#e2e7ef;
+  --dim:#9da8b8;
+  --dim2:#8d99aa;
   --accent:#f0b429;
   --accent-text:#e6be5d;
   --blue:#4b9fea;
@@ -405,7 +405,7 @@ tbody tr.click{cursor:pointer}
 #TIP{position:fixed;z-index:99;pointer-events:none;display:none;background:var(--card);
   border:1px solid var(--hairline);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--ink);
   box-shadow:var(--shadow-tip);line-height:1.65;max-width:320px}
-#TIP b{color:var(--navy)}
+#TIP b{color:var(--link)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 .hl{background:color-mix(in srgb,var(--gold) 16%,var(--card))!important}
 
@@ -1431,9 +1431,9 @@ function drawDec(){
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">';
   [['1250 日中枢',SNAP.channelMid],['标准差 σ',SNAP.channelSigma],['+2σ 上轨',SNAP.channelUpper],
    ['−2σ 下轨',SNAP.channelLower],['当前 σ 偏离',SNAP.sigmaDev]].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+raw(z[1])+'</div></div>';
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+raw(z[1])+'</div></div>';
   });
   h+='</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">';
@@ -1584,15 +1584,15 @@ function drawEvent(){
     '<span style="font-size:11px;color:var(--dim)">触发线 ERP ≥ '+raw(EV.thresholdErp)+
     '（90 分位），当前 ERP '+raw(SNAP.erp)+'</span></div>';
   const barW=p==null?0:clamp(p,0,100);
-  h+='<div style="height:10px;background:#D9D2C5;border-radius:5px;overflow:hidden;margin-bottom:10px">'+
+  h+='<div style="height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin-bottom:10px">'+
     '<div style="height:100%;width:'+f1(barW)+'%;background:'+(inEv?C.up:C.dim2)+'"></div></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">';
   [['当前进度',EV.progressPct,'%'],['历史区间次数',EV.eventCount,'次'],
    ['历史中位长度',EV.histMedianDays,'日'],['历史最长',EV.histMaxDays,'日'],
    ['距进入还差',EV.toEnterGap,'ERP 百分点']].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+
       raw(z[1])+(z[1]==null?'':' <span style="font-size:10px;color:var(--dim2)">'+z[2]+'</span>')+'</div></div>';
   });
   h+='</div><div class="hint">进度 = 本轮已持续天数 ÷ 历史区间中位长度 × 100%；'+

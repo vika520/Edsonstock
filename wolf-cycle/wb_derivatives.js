@@ -30,7 +30,7 @@ function dec(){
     '<b>'+p+' 前 20 席位</b>持买 '+xf0(rank.buy)+' 手、持卖 '+xf0(rank.sell)+' 手，净多空 <b style="color:'+
     ((rank.net||0)<0?C.down:C.up)+'">'+((rank.net||0)>0?'+':'')+xf0(rank.net)+' 手</b>。'+
     '这是会员排名口径，不含全市场账户，也不代表方向预测。<br>'+
-    '<span style="color:#5C6570">真实隐含波动率 IV / IV skew 需要期权定价与市场报价，中金所 XML 只有 delta、结算价与持仓，本栏<b>未接入 IV，不做推算冒充</b>。</span>';
+    '<span style="color:var(--muted)">真实隐含波动率 IV / IV skew 需要期权定价与市场报价，中金所 XML 只有 delta、结算价与持仓，本栏<b>未接入 IV，不做推算冒充</b>。</span>';
   XDEC('DV_DEC','今日结构判读 · '+dateFmt(dates[dates.length-1]||''),level,tone,body);
 }
 const OPT_NAME={IO:'沪深300',HO:'上证50',MO:'中证1000'};

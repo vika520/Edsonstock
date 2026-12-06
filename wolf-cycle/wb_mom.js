@@ -34,7 +34,7 @@ function dec(){
     '小白买入子指数 '+xf(SNAP.buyAvg,1)+' / 卖出 '+xf(SNAP.sellAvg,1)+
     '（样本 '+xf0(last.sectors?Object.values(last.sectors).reduce((a,r)=>a+(r.postsUsed||0),0):0)+' 条当日股吧帖子）。'+
     '全样本分位 '+(p!=null?xf(p,1)+'%':'样本不足 20 日，暂不输出')+'。<br>'+
-    '<span style="color:#5C6570">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
+    '<span style="color:var(--muted)">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
     '越低＝散户沉默，历史上更接近底部区域。<b>这是研究性观察指标，不是买卖指令</b>——'+
     '关键词规则为 v0.1 可读基线，未经充分实证验证，请与狼波/STH/EdsonVIX 合读。';
   XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body);
@@ -93,7 +93,7 @@ function posts(){
     const r=s[k]||{}, ps=r.topPosts||[];
     h+='<div class="grp"><b>'+esc(SECTORS[k])+'</b>（指数 '+xf(r.index,1)+'）<br>'+
       (ps.length?ps.slice(0,3).map(p=>'<span class="p">「'+esc(p.title)+'」<i>'+esc(p.level)+' '+xf(p.score,0)+'分</i></span>').join('<br>')
-       :'<span style="color:#5C6570">当日无小白帖样本</span>')+'</div>';
+       :'<span style="color:var(--muted)">当日无小白帖样本</span>')+'</div>';
   });
   el.innerHTML=h;
 }

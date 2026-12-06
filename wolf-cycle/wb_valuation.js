@@ -24,7 +24,7 @@ function dec(){
     '不是分析师一致预期修正，也不代表已实现盈利。<br>'+
     '与第 12 栏 ERP 的分工：ERP 回答「股 vs 债」的总量性价比，本栏回答「同一时点上哪些行业更贵 / 更便宜」以及'+
     '盈利预期在往哪个方向修。两者都是<b>结构描述而非择时信号</b>。<br>'+
-    '<span style="color:#5C6570">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
+    '<span style="color:var(--muted)">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
     '（东财行业估值报表，127 个行业，2017 年起可回溯）；注意该序列与上方 KPI 的 219 个二级行业板块口径不同，'+
     '<b>绝对值不可直接比较，只看趋势</b>。</span>';
   XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body);
@@ -88,7 +88,7 @@ function drawTab(){
   else if(W.sort==='amt')rows.sort((a,b)=>(xnum(b.amt)||0)-(xnum(a.amt)||0));
   else rows.sort((a,b)=>a.pe-b.pe);
   $('#va-tabsub')&&($('#va-tabsub').textContent=rows.length+' 个行业');
-  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:#5C6570">'+esc(x.code)+'</span></td>'+
+  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:var(--muted)">'+esc(x.code)+'</span></td>'+
     '<td>'+xf(x.pe,2)+'</td><td class="'+xcls(x.chg)+'">'+xsgn(x.chg)+'</td>'+
     '<td>'+xf(xnum(x.amt)==null?null:x.amt/1e8,2)+'</td>'+
     '<td>'+xf(rank[x.code],1)+'%</td></tr>'));

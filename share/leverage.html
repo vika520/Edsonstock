@@ -138,8 +138,8 @@ html[data-theme="dark"]{
   --gold:#f0b429;
   --gold-on-navy:#f0b429;
   --gold-on-light:#e6be5d;
-  --ink:#d5d9e0;
-  --muted:#8892a0;
+  --ink:#e2e7ef;
+  --muted:#9da8b8;
   --hairline:#222a35;
   --up:#e8453c;
   --down:#22a06b;
@@ -148,7 +148,7 @@ html[data-theme="dark"]{
   --chrome:#0d1117;
   --thead:#182029;
   --chart:#0b0e11;
-  --chart-ink:#8c96a3;
+  --chart-ink:#a8b2c0;
   --chart-line:rgba(255,255,255,.08);
   --chart-line-strong:rgba(255,255,255,.18);
   --chart-cross:rgba(210,220,235,.55);
@@ -157,13 +157,13 @@ html[data-theme="dark"]{
   --chart-bar:#3c4b5e;
   --bg:#07090c;
   --panel:#11151b;
-  --panel2:#151a22;
-  --panel3:#1b222c;
+  --panel2:#18202b;
+  --panel3:#1f2836;
   --line:#222a35;
   --line2:#2e3948;
-  --txt:#d5d9e0;
-  --dim:#8892a0;
-  --dim2:#5b6470;
+  --txt:#e2e7ef;
+  --dim:#9da8b8;
+  --dim2:#8d99aa;
   --accent:#f0b429;
   --accent-text:#e6be5d;
   --blue:#4b9fea;
@@ -405,7 +405,7 @@ tbody tr.click{cursor:pointer}
 #TIP{position:fixed;z-index:99;pointer-events:none;display:none;background:var(--card);
   border:1px solid var(--hairline);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--ink);
   box-shadow:var(--shadow-tip);line-height:1.65;max-width:320px}
-#TIP b{color:var(--navy)}
+#TIP b{color:var(--link)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 .hl{background:color-mix(in srgb,var(--gold) 16%,var(--card))!important}
 
@@ -1317,10 +1317,10 @@ function XDEC(id, title, level, tone, body, tags) {
   el.innerHTML =
     '<div class="card-h"><span class="t">' + title + '</span></div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
-    '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:var(--muted)">结构判读</div>' +
+    '<div style="font-size:16px;font-weight:700;color:' + (tone || 'var(--ink)') +
     ';margin-top:7px;line-height:1.45">' + level + '</div></div>' +
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">' + body +
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:var(--ink)">' + body +
     '</div></div>';
 }
 function XCAV(id, title, list) {
@@ -1514,7 +1514,7 @@ function dec(){
     '融资净买入 '+xsgn(div(net,IV))+' 亿，融资余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
     '两融是<b>真实可核验的杠杆资金</b>，但属于同步指标：余额上升往往与指数上涨同时发生，'+
     '不能单独当作领先信号；且披露滞后一个交易日，不适合做盘中择时。<br>'+
-    '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
+    '<span style="color:var(--muted)">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
     '交易所公布的日度申赎份额无免费公开源；第 07 栏的日度份额为量价反推估计，两者不可混用，'+
     '也不做任何「国家队」买方归因。</span>';
   XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body);

@@ -116,9 +116,9 @@ function drawDec(){
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">';
   [['1250 日中枢',SNAP.channelMid],['标准差 σ',SNAP.channelSigma],['+2σ 上轨',SNAP.channelUpper],
    ['−2σ 下轨',SNAP.channelLower],['当前 σ 偏离',SNAP.sigmaDev]].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+raw(z[1])+'</div></div>';
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+raw(z[1])+'</div></div>';
   });
   h+='</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">';
@@ -269,15 +269,15 @@ function drawEvent(){
     '<span style="font-size:11px;color:var(--dim)">触发线 ERP ≥ '+raw(EV.thresholdErp)+
     '（90 分位），当前 ERP '+raw(SNAP.erp)+'</span></div>';
   const barW=p==null?0:clamp(p,0,100);
-  h+='<div style="height:10px;background:#D9D2C5;border-radius:5px;overflow:hidden;margin-bottom:10px">'+
+  h+='<div style="height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin-bottom:10px">'+
     '<div style="height:100%;width:'+f1(barW)+'%;background:'+(inEv?C.up:C.dim2)+'"></div></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">';
   [['当前进度',EV.progressPct,'%'],['历史区间次数',EV.eventCount,'次'],
    ['历史中位长度',EV.histMedianDays,'日'],['历史最长',EV.histMaxDays,'日'],
    ['距进入还差',EV.toEnterGap,'ERP 百分点']].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+
       raw(z[1])+(z[1]==null?'':' <span style="font-size:10px;color:var(--dim2)">'+z[2]+'</span>')+'</div></div>';
   });
   h+='</div><div class="hint">进度 = 本轮已持续天数 ÷ 历史区间中位长度 × 100%；'+

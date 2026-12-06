@@ -217,7 +217,7 @@ function drawDec(){
   names.forEach((nm,k)=>{
     const v=ps[k],w=v==null?0:v*100;
     h+='<div><div style="font-size:10px;color:var(--dim2);margin-bottom:5px">'+nm+'</div>'+
-      '<div style="height:7px;background:#D9D2C5;border-radius:4px;overflow:hidden">'+
+      '<div style="height:7px;background:var(--panel2);border-radius:4px;overflow:hidden">'+
       '<div style="height:100%;width:'+f1(w)+'%;background:'+(v==null?C.dim2:(v>=0.75?C.up:v<=0.25?C.down:C.blue))+'"></div></div>'+
       '<div style="font:600 11px Noto Sans SC,sans-serif;margin-top:4px;color:var(--dim)">'+(v==null?'—':f0(w)+' 分位')+'</div></div>';
   });

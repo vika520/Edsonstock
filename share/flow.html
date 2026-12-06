@@ -138,8 +138,8 @@ html[data-theme="dark"]{
   --gold:#f0b429;
   --gold-on-navy:#f0b429;
   --gold-on-light:#e6be5d;
-  --ink:#d5d9e0;
-  --muted:#8892a0;
+  --ink:#e2e7ef;
+  --muted:#9da8b8;
   --hairline:#222a35;
   --up:#e8453c;
   --down:#22a06b;
@@ -148,7 +148,7 @@ html[data-theme="dark"]{
   --chrome:#0d1117;
   --thead:#182029;
   --chart:#0b0e11;
-  --chart-ink:#8c96a3;
+  --chart-ink:#a8b2c0;
   --chart-line:rgba(255,255,255,.08);
   --chart-line-strong:rgba(255,255,255,.18);
   --chart-cross:rgba(210,220,235,.55);
@@ -157,13 +157,13 @@ html[data-theme="dark"]{
   --chart-bar:#3c4b5e;
   --bg:#07090c;
   --panel:#11151b;
-  --panel2:#151a22;
-  --panel3:#1b222c;
+  --panel2:#18202b;
+  --panel3:#1f2836;
   --line:#222a35;
   --line2:#2e3948;
-  --txt:#d5d9e0;
-  --dim:#8892a0;
-  --dim2:#5b6470;
+  --txt:#e2e7ef;
+  --dim:#9da8b8;
+  --dim2:#8d99aa;
   --accent:#f0b429;
   --accent-text:#e6be5d;
   --blue:#4b9fea;
@@ -405,7 +405,7 @@ tbody tr.click{cursor:pointer}
 #TIP{position:fixed;z-index:99;pointer-events:none;display:none;background:var(--card);
   border:1px solid var(--hairline);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--ink);
   box-shadow:var(--shadow-tip);line-height:1.65;max-width:320px}
-#TIP b{color:var(--navy)}
+#TIP b{color:var(--link)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 .hl{background:color-mix(in srgb,var(--gold) 16%,var(--card))!important}
 
@@ -1564,7 +1564,7 @@ function drawDec(){
   names.forEach((nm,k)=>{
     const v=ps[k],w=v==null?0:v*100;
     h+='<div><div style="font-size:10px;color:var(--dim2);margin-bottom:5px">'+nm+'</div>'+
-      '<div style="height:7px;background:#D9D2C5;border-radius:4px;overflow:hidden">'+
+      '<div style="height:7px;background:var(--panel2);border-radius:4px;overflow:hidden">'+
       '<div style="height:100%;width:'+f1(w)+'%;background:'+(v==null?C.dim2:(v>=0.75?C.up:v<=0.25?C.down:C.blue))+'"></div></div>'+
       '<div style="font:600 11px Noto Sans SC,sans-serif;margin-top:4px;color:var(--dim)">'+(v==null?'—':f0(w)+' 分位')+'</div></div>';
   });

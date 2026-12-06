@@ -138,8 +138,8 @@ html[data-theme="dark"]{
   --gold:#f0b429;
   --gold-on-navy:#f0b429;
   --gold-on-light:#e6be5d;
-  --ink:#d5d9e0;
-  --muted:#8892a0;
+  --ink:#e2e7ef;
+  --muted:#9da8b8;
   --hairline:#222a35;
   --up:#e8453c;
   --down:#22a06b;
@@ -148,7 +148,7 @@ html[data-theme="dark"]{
   --chrome:#0d1117;
   --thead:#182029;
   --chart:#0b0e11;
-  --chart-ink:#8c96a3;
+  --chart-ink:#a8b2c0;
   --chart-line:rgba(255,255,255,.08);
   --chart-line-strong:rgba(255,255,255,.18);
   --chart-cross:rgba(210,220,235,.55);
@@ -157,13 +157,13 @@ html[data-theme="dark"]{
   --chart-bar:#3c4b5e;
   --bg:#07090c;
   --panel:#11151b;
-  --panel2:#151a22;
-  --panel3:#1b222c;
+  --panel2:#18202b;
+  --panel3:#1f2836;
   --line:#222a35;
   --line2:#2e3948;
-  --txt:#d5d9e0;
-  --dim:#8892a0;
-  --dim2:#5b6470;
+  --txt:#e2e7ef;
+  --dim:#9da8b8;
+  --dim2:#8d99aa;
   --accent:#f0b429;
   --accent-text:#e6be5d;
   --blue:#4b9fea;
@@ -405,7 +405,7 @@ tbody tr.click{cursor:pointer}
 #TIP{position:fixed;z-index:99;pointer-events:none;display:none;background:var(--card);
   border:1px solid var(--hairline);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--ink);
   box-shadow:var(--shadow-tip);line-height:1.65;max-width:320px}
-#TIP b{color:var(--navy)}
+#TIP b{color:var(--link)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 .hl{background:color-mix(in srgb,var(--gold) 16%,var(--card))!important}
 
@@ -1314,10 +1314,10 @@ function XDEC(id, title, level, tone, body, tags) {
   el.innerHTML =
     '<div class="card-h"><span class="t">' + title + '</span></div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
-    '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:var(--muted)">结构判读</div>' +
+    '<div style="font-size:16px;font-weight:700;color:' + (tone || 'var(--ink)') +
     ';margin-top:7px;line-height:1.45">' + level + '</div></div>' +
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">' + body +
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:var(--ink)">' + body +
     '</div></div>';
 }
 function XCAV(id, title, list) {
@@ -1510,7 +1510,7 @@ function dec(){
     '不是分析师一致预期修正，也不代表已实现盈利。<br>'+
     '与第 12 栏 ERP 的分工：ERP 回答「股 vs 债」的总量性价比，本栏回答「同一时点上哪些行业更贵 / 更便宜」以及'+
     '盈利预期在往哪个方向修。两者都是<b>结构描述而非择时信号</b>。<br>'+
-    '<span style="color:#5C6570">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
+    '<span style="color:var(--muted)">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
     '（东财行业估值报表，127 个行业，2017 年起可回溯）；注意该序列与上方 KPI 的 219 个二级行业板块口径不同，'+
     '<b>绝对值不可直接比较，只看趋势</b>。</span>';
   XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body);
@@ -1574,7 +1574,7 @@ function drawTab(){
   else if(W.sort==='amt')rows.sort((a,b)=>(xnum(b.amt)||0)-(xnum(a.amt)||0));
   else rows.sort((a,b)=>a.pe-b.pe);
   $('#va-tabsub')&&($('#va-tabsub').textContent=rows.length+' 个行业');
-  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:#5C6570">'+esc(x.code)+'</span></td>'+
+  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:var(--muted)">'+esc(x.code)+'</span></td>'+
     '<td>'+xf(x.pe,2)+'</td><td class="'+xcls(x.chg)+'">'+xsgn(x.chg)+'</td>'+
     '<td>'+xf(xnum(x.amt)==null?null:x.amt/1e8,2)+'</td>'+
     '<td>'+xf(rank[x.code],1)+'%</td></tr>'));

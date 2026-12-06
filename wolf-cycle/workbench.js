@@ -423,10 +423,10 @@ function XDEC(id, title, level, tone, body, tags) {
   el.innerHTML =
     '<div class="card-h"><span class="t">' + title + '</span></div>' +
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' +
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">结构判读</div>' +
-    '<div style="font-size:16px;font-weight:700;color:' + (tone || C.txt) +
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:var(--muted)">结构判读</div>' +
+    '<div style="font-size:16px;font-weight:700;color:' + (tone || 'var(--ink)') +
     ';margin-top:7px;line-height:1.45">' + level + '</div></div>' +
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">' + body +
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:var(--ink)">' + body +
     '</div></div>';
 }
 function XCAV(id, title, list) {
@@ -626,7 +626,7 @@ function rowHtml(b,rk){
   const m=b.mom;
   const qc=b.quadrant.indexOf('主线')>=0?C.up:b.quadrant.indexOf('退潮')>=0?C.down:b.quadrant.indexOf('缩量上涨')>=0?'#c9a24c':'#6b7787';
   return '<tr data-code="'+esc(b.code)+'" class="click'+(W.sel===b.code?' sel':'')+'">'+
-    '<td class="l"><span style="color:#5C6570;font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
+    '<td class="l"><span style="color:var(--muted);font-size:10px">'+String(rk).padStart(2,'0')+'</span>&nbsp; '+esc(b.name)+'</td>'+
     '<td><span class="pill" style="background:'+BTC[b.cat]+'22;color:'+BTC[b.cat]+'">'+esc(b.cat)+'</span></td>'+
     '<td class="'+cls(b.chg)+'">'+sgn(b.chg)+'</td>'+
     '<td>'+f1(b.amount/1e8)+'</td>'+
@@ -651,7 +651,7 @@ function decCard(no,title,q,rows,metric,footer){
   });
   return '<div class="dec" style="display:flex;flex-direction:column"><div class="h"><span class="n">'+no+'</span><span class="t">'+title+'</span><span class="q">'+q+'</span></div>'+
     '<div class="b" style="flex:1">'+body+'</div>'+
-    (footer?'<div style="padding:9px 13px;border-top:1px solid #D9D2C5;font-size:10px;color:#5C6570;line-height:1.7">'+footer+'</div>':'')+'</div>';
+    (footer?'<div style="padding:9px 13px;border-top:1px solid var(--hairline);font-size:10px;color:var(--muted);line-height:1.7">'+footer+'</div>':'')+'</div>';
 }
 function drawDec(){
   const all=B.list;
@@ -673,10 +673,10 @@ function drawDec(){
     b=>({t:sgn(b.mom.r5)+'%',cls:cls(b.mom.r5)}),
     '来自 '+Object.keys(D.boardMom).length+' 只领涨股的真实日线（被 '+withMom.length+' 个板块重复引用，榜单已按股票去重）。领涨股由当日快照选出，其历史收益<b>不等于板块指数</b>，存在选择偏差；20 日动量可对照看是否在延续。');
   const h3='<div class="dec"><div class="h"><span class="n">Q3</span><span class="t">哪里在退潮 / 哪里拥挤</span><span class="q">当日横截面</span></div><div class="b">'+
-    '<div style="font-size:10px;color:#16804e;padding:6px 0 2px;letter-spacing:1px">退潮 · 放量下跌</div>'+
+    '<div style="font-size:10px;color:var(--down);padding:6px 0 2px;letter-spacing:1px">退潮 · 放量下跌</div>'+
     ebb.map((b,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(b.name)+'</span>'+
       '<span class="meta">'+f1(b.amount/1e8)+' 亿</span><span class="v down">'+sgn(b.chg)+'%</span></div>').join('')+
-    '<div style="font-size:10px;color:#8f6110;padding:10px 0 2px;letter-spacing:1px">拥挤 · 成交额最大</div>'+
+    '<div style="font-size:10px;color:var(--gold-on-light);padding:10px 0 2px;letter-spacing:1px">拥挤 · 成交额最大</div>'+
     crowd.map((b,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(b.name)+'</span>'+
       '<span class="meta">占全市场 '+f2(b.amtPct)+'%</span><span class="v amber">'+f1(b.amount/1e8)+'亿</span></div>').join('')+
     '</div></div>';
@@ -771,12 +771,12 @@ bindHover('rot-scatter',(mx,my)=>{
   W.scatter.forEach(p=>{const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;best=p;}});
   if(!best||bd>(best.r+7)**2) return null;
   const b=best.b,m=b.mom;
-  return '<b>'+esc(b.name)+'</b> <span style="color:#5C6570">'+esc(b.cat)+'</span><br>'+
+  return '<b>'+esc(b.name)+'</b> <span style="color:var(--muted)">'+esc(b.cat)+'</span><br>'+
     '当日 <span style="color:'+(b.chg>=0?C.up:C.down)+'">'+sgn(b.chg)+'%</span> · 成交额 '+f1(b.amount/1e8)+' 亿<br>'+
     '占全市场 '+f2(b.amtPct)+'%（分位 '+f0(b.aRank*100)+'）<br>'+
     '领涨股 '+esc(b.leader)+' <span class="'+cls(b.leaderChg)+'">'+sgn(b.leaderChg)+'%</span><br>'+
     '领涨股 5日 '+(m?sgn(m.r5)+'%':'—')+' · 20日 '+(m?sgn(m.r20)+'%':'—')+' · 量能比 '+(m?f2(m.vr):'—')+'<br>'+
-    '<span style="color:#8f6110">'+esc(b.quadrant)+'</span>';
+    '<span style="color:var(--gold-on-light)">'+esc(b.quadrant)+'</span>';
 });
 document.getElementById('rot-scatter').addEventListener('click',e=>{
   if(!W.scatter) return;
@@ -925,7 +925,7 @@ function drawTable(){
   $('#vol-count').textContent=ev.length+' 次';
   $('#vol-tab tbody').innerHTML=ev.map(e=>
     '<tr data-i="'+e.i+'" class="click'+(W.sel&&W.sel.i===e.i?' sel':'')+'">'+
-    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:#8f6110">段首</span>':'')+'</td>'+
+    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:var(--gold-on-light)">段首</span>':'')+'</td>'+
     '<td>'+f1(e.amt)+'</td><td>'+f1(e.ma)+'</td><td class="amber">'+f2(e.vr)+'×</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td>'+
     '<td>'+f0(e.up)+' / '+f0(e.dn)+'</td>'+
@@ -1019,13 +1019,13 @@ function verdict(){
     '<b>为什么日度份额没有历史（已实测）：</b>交易所日度申赎份额无免费公开源；东财 <span class="mono">f116</span> 只有当日快照、无历史接口；'+
     '腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；东财 <span class="mono">RPT_FUND_ETFLIST</span> 的 DEC_TOTALSHARE 也只是当前快照。'+
     '因此只能从 2026-11-13 起逐日累积，<b>不插值、不伪造回补</b>。<br>'+
-    '<span style="color:#5C6570">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
+    '<span style="color:var(--muted)">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
   $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span></div>'+
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">判定结论</div>'+
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:var(--muted)">判定结论</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+tone+';margin-top:7px;line-height:1.45">'+level+'</div>'+
-    '<div class="mono" style="font-size:11px;color:#5C6570;margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">'+desc+'</div></div>';
+    '<div class="mono" style="font-size:11px;color:var(--muted);margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:var(--ink)">'+desc+'</div></div>';
 }
 function drawKpi(){
   XKPI('ETF_KPI',[
@@ -1193,8 +1193,8 @@ function drawAll(){
   if(W.grp==='theme')rows=rows.filter(e=>!e.core);
   rows.sort((a,b)=>(b.amt||0)-(a.amt||0));
   XTAB('etf-atab',rows.map(e=>
-    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:#0C305A">宽基</span>':'')+
-      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:#8f6110" title="成交额为估算">估</span>')+'</td>'+
+    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:var(--link)">宽基</span>':'')+
+      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:var(--gold-on-light)" title="成交额为估算">估</span>')+'</td>'+
     '<td>'+esc(e.cat)+'</td><td>'+f2(e.P[e.last])+'</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td><td>'+f1(e.amt)+'</td>'+
     '<td class="'+(e.vr>=1.3?'amber':'')+'">'+(e.vr==null?'—':f2(e.vr)+'×')+'</td>'+
@@ -1862,7 +1862,7 @@ function drawInfo(){
   const r=S.rng, rows=S.rows, last=rows[rows.length-1];
   if(!last){
     $('#WY_INFO').innerHTML='<div class="card-h"><span class="t">当前判读</span></div>'+
-      '<div class="card-b" style="color:#5C6570">该标的 / 周期无可用 K 线数据。</div>';
+      '<div class="card-b" style="color:var(--muted)">该标的 / 周期无可用 K 线数据。</div>';
     $('#wy-evtab tbody').innerHTML='';$('#wy-evcount').textContent='0 个事件';return;
   }
   const pos=r?((last[4]-r.lo)/(r.hi-r.lo||1)*100):null;
@@ -1873,27 +1873,27 @@ function drawInfo(){
   $('#WY_INFO').innerHTML=
     '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
-    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
+    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:var(--muted)">阶段判定</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+(S.invalid?C.down:(S.phaseCode==='D'?C.up:C.accent))+';margin-top:6px">'+esc(S.phase)+'</div>'+
     (S.reason?'<div style="font-size:11px;color:'+C.down+';margin-top:6px">'+esc(S.reason)+'</div>':'')+
-    '<div style="font-size:11px;color:#5C6570;margin-top:8px">最新收盘 <b style="color:#1A2330">'+f2(last[4])+'</b>'+
+    '<div style="font-size:11px;color:var(--muted);margin-top:8px">最新收盘 <b style="color:var(--ink)">'+f2(last[4])+'</b>'+
     (pos!=null?' · 位于区间 <b>'+f1(pos)+'%</b> 分位（0%=支撑 / 100%=上沿）':'')+'</div></div>'+
-    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:#5C6570">'+
-    '区间内宽度 <b style="color:#1A2330">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
-    '横盘判定阈值 <b style="color:#1A2330">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
-    '当前段长度 <b style="color:#1A2330">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
-    '区间结束于 <b style="color:#1A2330">'+(r?esc(rows[r.end][0]):'—')+'</b>（事件搜索截止 '+
+    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:var(--muted)">'+
+    '区间内宽度 <b style="color:var(--ink)">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
+    '横盘判定阈值 <b style="color:var(--ink)">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
+    '当前段长度 <b style="color:var(--ink)">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
+    '区间结束于 <b style="color:var(--ink)">'+(r?esc(rows[r.end][0]):'—')+'</b>（事件搜索截止 '+
       (r?esc(rows[Math.min(r.E,rows.length-1)][0]):'—')+'）<br>'+
-    '识别区间 <b style="color:#1A2330">'+f0((S.segs||[]).length)+' 段</b><br>'+
-    '全历史事件 <b style="color:#1A2330">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
-    '数据范围 <b style="color:#1A2330">'+f0(rows.length)+' 根</b><br>'+
-    (cv?'覆盖 <b style="color:#1A2330">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
+    '识别区间 <b style="color:var(--ink)">'+f0((S.segs||[]).length)+' 段</b><br>'+
+    '全历史事件 <b style="color:var(--ink)">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
+    '数据范围 <b style="color:var(--ink)">'+f0(rows.length)+' 根</b><br>'+
+    (cv?'覆盖 <b style="color:var(--ink)">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
       '<span style="color:'+(cv.meets3y?C.up:C.accent)+'">'+f1(cv.years)+' 年 · '+
       (cv.meets3y?'≥3 年':'不足 3 年（接口上限）')+'</span>':'')+
     '</div></div></div>';
   const evRows=S.ev.slice().reverse().map(e=>{
     const d=EVDESC[e.code]||{nm:'',ds:''};
-    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:#8f6110">#'+e.seg+' 当前</span>'
+    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:var(--gold-on-light)">#'+e.seg+' 当前</span>'
                       :'<span class="pill">#'+e.seg+' 历史</span>';
     return '<tr><td class="l">'+esc(tlabel(e.t,S.tf))+'</td>'+
       '<td class="l">'+segTag+'</td>'+
@@ -1901,16 +1901,17 @@ function drawInfo(){
       '<td class="l" style="font-family:inherit">'+esc(d.nm)+'</td>'+
       '<td>'+f2(e.px)+'</td><td>'+f2(e.vr)+'×</td>'+
       '<td>'+(e.lag?'T+'+e.lag:'收盘')+'</td>'+
-      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e.note)+'</td></tr>';
+      '<td class="l" style="font-family:inherit;color:var(--muted)">'+esc(e.note)+'</td></tr>';
   }).join('');
-  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:#5C6570">当前参数下未识别到事件</td></tr>';
+  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:var(--muted)">当前参数下未识别到事件</td></tr>';
   $('#wy-evcount').textContent=S.ev.length+' 个事件 / '+(S.segs||[]).length+' 段';
 }
 function drawLegend(){
   $('#wy-legend').innerHTML=EVDEF.map(e=>{
-    const col=dye(e[3]);
-    return '<tr><td class="l"><span class="pill" style="background:'+col+'22;color:'+col+'">'+esc(e[0])+'</span></td>'+
-      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
+    const col=e[3]==='up'?'var(--up)':e[3]==='down'?'var(--down)':dye(e[3]);
+    const bg=e[3]==='up'?'color-mix(in srgb,var(--up) 15%,transparent)':e[3]==='down'?'color-mix(in srgb,var(--down) 15%,transparent)':(col+'22');
+    return '<tr><td class="l"><span class="pill" style="background:'+bg+';color:'+col+'">'+esc(e[0])+'</span></td>'+
+      '<td class="l" style="font-family:inherit;color:var(--muted)">'+esc(e[1])+'</td>'+
       '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>';
   }).join('');
 }
@@ -1954,7 +1955,7 @@ bindHover('wy-schematic',(mx,my)=>{
   S.schGeo.forEach(p=>{const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;best=p;}});
   if(!best||bd>14*14)return null;
   const d=EVDESC[best.code]||{};
-  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:#5C6570">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
+  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:var(--muted)">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
 });
 bindHover('wy-chart',(mx,my)=>{
   const g=S.geo;if(!g)return null;
@@ -1966,11 +1967,11 @@ bindHover('wy-chart',(mx,my)=>{
   });
   if(best){
     const e=best.e,d=EVDESC[e.code]||{};
-    const tag=e.cur?'<span style="color:#8f6110">#'+e.seg+' 当前段</span>'
-                   :'<span style="color:#5C6570">#'+e.seg+' 历史段</span>';
+    const tag=e.cur?'<span style="color:var(--gold-on-light)">#'+e.seg+' 当前段</span>'
+                   :'<span style="color:var(--muted)">#'+e.seg+' 历史段</span>';
     return '<b>'+esc(e.code)+' · '+esc(d.nm||'')+'</b> '+tag+'<br>'+esc(tlabel(e.t,S.tf))+' · 收盘 '+f2(e.px)+
-      ' · 量比 '+f2(e.vr)+'×<br><span style="color:#8f6110">'+esc(e.note)+'</span>'+
-      '<br><span style="color:#5C6570">'+esc(d.ds||'')+'</span>';
+      ' · 量比 '+f2(e.vr)+'×<br><span style="color:var(--gold-on-light)">'+esc(e.note)+'</span>'+
+      '<br><span style="color:var(--muted)">'+esc(d.ds||'')+'</span>';
   }
   const i=clamp(Math.round((mx-g.L)/g.W*g.viewN-0.5)+g.s,g.s,g.end);
   const r=g.rows[i];
@@ -2252,7 +2253,7 @@ function drawDec(){
   names.forEach((nm,k)=>{
     const v=ps[k],w=v==null?0:v*100;
     h+='<div><div style="font-size:10px;color:var(--dim2);margin-bottom:5px">'+nm+'</div>'+
-      '<div style="height:7px;background:#D9D2C5;border-radius:4px;overflow:hidden">'+
+      '<div style="height:7px;background:var(--panel2);border-radius:4px;overflow:hidden">'+
       '<div style="height:100%;width:'+f1(w)+'%;background:'+(v==null?C.dim2:(v>=0.75?C.up:v<=0.25?C.down:C.blue))+'"></div></div>'+
       '<div style="font:600 11px Noto Sans SC,sans-serif;margin-top:4px;color:var(--dim)">'+(v==null?'—':f0(w)+' 分位')+'</div></div>';
   });
@@ -2896,7 +2897,7 @@ function renderDetail(){
   const hm=(r.meta||{}).history||{};
   if(hm.available&&hm.available.length){
     h+='<div style="font-size:11px;color:var(--accent);margin:16px 0 8px;letter-spacing:.6px">三、长历史数据可得性清单（实测结论）</div>';
-    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:#8f6110">'+esc(hm.note||'')+'</p>'+
+    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:var(--gold-on-light)">'+esc(hm.note||'')+'</p>'+
        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
        '<div><div style="font-size:11px;font-weight:700;color:'+C.down+';margin-bottom:6px">已按日回补 · 现在就有历史</div>'+
        hm.available.map(z=>'<div style="font-size:11px;line-height:1.7;margin:0 0 7px;padding-left:9px;border-left:2px solid '+C.down+'">'+
@@ -2912,7 +2913,7 @@ function renderDetail(){
   h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:8px">'+esc((r.meta||{}).engine||'')+
      '；数据源：'+esc(((r.meta||{}).sources||[]).join('、'))+'。</p>'+
      ((r.meta||{}).degraded
-       ? '<p style="margin-bottom:8px;color:#8f6110">注意：数据降级，各源截止日期 '+
+       ? '<p style="margin-bottom:8px;color:var(--gold-on-light)">注意：数据降级，各源截止日期 '+
          esc(JSON.stringify(r.meta.dataAsOf||{}))+'，对应栏目读数沿用上一版。</p>' : '')+
      '<ul style="margin:0;padding-left:16px">'+
      ((r.meta||{}).caveat||[]).map(z=>'<li style="font-size:11px;line-height:1.85;color:var(--dim);margin:3px 0">'+esc(z)+'</li>').join('')+
@@ -3064,9 +3065,9 @@ function drawDec(){
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">';
   [['1250 日中枢',SNAP.channelMid],['标准差 σ',SNAP.channelSigma],['+2σ 上轨',SNAP.channelUpper],
    ['−2σ 下轨',SNAP.channelLower],['当前 σ 偏离',SNAP.sigmaDev]].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+raw(z[1])+'</div></div>';
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+raw(z[1])+'</div></div>';
   });
   h+='</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">';
@@ -3217,15 +3218,15 @@ function drawEvent(){
     '<span style="font-size:11px;color:var(--dim)">触发线 ERP ≥ '+raw(EV.thresholdErp)+
     '（90 分位），当前 ERP '+raw(SNAP.erp)+'</span></div>';
   const barW=p==null?0:clamp(p,0,100);
-  h+='<div style="height:10px;background:#D9D2C5;border-radius:5px;overflow:hidden;margin-bottom:10px">'+
+  h+='<div style="height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin-bottom:10px">'+
     '<div style="height:100%;width:'+f1(barW)+'%;background:'+(inEv?C.up:C.dim2)+'"></div></div>';
   h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">';
   [['当前进度',EV.progressPct,'%'],['历史区间次数',EV.eventCount,'次'],
    ['历史中位长度',EV.histMedianDays,'日'],['历史最长',EV.histMaxDays,'日'],
    ['距进入还差',EV.toEnterGap,'ERP 百分点']].forEach(z=>{
-    h+='<div style="background:#D9D2C5;border-radius:6px;padding:9px 10px">'+
+    h+='<div style="background:var(--panel2);border-radius:6px;padding:9px 10px">'+
       '<div style="font-size:10px;color:var(--dim2)">'+z[0]+'</div>'+
-      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:#1A2330">'+
+      '<div style="font:600 15px Noto Sans SC,sans-serif;margin-top:5px;color:var(--ink)">'+
       raw(z[1])+(z[1]==null?'':' <span style="font-size:10px;color:var(--dim2)">'+z[2]+'</span>')+'</div></div>';
   });
   h+='</div><div class="hint">进度 = 本轮已持续天数 ÷ 历史区间中位长度 × 100%；'+
@@ -3390,7 +3391,7 @@ function dec(){
     '<b>'+esc(t.name||CUR)+'</b> 收盘 <b>'+xf(s.close,2)+'</b>，STH80 成本 <b>'+xf(s.sth80,2)+
     '</b>，价差 <b>'+xf(s.spread,2)+'</b> → z=<b style="color:'+ztone(z)+'">'+xf(z,2)+'</b>（'+pctLabel(z)+'）。'+
     '通道为价差的 250 日滚动均值 ±[0.5/1/1.5/2]σ；500 日辅窗对照。'+mem+'<br>'+
-    '<span style="color:#5C6570">因果检验（spread≤mean−2σ 首次进入）：</span>'+
+    '<span style="color:var(--muted)">因果检验（spread≤mean−2σ 首次进入）：</span>'+
     (f20&&f60
       ? '历史触发 '+xf0((f20.events||0))+' 次；其后 20 日胜率 '+xf(f20.winRate,1)+'%（基准 '+xf(f20.baseline,1)+'%，p='+f20.p+'）、'+
         '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+
@@ -3631,7 +3632,7 @@ function dec(){
     '小白买入子指数 '+xf(SNAP.buyAvg,1)+' / 卖出 '+xf(SNAP.sellAvg,1)+
     '（样本 '+xf0(last.sectors?Object.values(last.sectors).reduce((a,r)=>a+(r.postsUsed||0),0):0)+' 条当日股吧帖子）。'+
     '全样本分位 '+(p!=null?xf(p,1)+'%':'样本不足 20 日，暂不输出')+'。<br>'+
-    '<span style="color:#5C6570">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
+    '<span style="color:var(--muted)">反向含义：</span>指数越高＝小白讨论越集中、情绪越极端＝市场越危险；'+
     '越低＝散户沉默，历史上更接近底部区域。<b>这是研究性观察指标，不是买卖指令</b>——'+
     '关键词规则为 v0.1 可读基线，未经充分实证验证，请与狼波/STH/EdsonVIX 合读。';
   XDEC('MO_DEC','散户反向判读 · '+dateFmt((SNAP.asof||'').replace(/-/g,'')),level,t,body);
@@ -3690,7 +3691,7 @@ function posts(){
     const r=s[k]||{}, ps=r.topPosts||[];
     h+='<div class="grp"><b>'+esc(SECTORS[k])+'</b>（指数 '+xf(r.index,1)+'）<br>'+
       (ps.length?ps.slice(0,3).map(p=>'<span class="p">「'+esc(p.title)+'」<i>'+esc(p.level)+' '+xf(p.score,0)+'分</i></span>').join('<br>')
-       :'<span style="color:#5C6570">当日无小白帖样本</span>')+'</div>';
+       :'<span style="color:var(--muted)">当日无小白帖样本</span>')+'</div>';
   });
   el.innerHTML=h;
 }
@@ -3754,7 +3755,7 @@ function dec(){
     '<b>'+p+' 前 20 席位</b>持买 '+xf0(rank.buy)+' 手、持卖 '+xf0(rank.sell)+' 手，净多空 <b style="color:'+
     ((rank.net||0)<0?C.down:C.up)+'">'+((rank.net||0)>0?'+':'')+xf0(rank.net)+' 手</b>。'+
     '这是会员排名口径，不含全市场账户，也不代表方向预测。<br>'+
-    '<span style="color:#5C6570">真实隐含波动率 IV / IV skew 需要期权定价与市场报价，中金所 XML 只有 delta、结算价与持仓，本栏<b>未接入 IV，不做推算冒充</b>。</span>';
+    '<span style="color:var(--muted)">真实隐含波动率 IV / IV skew 需要期权定价与市场报价，中金所 XML 只有 delta、结算价与持仓，本栏<b>未接入 IV，不做推算冒充</b>。</span>';
   XDEC('DV_DEC','今日结构判读 · '+dateFmt(dates[dates.length-1]||''),level,tone,body);
 }
 const OPT_NAME={IO:'沪深300',HO:'上证50',MO:'中证1000'};
@@ -3880,7 +3881,7 @@ function dec(){
     '融资净买入 '+xsgn(div(net,IV))+' 亿，融资余额占流通市值 <b>'+xf(pct,3)+'%</b>。<br>'+
     '两融是<b>真实可核验的杠杆资金</b>，但属于同步指标：余额上升往往与指数上涨同时发生，'+
     '不能单独当作领先信号；且披露滞后一个交易日，不适合做盘中择时。<br>'+
-    '<span style="color:#5C6570">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
+    '<span style="color:var(--muted)">ETF 部分只给基金定期报告披露的<b>季度</b>申购 / 赎回 / 期末份额，'+
     '交易所公布的日度申赎份额无免费公开源；第 07 栏的日度份额为量价反推估计，两者不可混用，'+
     '也不做任何「国家队」买方归因。</span>';
   XDEC('LV_DEC','今日结构判读 · 两融 '+dateFmt(a[0]||''),level,tone,body);
@@ -3989,7 +3990,7 @@ function dec(){
     '与第 03 栏「双冰点」是两层不同口径：双冰点看<b>收盘后全市场广度极值</b>（连续两日 4000 家以上下跌），'+
     '本栏看<b>日内封板与接力结构</b>。广度极冷但仍有高标、或涨停不少但炸板率高，含义完全不同，'+
     '应交叉看而不是互相替代。<br>'+
-    '<span style="color:#5C6570">晋级率＝今日连板家数 / 昨日涨停家数。涨停 / 连板 / 晋级率已用同花顺历史接口按日回补 <b>'+
+    '<span style="color:var(--muted)">晋级率＝今日连板家数 / 昨日涨停家数。涨停 / 连板 / 晋级率已用同花顺历史接口按日回补 <b>'+
     HR.length+'</b> 个交易日（下方两张图）；炸板率、跌停家数因东财 date 参数失效、同花顺无对应历史池、'+
     '逐股缓存无最高价，<b>确实无法回补</b>，仍只有当日快照，不插值、不伪造。</span>';
   XDEC('ST_DEC','今日结构判读 · 短线情绪',level,tone,body);
@@ -4115,7 +4116,7 @@ function dec(){
     'Skew（90%K Put IV − 110%K Call IV）＝ <b>'+xf(io.skew,2)+'</b>'+(io.skew!=null&&io.skew>3?'（尾部保护偏贵）':'')+'。'+
     '对照：<b>HO</b> '+xf((last.HO||{}).vix,2)+' / <b>MO</b> '+xf((last.MO||{}).vix,2)+
     '（'+UNDER_NAME.HO+'低、'+UNDER_NAME.MO+'高为常态结构）。<br>'+
-    '<span style="color:#5C6570">因果检验（expanding 90 分位、首次进入去重）：</span>'+
+    '<span style="color:var(--muted)">因果检验（expanding 90 分位、首次进入去重）：</span>'+
     (c5&&c20
       ? '历史触发 '+xf0(causal.entries||0)+' 次，其后 5 日胜率 '+xf(c5.winRate,1)+'%（基准 '+xf(c5.baseline,1)+'%，p='+c5.p+'）、20 日 '+xf(c20.winRate,1)+'%（p='+c20.p+'）'+
         (c20.sig?'<b style="color:'+C.accent+'">20 日显著</b>':'<b>均不显著</b>——恐慌见底反弹在本样本不构成可靠规律')
@@ -4240,7 +4241,7 @@ function dec(){
     '不是分析师一致预期修正，也不代表已实现盈利。<br>'+
     '与第 12 栏 ERP 的分工：ERP 回答「股 vs 债」的总量性价比，本栏回答「同一时点上哪些行业更贵 / 更便宜」以及'+
     '盈利预期在往哪个方向修。两者都是<b>结构描述而非择时信号</b>。<br>'+
-    '<span style="color:#5C6570">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
+    '<span style="color:var(--muted)">本栏中位数 / 四分位已按日回补 <b>'+DAILY.length+'</b> 个交易日'+
     '（东财行业估值报表，127 个行业，2017 年起可回溯）；注意该序列与上方 KPI 的 219 个二级行业板块口径不同，'+
     '<b>绝对值不可直接比较，只看趋势</b>。</span>';
   XDEC('VA_DEC','今日结构判读 · 行业估值',level,tone,body);
@@ -4304,7 +4305,7 @@ function drawTab(){
   else if(W.sort==='amt')rows.sort((a,b)=>(xnum(b.amt)||0)-(xnum(a.amt)||0));
   else rows.sort((a,b)=>a.pe-b.pe);
   $('#va-tabsub')&&($('#va-tabsub').textContent=rows.length+' 个行业');
-  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:#5C6570">'+esc(x.code)+'</span></td>'+
+  XTAB('va-tab',rows.map(x=>'<tr><td class="l">'+esc(x.name)+' <span class="mono" style="color:var(--muted)">'+esc(x.code)+'</span></td>'+
     '<td>'+xf(x.pe,2)+'</td><td class="'+xcls(x.chg)+'">'+xsgn(x.chg)+'</td>'+
     '<td>'+xf(xnum(x.amt)==null?null:x.amt/1e8,2)+'</td>'+
     '<td>'+xf(rank[x.code],1)+'%</td></tr>'));
@@ -4356,7 +4357,7 @@ function dec(){
     '金额最高为 '+esc(top.name||'—')+'。<br>'+
     '解禁是<b>可流通股本增加</b>，不等于实际减持；实际冲击取决于股东意愿、锁定期安排、减持新规与二级市场承接能力。'+
     '龙虎榜只说明个股达到交易所异动阈值，公开的是席位成交金额，<b>不能识别买方身份或资金性质</b>。<br>'+
-    '<span style="color:#5C6570">本栏三类事件均为公开披露的真实数据，但都属于「条件」而非「因果」：'+
+    '<span style="color:var(--muted)">本栏三类事件均为公开披露的真实数据，但都属于「条件」而非「因果」：'+
     '事件日前后收益分布在本工作台未做样本外因果检验，不据此给方向判断。</span>';
   XDEC('EV_DEC','今日结构判读 · 筹码供给',level,tone,body);
 }
@@ -4433,7 +4434,7 @@ function dec(){
     '中债 10 年期国债收益率 <b>'+xf(y10,4)+'%</b>（'+dateFmt(BOND.date||'')+'）。<br>'+
     '中债 10Y 与第 12 栏 ERP 的固定口径同源：ERP＝100/沪深300 PE-TTM − 中债 10Y。'+
     '跨市场读数只用于给 A 股当日结构补一层外部语境，<b>不能当成 A 股次日方向的领先信号</b>。<br>'+
-    '<span style="color:#5C6570">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
+    '<span style="color:var(--muted)">各市场收盘时点不同（美股为前一夜、港股为当日 16:00、汇率与商品为连续报价的某一时点），'+
     '因此这不是同步快照，也不是盘中实时数据。</span>';
   XDEC('CR_DEC','今日结构判读 · 跨市场',level,tone,body);
 }
@@ -4479,7 +4480,7 @@ function drawTab(){
   rows.push({n:'中债 10Y',p:xnum(BOND.y10),c:null,k:'国债收益率 % · '+dateFmt(BOND.date||'')});
   $('#cr-tabsub')&&($('#cr-tabsub').textContent=rows.length+' 项读数');
   XTAB('cr-tab',rows.map(x=>'<tr><td class="l">'+esc(x.n)+'</td><td>'+xf(x.p,4)+'</td>'+
-    '<td class="'+xcls(x.c)+'">'+xsgn(x.c)+'</td><td class="l" style="color:#5C6570">'+esc(x.k)+'</td></tr>'));
+    '<td class="'+xcls(x.c)+'">'+xsgn(x.c)+'</td><td class="l" style="color:var(--muted)">'+esc(x.k)+'</td></tr>'));
 }
 function caveat(){
   XCAV('CR_CAVEAT','口径与边界',[

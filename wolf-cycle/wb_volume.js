@@ -133,7 +133,7 @@ function drawTable(){
   $('#vol-count').textContent=ev.length+' 次';
   $('#vol-tab tbody').innerHTML=ev.map(e=>
     '<tr data-i="'+e.i+'" class="click'+(W.sel&&W.sel.i===e.i?' sel':'')+'">'+
-    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:#8f6110">段首</span>':'')+'</td>'+
+    '<td class="l">'+dateFmt(e.date)+(e.first?' <span class="pill" style="background:#f0b42922;color:var(--gold-on-light)">段首</span>':'')+'</td>'+
     '<td>'+f1(e.amt)+'</td><td>'+f1(e.ma)+'</td><td class="amber">'+f2(e.vr)+'×</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td>'+
     '<td>'+f0(e.up)+' / '+f0(e.dn)+'</td>'+

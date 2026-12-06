@@ -447,7 +447,7 @@ function drawInfo(){
   const r=S.rng, rows=S.rows, last=rows[rows.length-1];
   if(!last){
     $('#WY_INFO').innerHTML='<div class="card-h"><span class="t">当前判读</span></div>'+
-      '<div class="card-b" style="color:#5C6570">该标的 / 周期无可用 K 线数据。</div>';
+      '<div class="card-b" style="color:var(--muted)">该标的 / 周期无可用 K 线数据。</div>';
     $('#wy-evtab tbody').innerHTML='';$('#wy-evcount').textContent='0 个事件';return;
   }
   const pos=r?((last[4]-r.lo)/(r.hi-r.lo||1)*100):null;
@@ -458,27 +458,27 @@ function drawInfo(){
   $('#WY_INFO').innerHTML=
     '<div class="card-h"><span class="t">当前判读 · '+esc(nm)+' / '+esc(pn)+'</span></div>'+
     '<div class="card-b"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
-    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:#5C6570">阶段判定</div>'+
+    '<div style="flex:1;min-width:280px"><div style="font-size:10px;color:var(--muted)">阶段判定</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+(S.invalid?C.down:(S.phaseCode==='D'?C.up:C.accent))+';margin-top:6px">'+esc(S.phase)+'</div>'+
     (S.reason?'<div style="font-size:11px;color:'+C.down+';margin-top:6px">'+esc(S.reason)+'</div>':'')+
-    '<div style="font-size:11px;color:#5C6570;margin-top:8px">最新收盘 <b style="color:#1A2330">'+f2(last[4])+'</b>'+
+    '<div style="font-size:11px;color:var(--muted);margin-top:8px">最新收盘 <b style="color:var(--ink)">'+f2(last[4])+'</b>'+
     (pos!=null?' · 位于区间 <b>'+f1(pos)+'%</b> 分位（0%=支撑 / 100%=上沿）':'')+'</div></div>'+
-    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:#5C6570">'+
-    '区间内宽度 <b style="color:#1A2330">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
-    '横盘判定阈值 <b style="color:#1A2330">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
-    '当前段长度 <b style="color:#1A2330">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
-    '区间结束于 <b style="color:#1A2330">'+(r?esc(rows[r.end][0]):'—')+'</b>（事件搜索截止 '+
+    '<div style="flex:0 0 210px;font-size:11px;line-height:1.9;color:var(--muted)">'+
+    '区间内宽度 <b style="color:var(--ink)">'+(r?f2(r.w*100)+'%':'—')+'</b><br>'+
+    '横盘判定阈值 <b style="color:var(--ink)">'+f2((RTHR[S.tf]||0.095)*100)+'%</b>（滚动 '+f0(S.win)+' 根）<br>'+
+    '当前段长度 <b style="color:var(--ink)">'+(r?f0(r.end-r.start+1)+' 根':'—')+'</b><br>'+
+    '区间结束于 <b style="color:var(--ink)">'+(r?esc(rows[r.end][0]):'—')+'</b>（事件搜索截止 '+
       (r?esc(rows[Math.min(r.E,rows.length-1)][0]):'—')+'）<br>'+
-    '识别区间 <b style="color:#1A2330">'+f0((S.segs||[]).length)+' 段</b><br>'+
-    '全历史事件 <b style="color:#1A2330">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
-    '数据范围 <b style="color:#1A2330">'+f0(rows.length)+' 根</b><br>'+
-    (cv?'覆盖 <b style="color:#1A2330">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
+    '识别区间 <b style="color:var(--ink)">'+f0((S.segs||[]).length)+' 段</b><br>'+
+    '全历史事件 <b style="color:var(--ink)">'+f0(S.ev.length)+' 个</b>（当前段 '+f0(curN)+'）<br>'+
+    '数据范围 <b style="color:var(--ink)">'+f0(rows.length)+' 根</b><br>'+
+    (cv?'覆盖 <b style="color:var(--ink)">'+cv.from.slice(0,10)+' ~ '+cv.to.slice(0,10)+'</b><br>'+
       '<span style="color:'+(cv.meets3y?C.up:C.accent)+'">'+f1(cv.years)+' 年 · '+
       (cv.meets3y?'≥3 年':'不足 3 年（接口上限）')+'</span>':'')+
     '</div></div></div>';
   const evRows=S.ev.slice().reverse().map(e=>{
     const d=EVDESC[e.code]||{nm:'',ds:''};
-    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:#8f6110">#'+e.seg+' 当前</span>'
+    const segTag=e.cur?'<span class="pill" style="background:#f0b42922;color:var(--gold-on-light)">#'+e.seg+' 当前</span>'
                       :'<span class="pill">#'+e.seg+' 历史</span>';
     return '<tr><td class="l">'+esc(tlabel(e.t,S.tf))+'</td>'+
       '<td class="l">'+segTag+'</td>'+
@@ -486,16 +486,17 @@ function drawInfo(){
       '<td class="l" style="font-family:inherit">'+esc(d.nm)+'</td>'+
       '<td>'+f2(e.px)+'</td><td>'+f2(e.vr)+'×</td>'+
       '<td>'+(e.lag?'T+'+e.lag:'收盘')+'</td>'+
-      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e.note)+'</td></tr>';
+      '<td class="l" style="font-family:inherit;color:var(--muted)">'+esc(e.note)+'</td></tr>';
   }).join('');
-  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:#5C6570">当前参数下未识别到事件</td></tr>';
+  $('#wy-evtab tbody').innerHTML=evRows||'<tr><td colspan="8" class="l" style="color:var(--muted)">当前参数下未识别到事件</td></tr>';
   $('#wy-evcount').textContent=S.ev.length+' 个事件 / '+(S.segs||[]).length+' 段';
 }
 function drawLegend(){
   $('#wy-legend').innerHTML=EVDEF.map(e=>{
-    const col=dye(e[3]);
-    return '<tr><td class="l"><span class="pill" style="background:'+col+'22;color:'+col+'">'+esc(e[0])+'</span></td>'+
-      '<td class="l" style="font-family:inherit;color:#5C6570">'+esc(e[1])+'</td>'+
+    const col=e[3]==='up'?'var(--up)':e[3]==='down'?'var(--down)':dye(e[3]);
+    const bg=e[3]==='up'?'color-mix(in srgb,var(--up) 15%,transparent)':e[3]==='down'?'color-mix(in srgb,var(--down) 15%,transparent)':(col+'22');
+    return '<tr><td class="l"><span class="pill" style="background:'+bg+';color:'+col+'">'+esc(e[0])+'</span></td>'+
+      '<td class="l" style="font-family:inherit;color:var(--muted)">'+esc(e[1])+'</td>'+
       '<td class="l" style="font-family:inherit">'+esc(e[2])+'</td></tr>';
   }).join('');
 }
@@ -539,7 +540,7 @@ bindHover('wy-schematic',(mx,my)=>{
   S.schGeo.forEach(p=>{const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;best=p;}});
   if(!best||bd>14*14)return null;
   const d=EVDESC[best.code]||{};
-  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:#5C6570">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
+  return '<b>'+esc(best.code)+' · '+esc(best.cn)+'</b><br><span style="color:var(--muted)">'+esc(d.nm||'')+'</span><br>'+esc(d.ds||'');
 });
 bindHover('wy-chart',(mx,my)=>{
   const g=S.geo;if(!g)return null;
@@ -551,11 +552,11 @@ bindHover('wy-chart',(mx,my)=>{
   });
   if(best){
     const e=best.e,d=EVDESC[e.code]||{};
-    const tag=e.cur?'<span style="color:#8f6110">#'+e.seg+' 当前段</span>'
-                   :'<span style="color:#5C6570">#'+e.seg+' 历史段</span>';
+    const tag=e.cur?'<span style="color:var(--gold-on-light)">#'+e.seg+' 当前段</span>'
+                   :'<span style="color:var(--muted)">#'+e.seg+' 历史段</span>';
     return '<b>'+esc(e.code)+' · '+esc(d.nm||'')+'</b> '+tag+'<br>'+esc(tlabel(e.t,S.tf))+' · 收盘 '+f2(e.px)+
-      ' · 量比 '+f2(e.vr)+'×<br><span style="color:#8f6110">'+esc(e.note)+'</span>'+
-      '<br><span style="color:#5C6570">'+esc(d.ds||'')+'</span>';
+      ' · 量比 '+f2(e.vr)+'×<br><span style="color:var(--gold-on-light)">'+esc(e.note)+'</span>'+
+      '<br><span style="color:var(--muted)">'+esc(d.ds||'')+'</span>';
   }
   const i=clamp(Math.round((mx-g.L)/g.W*g.viewN-0.5)+g.s,g.s,g.end);
   const r=g.rows[i];

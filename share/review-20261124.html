@@ -138,8 +138,8 @@ html[data-theme="dark"]{
   --gold:#f0b429;
   --gold-on-navy:#f0b429;
   --gold-on-light:#e6be5d;
-  --ink:#d5d9e0;
-  --muted:#8892a0;
+  --ink:#e2e7ef;
+  --muted:#9da8b8;
   --hairline:#222a35;
   --up:#e8453c;
   --down:#22a06b;
@@ -148,7 +148,7 @@ html[data-theme="dark"]{
   --chrome:#0d1117;
   --thead:#182029;
   --chart:#0b0e11;
-  --chart-ink:#8c96a3;
+  --chart-ink:#a8b2c0;
   --chart-line:rgba(255,255,255,.08);
   --chart-line-strong:rgba(255,255,255,.18);
   --chart-cross:rgba(210,220,235,.55);
@@ -157,13 +157,13 @@ html[data-theme="dark"]{
   --chart-bar:#3c4b5e;
   --bg:#07090c;
   --panel:#11151b;
-  --panel2:#151a22;
-  --panel3:#1b222c;
+  --panel2:#18202b;
+  --panel3:#1f2836;
   --line:#222a35;
   --line2:#2e3948;
-  --txt:#d5d9e0;
-  --dim:#8892a0;
-  --dim2:#5b6470;
+  --txt:#e2e7ef;
+  --dim:#9da8b8;
+  --dim2:#8d99aa;
   --accent:#f0b429;
   --accent-text:#e6be5d;
   --blue:#4b9fea;
@@ -405,7 +405,7 @@ tbody tr.click{cursor:pointer}
 #TIP{position:fixed;z-index:99;pointer-events:none;display:none;background:var(--card);
   border:1px solid var(--hairline);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--ink);
   box-shadow:var(--shadow-tip);line-height:1.65;max-width:320px}
-#TIP b{color:var(--navy)}
+#TIP b{color:var(--link)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 .hl{background:color-mix(in srgb,var(--gold) 16%,var(--card))!important}
 
@@ -1375,7 +1375,7 @@ function renderDetail(){
   const hm=(r.meta||{}).history||{};
   if(hm.available&&hm.available.length){
     h+='<div style="font-size:11px;color:var(--accent);margin:16px 0 8px;letter-spacing:.6px">三、长历史数据可得性清单（实测结论）</div>';
-    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:#8f6110">'+esc(hm.note||'')+'</p>'+
+    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:var(--gold-on-light)">'+esc(hm.note||'')+'</p>'+
        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
        '<div><div style="font-size:11px;font-weight:700;color:'+C.down+';margin-bottom:6px">已按日回补 · 现在就有历史</div>'+
        hm.available.map(z=>'<div style="font-size:11px;line-height:1.7;margin:0 0 7px;padding-left:9px;border-left:2px solid '+C.down+'">'+
@@ -1391,7 +1391,7 @@ function renderDetail(){
   h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:8px">'+esc((r.meta||{}).engine||'')+
      '；数据源：'+esc(((r.meta||{}).sources||[]).join('、'))+'。</p>'+
      ((r.meta||{}).degraded
-       ? '<p style="margin-bottom:8px;color:#8f6110">注意：数据降级，各源截止日期 '+
+       ? '<p style="margin-bottom:8px;color:var(--gold-on-light)">注意：数据降级，各源截止日期 '+
          esc(JSON.stringify(r.meta.dataAsOf||{}))+'，对应栏目读数沿用上一版。</p>' : '')+
      '<ul style="margin:0;padding-left:16px">'+
      ((r.meta||{}).caveat||[]).map(z=>'<li style="font-size:11px;line-height:1.85;color:var(--dim);margin:3px 0">'+esc(z)+'</li>').join('')+

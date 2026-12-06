@@ -84,7 +84,7 @@ function dec(){
     '<b>'+esc(t.name||CUR)+'</b> 收盘 <b>'+xf(s.close,2)+'</b>，STH80 成本 <b>'+xf(s.sth80,2)+
     '</b>，价差 <b>'+xf(s.spread,2)+'</b> → z=<b style="color:'+ztone(z)+'">'+xf(z,2)+'</b>（'+pctLabel(z)+'）。'+
     '通道为价差的 250 日滚动均值 ±[0.5/1/1.5/2]σ；500 日辅窗对照。'+mem+'<br>'+
-    '<span style="color:#5C6570">因果检验（spread≤mean−2σ 首次进入）：</span>'+
+    '<span style="color:var(--muted)">因果检验（spread≤mean−2σ 首次进入）：</span>'+
     (f20&&f60
       ? '历史触发 '+xf0((f20.events||0))+' 次；其后 20 日胜率 '+xf(f20.winRate,1)+'%（基准 '+xf(f20.baseline,1)+'%，p='+f20.p+'）、'+
         '60 日胜率 '+xf(f60.winRate,1)+'%（p='+f60.p+'）'+

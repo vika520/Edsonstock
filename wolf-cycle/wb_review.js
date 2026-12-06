@@ -99,7 +99,7 @@ function renderDetail(){
   const hm=(r.meta||{}).history||{};
   if(hm.available&&hm.available.length){
     h+='<div style="font-size:11px;color:var(--accent);margin:16px 0 8px;letter-spacing:.6px">三、长历史数据可得性清单（实测结论）</div>';
-    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:#8f6110">'+esc(hm.note||'')+'</p>'+
+    h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:9px;color:var(--gold-on-light)">'+esc(hm.note||'')+'</p>'+
        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
        '<div><div style="font-size:11px;font-weight:700;color:'+C.down+';margin-bottom:6px">已按日回补 · 现在就有历史</div>'+
        hm.available.map(z=>'<div style="font-size:11px;line-height:1.7;margin:0 0 7px;padding-left:9px;border-left:2px solid '+C.down+'">'+
@@ -115,7 +115,7 @@ function renderDetail(){
   h+='<div class="rv-sec"><div class="b"><p style="margin-bottom:8px">'+esc((r.meta||{}).engine||'')+
      '；数据源：'+esc(((r.meta||{}).sources||[]).join('、'))+'。</p>'+
      ((r.meta||{}).degraded
-       ? '<p style="margin-bottom:8px;color:#8f6110">注意：数据降级，各源截止日期 '+
+       ? '<p style="margin-bottom:8px;color:var(--gold-on-light)">注意：数据降级，各源截止日期 '+
          esc(JSON.stringify(r.meta.dataAsOf||{}))+'，对应栏目读数沿用上一版。</p>' : '')+
      '<ul style="margin:0;padding-left:16px">'+
      ((r.meta||{}).caveat||[]).map(z=>'<li style="font-size:11px;line-height:1.85;color:var(--dim);margin:3px 0">'+esc(z)+'</li>').join('')+

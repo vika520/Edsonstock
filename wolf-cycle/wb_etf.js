@@ -54,13 +54,13 @@ function verdict(){
     '<b>为什么日度份额没有历史（已实测）：</b>交易所日度申赎份额无免费公开源；东财 <span class="mono">f116</span> 只有当日快照、无历史接口；'+
     '腾讯 ETF 日线 693 根含 OHLCV 但不含份额或换手率；东财 <span class="mono">RPT_FUND_ETFLIST</span> 的 DEC_TOTALSHARE 也只是当前快照。'+
     '因此只能从 2026-11-13 起逐日累积，<b>不插值、不伪造回补</b>。<br>'+
-    '<span style="color:#5C6570">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
+    '<span style="color:var(--muted)">成交额 ≠ 申购，量价代理 ≠ 真实资金流。原「国家队护盘」归因已撤销，本栏不识别买方身份。</span>';
   $('#ETF_VERDICT').innerHTML='<div class="card-h"><span class="t">今日判定 · 日度资金强度 · '+dateFmt(E.dates[LAST])+'</span></div>'+
     '<div class="card-b" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'+
-    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:#5C6570">判定结论</div>'+
+    '<div style="flex:0 0 200px"><div class="k" style="font-size:10px;color:var(--muted)">判定结论</div>'+
     '<div style="font-size:16px;font-weight:700;color:'+tone+';margin-top:7px;line-height:1.45">'+level+'</div>'+
-    '<div class="mono" style="font-size:11px;color:#5C6570;margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
-    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:#1A2330">'+desc+'</div></div>';
+    '<div class="mono" style="font-size:11px;color:var(--muted);margin-top:9px">量比 '+f2(todayVr)+'× · 占比 '+f2(todayRatio)+'% · 季度净额 '+xsgn(qTotalNet)+' 亿份</div></div>'+
+    '<div style="flex:1;min-width:320px;font-size:12px;line-height:1.9;color:var(--ink)">'+desc+'</div></div>';
 }
 function drawKpi(){
   XKPI('ETF_KPI',[
@@ -228,8 +228,8 @@ function drawAll(){
   if(W.grp==='theme')rows=rows.filter(e=>!e.core);
   rows.sort((a,b)=>(b.amt||0)-(a.amt||0));
   XTAB('etf-atab',rows.map(e=>
-    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:#0C305A">宽基</span>':'')+
-      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:#8f6110" title="成交额为估算">估</span>')+'</td>'+
+    '<tr><td class="l">'+esc(e.name)+(e.core?' <span class="pill" style="background:#4b9fea22;color:var(--link)">宽基</span>':'')+
+      (e.exact?'':' <span class="pill" style="background:#f0b42922;color:var(--gold-on-light)" title="成交额为估算">估</span>')+'</td>'+
     '<td>'+esc(e.cat)+'</td><td>'+f2(e.P[e.last])+'</td>'+
     '<td class="'+cls(e.chg)+'">'+sgn(e.chg)+'</td><td>'+f1(e.amt)+'</td>'+
     '<td class="'+(e.vr>=1.3?'amber':'')+'">'+(e.vr==null?'—':f2(e.vr)+'×')+'</td>'+
