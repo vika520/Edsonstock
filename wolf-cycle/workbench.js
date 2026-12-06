@@ -297,7 +297,7 @@ const VIEW_ORDER_ALL=(function(){
    01~16 的栏目编号、HEAD 的 VIEW 文案、复盘与验证脚本断言全部保持原值。 */
 const VIEW_NO=v=>(typeof FIXED_NO!=='undefined'&&FIXED_NO[v])
   ? FIXED_NO[v] : String(VIEW_ORDER_ALL.indexOf(v)+1).padStart(2,'0');
-const DATA_VIEW_COUNT=VIEW_ORDER_ALL.length-1;
+const DATA_VIEW_COUNT=VIEW_ORDER_ALL.filter(v=>v!=='review'&&v!=='ai_reports').length;
 /* 菜单显示顺序：groups 仅决定视觉分组与顺序，不参与编号计算。
    分组标题用 div.navgrp（不是 button），因此 #NAV button 计数恒为栏目数。 */
 const NAV_DISPLAY=(function(){
@@ -587,10 +587,19 @@ function XTAB(id, rows) {
 (function(){
 const W={cat:'全部',sort:'chg',q:'',sel:null,scatter:null,mom:null,noattr:true};
 const BTC={'行业':C.blue,'概念':C.accent,'地域':'#D9D2C5'};
-// 属性类板块：统计口径 / 持仓标签 / 指数纳入，不是可交易的题材主线
-const ATTR=/重仓|融资融券|两融|次新|ST|预盈|预增|送转|破净|可转债|股权激励|解禁|减持|增持|回购|MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|基金|QFII|社保|机构|含H股|转融/;
+// 属性类板块：统计口径 / 持仓标签 / 指数纳入 / 涨停标签，不是可交易的题材主线
+const ATTR=/重仓|融资融券|两融|次新|ST|预盈|预增|预降|预亏|预减|送转|破净|破发|可转债|股权激励|解禁|减持|增持|回购|MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|百元股|高股息|基金|QFII|社保|机构|含H股|转融|超大盘|央企50|科创50|中证|上证|深证|昨日涨停|昨日连板|昨日触板|百亿|千亿/;
 const isAttr=name=>ATTR.test(name);
-const uniqLeader=a=>{const seen=new Set();return a.filter(b=>{if(seen.has(b.leaderCode))return false;seen.add(b.leaderCode);return true;});};
+const uniqLeader=a=>{const seen=new Set();return a.filter(b=>{if(!b.leaderCode)return true;if(seen.has(b.leaderCode))return false;seen.add(b.leaderCode);return true;});};
+function scorePool(arr){
+  if(!arr.length) return [];
+  const sa=[...arr].sort((p,q)=>p.amount-q.amount);
+  const sc=[...arr].sort((p,q)=>p.chg-q.chg);
+  const n=Math.max(1,arr.length-1);
+  const ra=Object.fromEntries(sa.map((b,i)=>[b.code,i/n]));
+  const rc=Object.fromEntries(sc.map((b,i)=>[b.code,i/n]));
+  return arr.map(b=>({...b,_score:ra[b.code]*0.4+rc[b.code]*0.6}));
+}
 const ranked=(key)=>{
   let a=B.list.filter(b=> W.cat==='全部'||b.cat===W.cat);
   if(W.q) a=a.filter(b=>(b.name+b.leader+b.code).toLowerCase().includes(W.q.toLowerCase()));
@@ -636,16 +645,20 @@ function decCard(no,title,q,rows,metric,footer){
 }
 function drawDec(){
   const all=B.list;
-  const pool=W.noattr?all.filter(b=>!isAttr(b.name)):all;
-  const today=[...pool].sort((a,b)=>b.score-a.score).slice(0,3);
+  const rawPool=W.noattr?all.filter(b=>!isAttr(b.name)):all;
+  const pool=scorePool(rawPool);
+  const posPool=pool.filter(b=>b.chg>=0);
+  const hasPos=posPool.length>0;
+  const today=[...(hasPos?posPool:pool)].sort((a,b)=>b._score-a._score).slice(0,3);
   const withMom=all.filter(b=>b.mom);
   const week=uniqLeader([...(W.noattr?pool.filter(b=>b.mom):withMom)]
     .sort((a,b)=>b.mom.r5-a.mom.r5)).slice(0,3);
   const ebb=[...pool].filter(b=>b.chg<0).sort((a,b)=>b.amount-a.amount).slice(0,3);
   const crowd=[...pool].sort((a,b)=>b.amount-a.amount).slice(0,3);
-  const h1=decCard('Q1','今天该看哪条主线','当日涨幅 × 成交额分位',today,
+  const h1=decCard('Q1',hasPos?'今天该看哪条主线':'全市场普跌 · 相对抗跌前三',
+    hasPos?'当日涨幅≥0 × 成交额分位':'无上涨板块，按跌幅最小×成交分位',today,
     b=>({t:sgn(b.chg)+'%',cls:cls(b.chg)}),
-    '强度分 = 0.6×当日涨幅分位 + 0.4×成交额分位，全量 '+B.list.length+' 个板块'+(W.noattr?'（决策卡已剔除属性类）':'')+'。<b>单日横截面，不代表持续性</b>；当日全市场 '+f1(B.totalAmt/1e8)+' 亿成交额，上涨板块仅 '+all.filter(z=>z.chg>0).length+' 个。');
+    '强度分 = 0.6×当日涨幅分位 + 0.4×成交额分位，剔除属性类后在 '+pool.length+' 个可交易板块内重排。<b>单日横截面，不代表持续性</b>；当日全市场 '+f1(B.totalAmt/1e8)+' 亿成交额，上涨板块 '+pool.filter(z=>z.chg>0).length+'/'+pool.length+' 个。');
   const h2=decCard('Q2','本周哪条在延续','领涨股 5 日动量（代理）',week,
     b=>({t:sgn(b.mom.r5)+'%',cls:cls(b.mom.r5)}),
     '来自 '+Object.keys(D.boardMom).length+' 只领涨股的真实日线（被 '+withMom.length+' 个板块重复引用，榜单已按股票去重）。领涨股由当日快照选出，其历史收益<b>不等于板块指数</b>，存在选择偏差；20 日动量可对照看是否在延续。');
@@ -698,8 +711,9 @@ function drawScatter(){
 function drawMom(){
   const o=CV('rot-mom'); if(!o) return;
   const g=frame(o,{l:96,r:52,t:14,b:22}),{x}=g;
-  const withMom=B.list.filter(b=>b.mom).sort((a,b)=>b.mom.r5-a.mom.r5);
-  const sel=withMom.slice(0,10).concat(withMom.slice(-10));
+  const basePool=W.noattr?B.list.filter(b=>!isAttr(b.name)):B.list;
+  const withMom=uniqLeader(basePool.filter(b=>b.mom).sort((a,b)=>b.mom.r5-a.mom.r5));
+  const sel=withMom.length<=20?withMom:withMom.slice(0,10).concat(withMom.slice(-10));
   const vs=sel.map(b=>b.mom.r5), lo=Math.min(...vs,-2),hi=Math.max(...vs,2);
   const pad=(hi-lo)*0.08, L=lo-pad, H=hi+pad;
   const X=v=>g.L+(v-L)/(H-L)*g.W;
@@ -788,13 +802,14 @@ function buildEvents(){
 function drawKpi(){
   const e=W.sel;
   const age=e?M.n-1-e.i:null;
+  const visEv=W.firstOnly?W.events.filter(z=>z.first):W.events;
   const items=[
     ['最近一次放量',e?dateFmt(e.date):'—','当前阈值 '+f2(W.thr)+'× · 已选中事件'],
     ['当日成交额',e?f1(e.amt):'—','亿元 · 两市合计'],
     ['放量倍数',e?f2(e.vr)+'×':'—','相对前 20 日均额 '+f1(e?e.ma:0)+' 亿'],
     ['当日上证',e?sgn(e.chg)+'%':'—','收盘对收盘',cls(e?e.chg:null)],
     ['距今',age!=null?age+' 日':'—','交易日'],
-    ['历史放量次数',f0(W.events.length),W.firstOnly?'仅每段首日 '+f0(W.events.filter(z=>z.first).length):'含连续放量日']
+    ['历史放量次数',f0(visEv.length),W.firstOnly?'仅每段首日（全量 '+f0(W.events.length)+'）':'含连续放量日']
   ];
   $('#VOL_KPI').innerHTML=items.map(z=>'<div class="kpi"><div class="k">'+z[0]+'</div>'+
     '<div class="v '+(z[3]||'')+'">'+z[1]+'</div><div class="s">'+z[2]+'</div></div>').join('');
@@ -1211,15 +1226,17 @@ const coreMA20=ma(E.coreTotal,20,0), coreMA60=ma(E.coreTotal,60,0);
 function drawKpi(){
   const i=M.n-1, prev=M.a[i-1];
   const chgA=(M.a[i]/prev-1)*100;
+  const ej=M2E[i];
+  const coreToday=ej==null?null:E.coreTotal[ej];
+  const ratioToday=ej==null?null:E.ratio[ej];
   const items=[
     ['两市成交额',f1(M.a[i])+' 亿',dateFmt(M.d[i])],
     ['较前一日','+'===String(sgn(chgA))[0]?'+'+f1(chgA)+'%':f1(chgA)+'%','环比',cls(chgA)],
     ['20 日均额',f1(M.ma20[i])+' 亿','不含当日'],
     ['涨 / 跌家数',f0(M.up[i])+' / '+f0(M.dn[i]),'平盘 '+f0(M.fl[i]),''],
     ['方向代理',sgn(M.net[i])+' 亿','广度加权名义额，非资金流',cls(M.net[i])],
-    ['核心 20 ETF 占全市场',f2(E.ratio[ELAST])+'%','合计 '+f1(todayCore())+' 亿']
+    ['核心 20 ETF 占全市场',ratioToday==null?'—':f2(ratioToday)+'%','合计 '+f1(coreToday)+' 亿']
   ];
-  function todayCore(){const j=M2E[i];return j==null?0:E.coreTotal[j];}
   $('#DAY_KPI').innerHTML=items.map(z=>'<div class="kpi"><div class="k">'+z[0]+'</div>'+
     '<div class="v '+(z[3]||'')+'">'+z[1]+'</div><div class="s">'+z[2]+'</div></div>').join('');
 }
@@ -1280,12 +1297,16 @@ function drawStack(){
   const o=CV('day-stack');if(!o)return;
   const g=frame(o,{l:50,r:14,t:14,b:44}),{x}=g;
   const N=E.dates.length,s=Math.max(0,N-60),n=N-s;
-  const cats=E.cats.slice().sort((a,b)=>{
+  const sortedCats=E.cats.slice().sort((a,b)=>{
     const sa=E.catAmt[a].slice(s).reduce((p,q)=>p+q,0);
     const sb=E.catAmt[b].slice(s).reduce((p,q)=>p+q,0);
     return sb-sa;
   });
-  const totals=[];for(let i=s;i<N;i++)totals.push(cats.reduce((p,c)=>p+E.catAmt[c][i],0));
+  // 聚合成 Top 5 分类 + 「其他」，严格匹配 CAT_COLOR 6 色不重复撞色
+  const top5=sortedCats.slice(0,5), restCats=sortedCats.slice(5);
+  const cats=restCats.length?top5.concat(['其他']):top5;
+  const catVal=(c,i)=>c==='其他'?restCats.reduce((p,k)=>p+(E.catAmt[k][i]||0),0):(E.catAmt[c][i]||0);
+  const totals=[];for(let i=s;i<N;i++)totals.push(cats.reduce((p,c)=>p+catVal(c,i),0));
   const tmax=Math.max(...totals,1)*1.1;
   const X=i=>g.L+(i-s+0.5)/n*g.W, Y=v=>g.B-v/tmax*g.H;
   for(let k=0;k<=4;k++){
@@ -1296,7 +1317,7 @@ function drawStack(){
   for(let i=s;i<N;i++){
     let acc=0;
     cats.forEach((c,j)=>{
-      const v=E.catAmt[c][i];if(v<=0)return;
+      const v=catVal(c,i);if(v<=0)return;
       const y1=Y(acc),y2=Y(acc+v);
       rect(x,X(i)-bw/2,y2,bw,Math.max(0.6,y1-y2),CAT_COLOR[j%CAT_COLOR.length]+'cc');
       acc+=v;
@@ -1304,7 +1325,7 @@ function drawStack(){
   }
   xLabels(x,g,E.dates.slice(s).map(dateFmt),i=>X(s+i));
   let lx=g.L,ly=g.B+26;
-  cats.slice(0,10).forEach((c,j)=>{
+  cats.forEach((c,j)=>{
     rect(x,lx,ly-4,8,8,CAT_COLOR[j%CAT_COLOR.length]+'cc');
     txt(x,c,lx+11,ly,C.dim,'left',9);
     lx+=Math.max(62,c.length*11+20);
@@ -1404,8 +1425,8 @@ function rangeStatus(rows,rng,n){
   const pos=hi>lo?(last-lo)/(hi-lo)*100:null;
   const brk=lo*(1-BREAK_TOL);
   if(n-1>end+3 && last<brk){
-    return {invalid:true,pos,reason:'最新收盘 '+f2(last)+' 跌破箱体下沿 '+f2(lo)+'（超 '+
-      f1((brk-last)/lo*100)+'%），区间已结束且未收回'};
+    return {invalid:true,pos,reason:'最新收盘 '+f2(last)+' 跌破箱体下沿 '+f2(lo)+' 达 '+
+      f1((lo-last)/lo*100)+'%（超过 '+Math.round(BREAK_TOL*100)+'% 失效容差），区间已结束且未收回'};
   }
   return {invalid:false,pos,reason:null};
 }
@@ -1525,7 +1546,8 @@ function compute(){
       }
     }
     let spring=-1,springLow=null;
-    for(let i=start+5;i<E;i++){
+    const spStart=Math.max(start+5, ar?(ar.i+1):(sc>=0?sc+1:start+5));
+    for(let i=spStart;i<E;i++){
       if(rows[i][3]<lo*0.997&&rows[i][4]>lo&&rows[i+1][3]>=rows[i][3]*0.998){
         spring=i;springLow=rows[i][3];
       }
@@ -1544,7 +1566,8 @@ function compute(){
       }
     }
     let sos=-1;
-    for(let i=Math.max(last-5,start+10);i<=E;i++){
+    const sosStart=Math.max(last-5,start+10,spring>=0?spring+1:0,ar?(ar.i+1):(sc>=0?sc+1:0));
+    for(let i=sosStart;i<=E;i++){
       if(rows[i][4]>hi&&vr[i]>=S.volK){sos=i;}
     }
     if(sos>=0) add(sos,'SOS','收盘站上上沿且量比 '+f2(vr[sos])+'×');
@@ -1942,8 +1965,10 @@ bindHover('wy-chart',(mx,my)=>{
   const i=clamp(Math.round((mx-g.L)/g.W*g.viewN-0.5)+g.s,g.s,g.end);
   const r=g.rows[i];
   if(!r)return null;
+  const vUnit=(NAME[S.sym]&&NAME[S.sym].type==='ETF')?'份':'股';
+  const vTxt=r[5]>=1e8?(f2(r[5]/1e8)+' 亿'+vUnit):(f1(r[5]/1e4)+' 万'+vUnit);
   return '<b>'+esc(r[0])+'</b><br>开 '+f2(r[1])+' 高 '+f2(r[2])+' 低 '+f2(r[3])+' 收 <span style="color:'+
-    (r[4]>=r[1]?C.up:C.down)+'">'+f2(r[4])+'</span><br>量 '+f0(r[5]/1e8)+' 亿股 · 量比 '+
+    (r[4]>=r[1]?C.up:C.down)+'">'+f2(r[4])+'</span><br>量 '+vTxt+' · 量比 '+
     (S.vr&&S.vr[i]!=null?f2(S.vr[i])+'×':'—');
 });
 /* ---------- 真实行情：滚轮缩放 / 拖拽平移 / 双击重置 ---------- */
@@ -3563,7 +3588,7 @@ function dates(){ return hist('overall').map(r=>r.date); }
 
 function tone(v){
   if(v==null) return C.dim;
-  if(v>=75) return C.down;
+  if(v>=75) return C.up;
   if(v>=60) return C.accent;
   if(v<=20) return C.blue;
   return C.dim;
@@ -3572,7 +3597,7 @@ function dec(){
   const last=M.latest||{}, s=last.sectors||{};
   const v=SNAP.overall, p=SNAP.percentile;
   let level='散户情绪：正常区间', t=C.dim;
-  if(v>=75){level='极度狂热：擦鞋童时刻（反向警戒）';t=C.down;}
+  if(v>=75){level='极度狂热：擦鞋童时刻（反向警戒）';t=C.up;}
   else if(v>=60){level='高度警惕：小白大量涌入';t=C.accent;}
   else if(v<=20){level='极度冷清：小白沉默（可能近底）';t=C.blue;}
   const per=Object.keys(SECTORS).map(k=>SECTORS[k]+' '+xf((s[k]||{}).index,1)).join(' / ');
@@ -3590,21 +3615,20 @@ function dec(){
 function kpi(){
   const last=M.latest||{}, s=last.sectors||{};
   const parts=Object.keys(SECTORS).map(k=>[SECTORS[k],xf((s[k]||{}).index,1),'反向热度']);
+  const totalPosts=Object.values(s).reduce((a,r)=>a+(r.postsUsed||0),0);
   XKPI('MO_KPI',[
-    ['综合指数',xf(SNAP.overall,1),'四板块等权',tone(SNAP.overall)===C.down?'down':(tone(SNAP.overall)===C.blue?'blue':'amber')],
-    ['判读',esc(SNAP.interpretation||'—').split('：')[0],'越高越危险'],
+    ['综合指数',xf(SNAP.overall,1),'四板块等权',tone(SNAP.overall)===C.up?'up':(tone(SNAP.overall)===C.blue?'blue':'amber')],
+    ['判读',esc(SNAP.interpretation||'—').split('：')[0],'样本 '+xf0(SNAP.recordCount)+' 日 / '+xf0(totalPosts)+' 帖'],
     ['买入子指数',xf(SNAP.buyAvg,1),'小白买入倾向'],
     ['卖出子指数',xf(SNAP.sellAvg,1),'小白卖出倾向'],
-    ...parts.slice(0,2),
-    ['样本日数',xf0(SNAP.recordCount)+' 日','逐日累积',SNAP.recordCount<20?'amber':''],
-    ['采集帖子',xf0(Object.values(s).reduce((a,r)=>a+(r.postsUsed||0),0))+' 条','当日股吧']
+    ...parts
   ]);
 }
 function drawMain(){
   const d=dates();
   XTS('mo-main',d,[
     {name:'综合指数',data:hist('overall').map(r=>r.index),color:C.accent,width:2},
-    {name:'狂热警戒 75',data:d.map(()=>75),color:C.down,dash:[4,4]},
+    {name:'狂热警戒 75',data:d.map(()=>75),color:C.up,dash:[4,4]},
     {name:'警惕线 60',data:d.map(()=>60),color:C.accent,dash:[2,4]},
     {name:'冷清线 20',data:d.map(()=>20),color:C.blue,dash:[4,4]}
   ],{fmt:f1,fmt2:f1,pad:{l:48,r:44,t:20,b:24},_sxgeo:true});
@@ -4210,7 +4234,7 @@ function kpi(){
   ]);
 }
 function drawDist(){
-  const max=xnum(STAT.p75)?STAT.p75*3:120;
+  const max=Math.max(120, xnum(STAT.p75)?Math.round(STAT.p75*3):120);
   const bins=[0,10,15,20,25,30,40,50,70,100,max,Infinity];
   const labels=['<10','10-15','15-20','20-25','25-30','30-40','40-50','50-70','70-100','100-'+Math.round(max),'>'+Math.round(max)];
   const cnt=new Array(labels.length).fill(0);
@@ -4242,13 +4266,13 @@ function drawTrend(){
      note:'东财行业估值报表口径（127 行业）· 已回补 '+DAILY.length+' 日 · 与左侧 KPI 板块口径不同，只看趋势'});
 }
 function drawFc(){
-  const up=xnum(FC.up)||0,dn=xnum(FC.down)||0,tot=xnum(FC.total)||0;
+  const up=xnum(FC.up)||0,dn=xnum(FC.down)||0,ll=xnum(FC.lessLoss)||0,tot=xnum(FC.total)||0;
   XBAR('va-fc',[
-    {label:'预增(下限>0)',value:up,color:C.up},
-    {label:'预减(上限<0)',value:dn,color:C.down},
-    {label:'其他 / 不确定',value:Math.max(0,tot-up-dn),color:C.blue}
-  ],{fmt:f0,unit:' 条',pad:{l:124,r:56,t:14,b:22}});
-  const el=$('#va-fcsub');if(el)el.textContent='最近 '+xf0(tot)+' 条公告';
+    {label:'预增 / 略增 / 扭亏',value:up,color:C.up},
+    {label:'预减 / 略减 / 亏损',value:dn,color:C.down},
+    {label:'减亏 / 不确定',value:Math.max(0,tot-up-dn),color:C.blue}
+  ],{fmt:f0,unit:' 条',pad:{l:136,r:56,t:14,b:22}});
+  const el=$('#va-fcsub');if(el)el.textContent='归母净利去重 '+xf0(tot)+' 条'+(ll?'（含减亏 '+xf0(ll)+' 条）':'');
 }
 function drawTab(){
   let rows=[...IND];
@@ -4283,6 +4307,7 @@ MODS.valuation={draw};
 /* ===== 14 筹码供给与事件 ===== */
 (function(){
 const U=(XEV.unlock||[]).filter(x=>x.date), B=(XEV.billboard||[]).filter(x=>x.date);
+const BDATE=XEV.billboardDate||(B[0]?B[0].date:'');
 const uBy={};
 U.forEach(x=>{uBy[x.date]=(uBy[x.date]||0)+(xnum(x.cap)||0);});
 const uDates=Object.keys(uBy).sort().slice(0,18);
@@ -4303,7 +4328,7 @@ function dec(){
     '当前取到未来 <b>'+xf0(U.length)+'</b> 笔限售解禁记录，合计解禁市值约 <b>'+xf0(cap/1e4)+' 亿元</b>'+
     '（原始单位万元），其中近一个月内 '+xf0(near)+' 笔；单笔最大为 <b>'+esc(maxU.name||'—')+'</b> '+
     xf0((xnum(maxU.cap)||0)/1e4)+' 亿元（'+dateFmt(maxU.date||'')+'）。'+
-    '当日龙虎榜 <b>'+xf0(B.length)+'</b> 条，上榜成交合计约 '+xf0(bAmt)+' 亿元，'+
+    '龙虎榜（'+dateFmt(BDATE)+'）去重后 <b>'+xf0(B.length)+'</b> 只，上榜成交合计约 '+xf0(bAmt)+' 亿元，'+
     '金额最高为 '+esc(top.name||'—')+'。<br>'+
     '解禁是<b>可流通股本增加</b>，不等于实际减持；实际冲击取决于股东意愿、锁定期安排、减持新规与二级市场承接能力。'+
     '龙虎榜只说明个股达到交易所异动阈值，公开的是席位成交金额，<b>不能识别买方身份或资金性质</b>。<br>'+
@@ -4318,9 +4343,9 @@ function kpi(){
     ['解禁市值合计',xf0(cap/1e4)+' 亿','万元折算'],
     ['最大单笔',xf0((U.slice().sort((a,b)=>(xnum(b.cap)||0)-(xnum(a.cap)||0))[0]||{}).cap/1e4||0)+' 亿','按市值'],
     ['覆盖日期',xf0(uDates.length)+' 天','图上前 18 天'],
-    ['龙虎榜条数',xf0(B.length)+' 条','最近交易日'],
+    ['龙虎榜只数',xf0(B.length)+' 只',BDATE?dateFmt(BDATE)+'（同日去重）':'最近交易日'],
     ['龙虎榜成交额',xf0(B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e8)+' 亿','原始单位元'],
-    ['上榜最大涨幅',xf(B.reduce((m,x)=>Math.max(m,xnum(x.chg)||-1e9),-1e9),2)+'%','当日'],
+    ['上榜最大涨幅',xf(B.reduce((m,x)=>Math.max(m,xnum(x.chg)||-1e9),-1e9),2)+'%',BDATE?dateFmt(BDATE):'当日'],
     ['事件口径','公开披露','无 Level-2']
   ]);
 }

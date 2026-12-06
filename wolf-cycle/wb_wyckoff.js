@@ -20,8 +20,8 @@ function rangeStatus(rows,rng,n){
   const pos=hi>lo?(last-lo)/(hi-lo)*100:null;
   const brk=lo*(1-BREAK_TOL);
   if(n-1>end+3 && last<brk){
-    return {invalid:true,pos,reason:'最新收盘 '+f2(last)+' 跌破箱体下沿 '+f2(lo)+'（超 '+
-      f1((brk-last)/lo*100)+'%），区间已结束且未收回'};
+    return {invalid:true,pos,reason:'最新收盘 '+f2(last)+' 跌破箱体下沿 '+f2(lo)+' 达 '+
+      f1((lo-last)/lo*100)+'%（超过 '+Math.round(BREAK_TOL*100)+'% 失效容差），区间已结束且未收回'};
   }
   return {invalid:false,pos,reason:null};
 }
@@ -141,7 +141,8 @@ function compute(){
       }
     }
     let spring=-1,springLow=null;
-    for(let i=start+5;i<E;i++){
+    const spStart=Math.max(start+5, ar?(ar.i+1):(sc>=0?sc+1:start+5));
+    for(let i=spStart;i<E;i++){
       if(rows[i][3]<lo*0.997&&rows[i][4]>lo&&rows[i+1][3]>=rows[i][3]*0.998){
         spring=i;springLow=rows[i][3];
       }
@@ -160,7 +161,8 @@ function compute(){
       }
     }
     let sos=-1;
-    for(let i=Math.max(last-5,start+10);i<=E;i++){
+    const sosStart=Math.max(last-5,start+10,spring>=0?spring+1:0,ar?(ar.i+1):(sc>=0?sc+1:0));
+    for(let i=sosStart;i<=E;i++){
       if(rows[i][4]>hi&&vr[i]>=S.volK){sos=i;}
     }
     if(sos>=0) add(sos,'SOS','收盘站上上沿且量比 '+f2(vr[sos])+'×');
@@ -558,8 +560,10 @@ bindHover('wy-chart',(mx,my)=>{
   const i=clamp(Math.round((mx-g.L)/g.W*g.viewN-0.5)+g.s,g.s,g.end);
   const r=g.rows[i];
   if(!r)return null;
+  const vUnit=(NAME[S.sym]&&NAME[S.sym].type==='ETF')?'份':'股';
+  const vTxt=r[5]>=1e8?(f2(r[5]/1e8)+' 亿'+vUnit):(f1(r[5]/1e4)+' 万'+vUnit);
   return '<b>'+esc(r[0])+'</b><br>开 '+f2(r[1])+' 高 '+f2(r[2])+' 低 '+f2(r[3])+' 收 <span style="color:'+
-    (r[4]>=r[1]?C.up:C.down)+'">'+f2(r[4])+'</span><br>量 '+f0(r[5]/1e8)+' 亿股 · 量比 '+
+    (r[4]>=r[1]?C.up:C.down)+'">'+f2(r[4])+'</span><br>量 '+vTxt+' · 量比 '+
     (S.vr&&S.vr[i]!=null?f2(S.vr[i])+'×':'—');
 });
 /* ---------- 真实行情：滚轮缩放 / 拖拽平移 / 双击重置 ---------- */

@@ -20,13 +20,14 @@ function buildEvents(){
 function drawKpi(){
   const e=W.sel;
   const age=e?M.n-1-e.i:null;
+  const visEv=W.firstOnly?W.events.filter(z=>z.first):W.events;
   const items=[
     ['最近一次放量',e?dateFmt(e.date):'—','当前阈值 '+f2(W.thr)+'× · 已选中事件'],
     ['当日成交额',e?f1(e.amt):'—','亿元 · 两市合计'],
     ['放量倍数',e?f2(e.vr)+'×':'—','相对前 20 日均额 '+f1(e?e.ma:0)+' 亿'],
     ['当日上证',e?sgn(e.chg)+'%':'—','收盘对收盘',cls(e?e.chg:null)],
     ['距今',age!=null?age+' 日':'—','交易日'],
-    ['历史放量次数',f0(W.events.length),W.firstOnly?'仅每段首日 '+f0(W.events.filter(z=>z.first).length):'含连续放量日']
+    ['历史放量次数',f0(visEv.length),W.firstOnly?'仅每段首日（全量 '+f0(W.events.length)+'）':'含连续放量日']
   ];
   $('#VOL_KPI').innerHTML=items.map(z=>'<div class="kpi"><div class="k">'+z[0]+'</div>'+
     '<div class="v '+(z[3]||'')+'">'+z[1]+'</div><div class="s">'+z[2]+'</div></div>').join('');

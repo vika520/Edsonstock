@@ -2,10 +2,19 @@
 (function(){
 const W={cat:'全部',sort:'chg',q:'',sel:null,scatter:null,mom:null,noattr:true};
 const BTC={'行业':C.blue,'概念':C.accent,'地域':'#D9D2C5'};
-// 属性类板块：统计口径 / 持仓标签 / 指数纳入，不是可交易的题材主线
-const ATTR=/重仓|融资融券|两融|次新|ST|预盈|预增|送转|破净|可转债|股权激励|解禁|减持|增持|回购|MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|基金|QFII|社保|机构|含H股|转融/;
+// 属性类板块：统计口径 / 持仓标签 / 指数纳入 / 涨停标签，不是可交易的题材主线
+const ATTR=/重仓|融资融券|两融|次新|ST|预盈|预增|预降|预亏|预减|送转|破净|破发|可转债|股权激励|解禁|减持|增持|回购|MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|百元股|高股息|基金|QFII|社保|机构|含H股|转融|超大盘|央企50|科创50|中证|上证|深证|昨日涨停|昨日连板|昨日触板|百亿|千亿/;
 const isAttr=name=>ATTR.test(name);
-const uniqLeader=a=>{const seen=new Set();return a.filter(b=>{if(seen.has(b.leaderCode))return false;seen.add(b.leaderCode);return true;});};
+const uniqLeader=a=>{const seen=new Set();return a.filter(b=>{if(!b.leaderCode)return true;if(seen.has(b.leaderCode))return false;seen.add(b.leaderCode);return true;});};
+function scorePool(arr){
+  if(!arr.length) return [];
+  const sa=[...arr].sort((p,q)=>p.amount-q.amount);
+  const sc=[...arr].sort((p,q)=>p.chg-q.chg);
+  const n=Math.max(1,arr.length-1);
+  const ra=Object.fromEntries(sa.map((b,i)=>[b.code,i/n]));
+  const rc=Object.fromEntries(sc.map((b,i)=>[b.code,i/n]));
+  return arr.map(b=>({...b,_score:ra[b.code]*0.4+rc[b.code]*0.6}));
+}
 const ranked=(key)=>{
   let a=B.list.filter(b=> W.cat==='全部'||b.cat===W.cat);
   if(W.q) a=a.filter(b=>(b.name+b.leader+b.code).toLowerCase().includes(W.q.toLowerCase()));
@@ -51,16 +60,20 @@ function decCard(no,title,q,rows,metric,footer){
 }
 function drawDec(){
   const all=B.list;
-  const pool=W.noattr?all.filter(b=>!isAttr(b.name)):all;
-  const today=[...pool].sort((a,b)=>b.score-a.score).slice(0,3);
+  const rawPool=W.noattr?all.filter(b=>!isAttr(b.name)):all;
+  const pool=scorePool(rawPool);
+  const posPool=pool.filter(b=>b.chg>=0);
+  const hasPos=posPool.length>0;
+  const today=[...(hasPos?posPool:pool)].sort((a,b)=>b._score-a._score).slice(0,3);
   const withMom=all.filter(b=>b.mom);
   const week=uniqLeader([...(W.noattr?pool.filter(b=>b.mom):withMom)]
     .sort((a,b)=>b.mom.r5-a.mom.r5)).slice(0,3);
   const ebb=[...pool].filter(b=>b.chg<0).sort((a,b)=>b.amount-a.amount).slice(0,3);
   const crowd=[...pool].sort((a,b)=>b.amount-a.amount).slice(0,3);
-  const h1=decCard('Q1','今天该看哪条主线','当日涨幅 × 成交额分位',today,
+  const h1=decCard('Q1',hasPos?'今天该看哪条主线':'全市场普跌 · 相对抗跌前三',
+    hasPos?'当日涨幅≥0 × 成交额分位':'无上涨板块，按跌幅最小×成交分位',today,
     b=>({t:sgn(b.chg)+'%',cls:cls(b.chg)}),
-    '强度分 = 0.6×当日涨幅分位 + 0.4×成交额分位，全量 '+B.list.length+' 个板块'+(W.noattr?'（决策卡已剔除属性类）':'')+'。<b>单日横截面，不代表持续性</b>；当日全市场 '+f1(B.totalAmt/1e8)+' 亿成交额，上涨板块仅 '+all.filter(z=>z.chg>0).length+' 个。');
+    '强度分 = 0.6×当日涨幅分位 + 0.4×成交额分位，剔除属性类后在 '+pool.length+' 个可交易板块内重排。<b>单日横截面，不代表持续性</b>；当日全市场 '+f1(B.totalAmt/1e8)+' 亿成交额，上涨板块 '+pool.filter(z=>z.chg>0).length+'/'+pool.length+' 个。');
   const h2=decCard('Q2','本周哪条在延续','领涨股 5 日动量（代理）',week,
     b=>({t:sgn(b.mom.r5)+'%',cls:cls(b.mom.r5)}),
     '来自 '+Object.keys(D.boardMom).length+' 只领涨股的真实日线（被 '+withMom.length+' 个板块重复引用，榜单已按股票去重）。领涨股由当日快照选出，其历史收益<b>不等于板块指数</b>，存在选择偏差；20 日动量可对照看是否在延续。');
@@ -113,8 +126,9 @@ function drawScatter(){
 function drawMom(){
   const o=CV('rot-mom'); if(!o) return;
   const g=frame(o,{l:96,r:52,t:14,b:22}),{x}=g;
-  const withMom=B.list.filter(b=>b.mom).sort((a,b)=>b.mom.r5-a.mom.r5);
-  const sel=withMom.slice(0,10).concat(withMom.slice(-10));
+  const basePool=W.noattr?B.list.filter(b=>!isAttr(b.name)):B.list;
+  const withMom=uniqLeader(basePool.filter(b=>b.mom).sort((a,b)=>b.mom.r5-a.mom.r5));
+  const sel=withMom.length<=20?withMom:withMom.slice(0,10).concat(withMom.slice(-10));
   const vs=sel.map(b=>b.mom.r5), lo=Math.min(...vs,-2),hi=Math.max(...vs,2);
   const pad=(hi-lo)*0.08, L=lo-pad, H=hi+pad;
   const X=v=>g.L+(v-L)/(H-L)*g.W;

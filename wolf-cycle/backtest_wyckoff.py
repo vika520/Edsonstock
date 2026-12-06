@@ -162,8 +162,8 @@ def range_status(hist, rng, n):
     brk = lo * (1 - BREAK_TOL)
     # 区间结束后至少 3 根 K 才判失效，避免刚结束时的瞬时波动
     if n - 1 > end + 3 and last < brk:
-        return True, ("最新收盘 %.2f 跌破箱体下沿 %.2f 达 %.1f%%，区间已结束且未收回"
-                      % (last, lo, (brk - last) / lo * 100)), pos
+        return True, ("最新收盘 %.2f 跌破箱体下沿 %.2f 达 %.1f%%（超过 %.0f%% 失效容差），区间已结束且未收回"
+                      % (last, lo, (lo - last) / lo * 100, BREAK_TOL * 100)), pos
     return False, None, pos
 
 
@@ -237,7 +237,9 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
                 break
 
     spring, spring_low = -1, None
-    for i in range(start + 5, E):
+    # 时序约束：SPRING 必须在 SC/AR 之后出现，避免逻辑倒置
+    sp_start = max(start + 5, (ar["i"] + 1) if ar else (sc + 1 if sc >= 0 else start + 5))
+    for i in range(sp_start, E):
         if (hist[i][3] < lo * 0.997 and hist[i][4] > lo
                 and hist[i + 1][3] >= hist[i][3] * 0.998):
             spring, spring_low = i, hist[i][3]
@@ -263,7 +265,11 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
             lps += 1
 
     sos = -1
-    for i in range(max(last - 5, start + 10), E + 1):
+    # 时序约束：SOS 必须在 SPRING / AR / SC 之后出现
+    sos_start = max(last - 5, start + 10,
+                    (spring + 1) if spring >= 0 else 0,
+                    (ar["i"] + 1) if ar else (sc + 1 if sc >= 0 else 0))
+    for i in range(sos_start, E + 1):
         if hist[i][4] > hi and vr[i] >= cfg["volK"]:
             sos = i
     if sos >= 0:
@@ -282,6 +288,7 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
     # ---- 区间失效 + 阶段降级（不再因历史出现过 SOS/SPRING 永久锁定）----
     invalid, reason, pos = range_status(hist, rng, n)
     res["invalid"], res["reason"], res["rangePos"] = invalid, reason, pos
+    res["failedSos"] = False
     if invalid:
         res["code"] = "X"
         res["label"] = "区间已失效：跌破箱体下沿，吸筹/趋势判读作废"
@@ -291,6 +298,7 @@ def compute(hist, cfg, flat_pre=None, win_pre=None):
                      for i in range(sos + 1, E + 1))
         if failed:
             res["code"] = "C"
+            res["failedSos"] = True
             res["label"] = "Phase C：突破失败回落（SOS 未延续，已降级）"
         else:
             res["code"] = "D"
@@ -342,29 +350,34 @@ def binom_tail(n, k, p):
     return min(1.0, tot)
 
 
-def block_sample(arr, size, rng, block=BLOCK):
-    n = len(arr)
-    out = []
-    while len(out) < size:
-        s = rng.randrange(n)
-        for k in range(block):
-            out.append(arr[(s + k) % n])
-    return out[:size]
-
-
-def bootstrap_diff_ci(sig_rets, base_rets, rng, boot=BOOT):
-    if not sig_rets or not base_rets:
+def bootstrap_diff_ci(daily_pairs, rng, boot=BOOT, block=BLOCK):
+    """配对循环分块 bootstrap（在完整日频序列 (is_signal, ret20) 上按 block=20 抽样），
+    保留 20 日重叠窗口自相关结构，避免在小样本信号数组上用 block=20 整段复制失真。"""
+    n = len(daily_pairs)
+    if n < block or not any(s for s, _ in daily_pairs):
         return [None, None]
     diffs = []
-    m = len(sig_rets)
     for _ in range(boot):
-        a = block_sample(sig_rets, m, rng)
-        b = block_sample(base_rets, m, rng)
-        pa = sum(1 for x in a if x > 0) / len(a)
-        pb = sum(1 for x in b if x > 0) / len(b)
-        diffs.append(pa - pb)
+        sa = sn = ba = 0
+        out_n = 0
+        while out_n < n:
+            st = rng.randrange(n)
+            for k in range(block):
+                if out_n >= n:
+                    break
+                is_sig, r = daily_pairs[(st + k) % n]
+                win = 1 if r > 0 else 0
+                ba += win
+                if is_sig:
+                    sn += 1
+                    sa += win
+                out_n += 1
+        if sn > 0:
+            diffs.append(sa / sn - ba / n)
+    if len(diffs) < 20:
+        return [None, None]
     diffs.sort()
-    return [diffs[int(0.025 * boot)], diffs[int(0.975 * boot) - 1]]
+    return [diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]]
 
 
 def fwd_ret(rows, t, h):
@@ -384,13 +397,23 @@ def build_states(rows, cfg, state_from):
 
 
 def extract_signals(states, state_from, eval_from_i, cooldown):
+    """提取 Phase C（弹簧吸筹）首次进入信号：
+    1) 剔除 SOS 突破失败降级(D→C)产生的非吸筹 C 状态；
+    2) 按区间起点 rng.start 去重，同一横盘区间不重复计数；
+    3) 叠加 cooldown 冷却期。"""
     signals, last = [], -10 ** 9
+    seen_ranges = set()
     prev = None
     for t in range(state_from, len(states) + state_from):
         st = states[t]
-        if st["code"] == "C" and prev != "C" and t - last >= cooldown and t >= eval_from_i:
+        rng_start = (st.get("rng") or {}).get("start")
+        is_bull_c = (st["code"] == "C" and not st.get("failedSos"))
+        if (is_bull_c and prev != "C" and t - last >= cooldown
+                and t >= eval_from_i and rng_start not in seen_ranges):
             signals.append(t)
             last = t
+            if rng_start is not None:
+                seen_ranges.add(rng_start)
         prev = st["code"]
     return signals
 
@@ -521,7 +544,8 @@ def verify_equivalence(cfg):
         "code_valid": r["code"] in ("A", "B", "B0", "C", "D", "X", "N"),
         "events_within_window": all(e["i"] <= E for e in r["events"]) if E is not None else False,
         "invalid_matches_break": (r["invalid"] ==
-            (rows[-1][4] < rng.get("lo", 0) * (1 - BREAK_TOL))),
+            ((len(rows) - 1 > rng.get("end", 0) + 3) and
+             (rows[-1][4] < rng.get("lo", 0) * (1 - BREAK_TOL)))),
         "range_pos_matches": (r["rangePos"] is None or abs(
             r["rangePos"] - (rows[-1][4] - rng["lo"]) / (rng["hi"] - rng["lo"]) * 100) < 1e-6),
     }
@@ -559,7 +583,10 @@ def main():
 
     main_r = run_pipeline(rows, eval_i, DEFAULT, baseline_win)
     rng = random.Random(SEED)
-    boot_ci = bootstrap_diff_ci(main_r["rets20"], base_rets, rng)
+    sig_ts = {s["t"] for s in main_r["signals"]}
+    daily_pairs = [(1 if t in sig_ts else 0, fwd_ret(rows, t, HORIZON))
+                   for t in baseline_ts if fwd_ret(rows, t, HORIZON) is not None]
+    boot_ci = bootstrap_diff_ci(daily_pairs, rng)
 
     # 子样本：按评估期时间中位切分，仅用于稳定性描述，不参与参数选择
     mid = (eval_i + n) // 2
@@ -605,10 +632,11 @@ def main():
 
     leak = leak_tests(rows, DEFAULT, eval_i)
 
+    import datetime as _dt
     out = {
         "meta": {
             "title": "威科夫吸筹结构 · 近三年严格因果回测",
-            "generatedAt": "2026-11-14",
+            "generatedAt": _dt.date.today().isoformat(),
             "asof": rows[-1][0],
             "eval_from": rows[eval_i][0], "eval_to": rows[-1][0],
             "symbol": "sh000001 上证指数 / 日线",

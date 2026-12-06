@@ -42,7 +42,7 @@ function kpi(){
   ]);
 }
 function drawDist(){
-  const max=xnum(STAT.p75)?STAT.p75*3:120;
+  const max=Math.max(120, xnum(STAT.p75)?Math.round(STAT.p75*3):120);
   const bins=[0,10,15,20,25,30,40,50,70,100,max,Infinity];
   const labels=['<10','10-15','15-20','20-25','25-30','30-40','40-50','50-70','70-100','100-'+Math.round(max),'>'+Math.round(max)];
   const cnt=new Array(labels.length).fill(0);
@@ -74,13 +74,13 @@ function drawTrend(){
      note:'东财行业估值报表口径（127 行业）· 已回补 '+DAILY.length+' 日 · 与左侧 KPI 板块口径不同，只看趋势'});
 }
 function drawFc(){
-  const up=xnum(FC.up)||0,dn=xnum(FC.down)||0,tot=xnum(FC.total)||0;
+  const up=xnum(FC.up)||0,dn=xnum(FC.down)||0,ll=xnum(FC.lessLoss)||0,tot=xnum(FC.total)||0;
   XBAR('va-fc',[
-    {label:'预增(下限>0)',value:up,color:C.up},
-    {label:'预减(上限<0)',value:dn,color:C.down},
-    {label:'其他 / 不确定',value:Math.max(0,tot-up-dn),color:C.blue}
-  ],{fmt:f0,unit:' 条',pad:{l:124,r:56,t:14,b:22}});
-  const el=$('#va-fcsub');if(el)el.textContent='最近 '+xf0(tot)+' 条公告';
+    {label:'预增 / 略增 / 扭亏',value:up,color:C.up},
+    {label:'预减 / 略减 / 亏损',value:dn,color:C.down},
+    {label:'减亏 / 不确定',value:Math.max(0,tot-up-dn),color:C.blue}
+  ],{fmt:f0,unit:' 条',pad:{l:136,r:56,t:14,b:22}});
+  const el=$('#va-fcsub');if(el)el.textContent='归母净利去重 '+xf0(tot)+' 条'+(ll?'（含减亏 '+xf0(ll)+' 条）':'');
 }
 function drawTab(){
   let rows=[...IND];

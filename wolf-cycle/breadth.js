@@ -193,11 +193,11 @@ function draw(){
     ctx.stroke();
   }
 
-  // 情绪温度带的冰点/沸点底色
-  for(let i=a;i<b;i++){
-    const x1=X(i),x2=X(i+1);
-    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.13);ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
-    else if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.10)';ctx.fillRect(x1,tTop,x2-x1+.6,tH);}
+  // 情绪温度带的冰点/沸点底色（包含末根 i=b，防最新交易日漏绘冰点底色）
+  for(let i=a;i<=b;i++){
+    const x1=X(i),x2=(i<b)?X(i+1):(pad.l+plotW);
+    if(S.sig.ice[i]){ctx.fillStyle=hexA(TH.up,.13);ctx.fillRect(x1,tTop,Math.max(2,x2-x1+.6),tH);}
+    else if(S.sig.boil[i]){ctx.fillStyle='rgba(240,180,41,.10)';ctx.fillRect(x1,tTop,Math.max(2,x2-x1+.6),tH);}
   }
 
   // 信号：双冰点保留主图红带 + 贯穿细线；沸点/单冰点只留底部刻度，避免竖条刷屏

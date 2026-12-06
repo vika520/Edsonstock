@@ -15,7 +15,7 @@ function dates(){ return hist('overall').map(r=>r.date); }
 
 function tone(v){
   if(v==null) return C.dim;
-  if(v>=75) return C.down;
+  if(v>=75) return C.up;
   if(v>=60) return C.accent;
   if(v<=20) return C.blue;
   return C.dim;
@@ -24,7 +24,7 @@ function dec(){
   const last=M.latest||{}, s=last.sectors||{};
   const v=SNAP.overall, p=SNAP.percentile;
   let level='散户情绪：正常区间', t=C.dim;
-  if(v>=75){level='极度狂热：擦鞋童时刻（反向警戒）';t=C.down;}
+  if(v>=75){level='极度狂热：擦鞋童时刻（反向警戒）';t=C.up;}
   else if(v>=60){level='高度警惕：小白大量涌入';t=C.accent;}
   else if(v<=20){level='极度冷清：小白沉默（可能近底）';t=C.blue;}
   const per=Object.keys(SECTORS).map(k=>SECTORS[k]+' '+xf((s[k]||{}).index,1)).join(' / ');
@@ -42,21 +42,20 @@ function dec(){
 function kpi(){
   const last=M.latest||{}, s=last.sectors||{};
   const parts=Object.keys(SECTORS).map(k=>[SECTORS[k],xf((s[k]||{}).index,1),'反向热度']);
+  const totalPosts=Object.values(s).reduce((a,r)=>a+(r.postsUsed||0),0);
   XKPI('MO_KPI',[
-    ['综合指数',xf(SNAP.overall,1),'四板块等权',tone(SNAP.overall)===C.down?'down':(tone(SNAP.overall)===C.blue?'blue':'amber')],
-    ['判读',esc(SNAP.interpretation||'—').split('：')[0],'越高越危险'],
+    ['综合指数',xf(SNAP.overall,1),'四板块等权',tone(SNAP.overall)===C.up?'up':(tone(SNAP.overall)===C.blue?'blue':'amber')],
+    ['判读',esc(SNAP.interpretation||'—').split('：')[0],'样本 '+xf0(SNAP.recordCount)+' 日 / '+xf0(totalPosts)+' 帖'],
     ['买入子指数',xf(SNAP.buyAvg,1),'小白买入倾向'],
     ['卖出子指数',xf(SNAP.sellAvg,1),'小白卖出倾向'],
-    ...parts.slice(0,2),
-    ['样本日数',xf0(SNAP.recordCount)+' 日','逐日累积',SNAP.recordCount<20?'amber':''],
-    ['采集帖子',xf0(Object.values(s).reduce((a,r)=>a+(r.postsUsed||0),0))+' 条','当日股吧']
+    ...parts
   ]);
 }
 function drawMain(){
   const d=dates();
   XTS('mo-main',d,[
     {name:'综合指数',data:hist('overall').map(r=>r.index),color:C.accent,width:2},
-    {name:'狂热警戒 75',data:d.map(()=>75),color:C.down,dash:[4,4]},
+    {name:'狂热警戒 75',data:d.map(()=>75),color:C.up,dash:[4,4]},
     {name:'警惕线 60',data:d.map(()=>60),color:C.accent,dash:[2,4]},
     {name:'冷清线 20',data:d.map(()=>20),color:C.blue,dash:[4,4]}
   ],{fmt:f1,fmt2:f1,pad:{l:48,r:44,t:20,b:24},_sxgeo:true});

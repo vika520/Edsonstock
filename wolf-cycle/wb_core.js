@@ -292,7 +292,7 @@ const VIEW_ORDER_ALL=(function(){
    01~16 的栏目编号、HEAD 的 VIEW 文案、复盘与验证脚本断言全部保持原值。 */
 const VIEW_NO=v=>(typeof FIXED_NO!=='undefined'&&FIXED_NO[v])
   ? FIXED_NO[v] : String(VIEW_ORDER_ALL.indexOf(v)+1).padStart(2,'0');
-const DATA_VIEW_COUNT=VIEW_ORDER_ALL.length-1;
+const DATA_VIEW_COUNT=VIEW_ORDER_ALL.filter(v=>v!=='review'&&v!=='ai_reports').length;
 /* 菜单显示顺序：groups 仅决定视觉分组与顺序，不参与编号计算。
    分组标题用 div.navgrp（不是 button），因此 #NAV button 计数恒为栏目数。 */
 const NAV_DISPLAY=(function(){

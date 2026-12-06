@@ -7,15 +7,17 @@ const coreMA20=ma(E.coreTotal,20,0), coreMA60=ma(E.coreTotal,60,0);
 function drawKpi(){
   const i=M.n-1, prev=M.a[i-1];
   const chgA=(M.a[i]/prev-1)*100;
+  const ej=M2E[i];
+  const coreToday=ej==null?null:E.coreTotal[ej];
+  const ratioToday=ej==null?null:E.ratio[ej];
   const items=[
     ['两市成交额',f1(M.a[i])+' 亿',dateFmt(M.d[i])],
     ['较前一日','+'===String(sgn(chgA))[0]?'+'+f1(chgA)+'%':f1(chgA)+'%','环比',cls(chgA)],
     ['20 日均额',f1(M.ma20[i])+' 亿','不含当日'],
     ['涨 / 跌家数',f0(M.up[i])+' / '+f0(M.dn[i]),'平盘 '+f0(M.fl[i]),''],
     ['方向代理',sgn(M.net[i])+' 亿','广度加权名义额，非资金流',cls(M.net[i])],
-    ['核心 20 ETF 占全市场',f2(E.ratio[ELAST])+'%','合计 '+f1(todayCore())+' 亿']
+    ['核心 20 ETF 占全市场',ratioToday==null?'—':f2(ratioToday)+'%','合计 '+f1(coreToday)+' 亿']
   ];
-  function todayCore(){const j=M2E[i];return j==null?0:E.coreTotal[j];}
   $('#DAY_KPI').innerHTML=items.map(z=>'<div class="kpi"><div class="k">'+z[0]+'</div>'+
     '<div class="v '+(z[3]||'')+'">'+z[1]+'</div><div class="s">'+z[2]+'</div></div>').join('');
 }
@@ -76,12 +78,16 @@ function drawStack(){
   const o=CV('day-stack');if(!o)return;
   const g=frame(o,{l:50,r:14,t:14,b:44}),{x}=g;
   const N=E.dates.length,s=Math.max(0,N-60),n=N-s;
-  const cats=E.cats.slice().sort((a,b)=>{
+  const sortedCats=E.cats.slice().sort((a,b)=>{
     const sa=E.catAmt[a].slice(s).reduce((p,q)=>p+q,0);
     const sb=E.catAmt[b].slice(s).reduce((p,q)=>p+q,0);
     return sb-sa;
   });
-  const totals=[];for(let i=s;i<N;i++)totals.push(cats.reduce((p,c)=>p+E.catAmt[c][i],0));
+  // 聚合成 Top 5 分类 + 「其他」，严格匹配 CAT_COLOR 6 色不重复撞色
+  const top5=sortedCats.slice(0,5), restCats=sortedCats.slice(5);
+  const cats=restCats.length?top5.concat(['其他']):top5;
+  const catVal=(c,i)=>c==='其他'?restCats.reduce((p,k)=>p+(E.catAmt[k][i]||0),0):(E.catAmt[c][i]||0);
+  const totals=[];for(let i=s;i<N;i++)totals.push(cats.reduce((p,c)=>p+catVal(c,i),0));
   const tmax=Math.max(...totals,1)*1.1;
   const X=i=>g.L+(i-s+0.5)/n*g.W, Y=v=>g.B-v/tmax*g.H;
   for(let k=0;k<=4;k++){
@@ -92,7 +98,7 @@ function drawStack(){
   for(let i=s;i<N;i++){
     let acc=0;
     cats.forEach((c,j)=>{
-      const v=E.catAmt[c][i];if(v<=0)return;
+      const v=catVal(c,i);if(v<=0)return;
       const y1=Y(acc),y2=Y(acc+v);
       rect(x,X(i)-bw/2,y2,bw,Math.max(0.6,y1-y2),CAT_COLOR[j%CAT_COLOR.length]+'cc');
       acc+=v;
@@ -100,7 +106,7 @@ function drawStack(){
   }
   xLabels(x,g,E.dates.slice(s).map(dateFmt),i=>X(s+i));
   let lx=g.L,ly=g.B+26;
-  cats.slice(0,10).forEach((c,j)=>{
+  cats.forEach((c,j)=>{
     rect(x,lx,ly-4,8,8,CAT_COLOR[j%CAT_COLOR.length]+'cc');
     txt(x,c,lx+11,ly,C.dim,'left',9);
     lx+=Math.max(62,c.length*11+20);

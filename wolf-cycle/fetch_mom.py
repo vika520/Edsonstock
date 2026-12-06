@@ -41,7 +41,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
 SECTORS = {
-    "nasdaq": {"name": "纳斯达克", "code": "of159941", "etf": "513100"},
+    "nasdaq": {"name": "纳斯达克", "code": "of159941", "etf": "159941"},
     "gold": {"name": "黄金", "code": "of518880", "etf": "518880"},
     "cpo": {"name": "CPO通信", "code": "of515880", "etf": "515880"},
     "semiconductor": {"name": "半导体", "code": "of512480", "etf": "512480"},
@@ -79,7 +79,12 @@ SELL_KEYWORDS = [
 ]
 GREED_WORDS = ["冲", "梭哈", "稳赚", "必涨", "躺赚", "满仓", "抄底", "起飞", "暴涨", "翻倍", "赚了", "盈利"]
 FEAR_WORDS = ["割肉", "止损", "亏", "跌惨", "暴跌", "崩盘", "完了", "套牢", "深套", "亏了", "赔了", "大跌"]
-SPAM_PATTERNS = ["我是冲着金条来的", "金条来的，你呢", "领金条", "签到", "打卡", "广告"]
+SPAM_PATTERNS = [
+    "我是冲着金条来的", "金条来的，你呢", "领金条", "签到", "打卡", "广告",
+    "债市", "国债期货", "每日复盘", "早盘策略", "收评", "午评", "基金经理",
+    "研报", "理财产品", "推广", "直播间", "开户福利",
+]
+NEG_PREFIX = ("不要", "别", "切忌", "千万别", "不建议", "切勿", "莫", "勿")
 
 
 def log(msg):
@@ -119,17 +124,33 @@ def fetch_board(code, pages=2):
             if not title or title in ("点击开始搜索", "最后更新"):
                 continue
             dstr = re.sub(r"<[^>]+>", "", m_d.group(1)).strip() if m_d else ""
-            key = title
-            if key in seen:
+            pid_m = re.search(r'(\d{6,})', m_t.group(1))
+            pid = pid_m.group(1) if pid_m else title
+            if pid in seen or title in seen:
                 continue
-            seen.add(key)
-            out.append({"title": title[:80], "date": dstr})
+            seen.add(pid)
+            seen.add(title)
+            out.append({"id": pid, "title": title[:80], "date": dstr})
         time.sleep(0.4)
     return out
 
 
+def _count_unnegated(text, keywords):
+    """统计未被否定前缀（不要/别/切忌/千万别等）修饰的意图词命中次数。"""
+    cnt = 0
+    for kw in keywords:
+        idx = text.find(kw)
+        if idx < 0:
+            continue
+        win = text[max(0, idx - 4):idx]
+        if any(neg in win for neg in NEG_PREFIX):
+            continue
+        cnt += 1
+    return cnt
+
+
 def analyze_post(title):
-    """复刻 llm_analyzer.analyze_post：返回 (newbie_score, sentiment, intent, level, signals)。"""
+    """复刻 llm_analyzer.analyze_post（含否定词窗与垃圾帖过滤）。"""
     text = title
     if any(w in text for w in SPAM_PATTERNS):
         return {"spam": True, "score": 0, "sentiment": 0, "intent": "neutral",
@@ -150,7 +171,8 @@ def analyze_post(title):
         extra += 2
     total_n = sum(w for _, w, _ in matched_n) + extra
     total_p = abs(sum(w for _, w, _ in matched_p))
-    score = max(0, min(100, (total_n - total_p * 0.8) * 4 + 10))
+    # 针对股吧短标题校准：纯中性标题(total_n==0)保持 10 分不虚高，有信号时按 5x 放大便于区分层次
+    score = 10.0 if (total_n == 0 and total_p == 0) else max(0.0, min(100.0, (total_n - total_p * 0.8) * 5 + 8))
     if score >= 50:
         level = "纯小白"
     elif score >= 35:
@@ -161,11 +183,11 @@ def analyze_post(title):
         level = "偏专业"
     else:
         level = "专业投资者"
-    greed = sum(1 for w in GREED_WORDS if w in text)
-    fear = sum(1 for w in FEAR_WORDS if w in text)
+    greed = _count_unnegated(text, GREED_WORDS)
+    fear = _count_unnegated(text, FEAR_WORDS)
     sentiment = round((greed - fear) / (greed + fear), 2) if (greed + fear) else 0.0
-    bc = sum(1 for k in BUY_KEYWORDS if k in text)
-    sc = sum(1 for k in SELL_KEYWORDS if k in text)
+    bc = _count_unnegated(text, BUY_KEYWORDS)
+    sc = _count_unnegated(text, SELL_KEYWORDS)
     if bc > sc:
         intent = "buy"
     elif sc > bc:
@@ -236,22 +258,40 @@ def interpret(v):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--incremental", action="store_true")
+    ap.add_argument("--force", action="store_true", help="非交易日也强制采集")
     ap.add_argument("--backfill", type=int, default=0,
                     help="仅多抓几页（不伪造历史日期）；帖子列表无历史归档，不可回补")
     a = ap.parse_args()
 
-    today = dt.date.today().strftime("%Y%m%d")
-    date_h = dt.date.today().strftime("%Y-%m-%d")
+    today_dt = dt.date.today()
+    today = today_dt.strftime("%Y%m%d")
+    date_h = today_dt.strftime("%Y-%m-%d")
+    if a.incremental and not a.force and today_dt.weekday() >= 5:
+        log("今日 %s 为周末非交易日，跳过增量采集（如需强制请传 --force）" % date_h)
+        return
     log("散户反向指数采集 %s（东财股吧真实帖子，词库/权重参考 mom-index v0.1）" % date_h)
+
+    old = {}
+    if os.path.exists(OUT):
+        try:
+            old = json.load(open(OUT, encoding="utf-8"))
+        except Exception:
+            old = {}
+    # 跨日帖子 ID 去重池（保留最近 10 日），避免旧帖翻页后连续多日重复计入
+    prev_seen_map = {k: set(v) for k, v in (old.get("_seenIds") or {}).items()}
+    new_seen_map = {}
 
     sectors = {}
     for key, cfg in SECTORS.items():
         posts = fetch_board(cfg["code"], pages=(2 if a.backfill <= 1 else min(4, a.backfill)))
-        # 只保留当天帖子（发帖时间形如 11-23 21:15）；无时间标记的保留
-        md = "%02d-%02d" % (dt.date.today().month, dt.date.today().day)
-        todays = [p for p in posts if (not p["date"] or p["date"].startswith(md))]
+        md = "%02d-%02d" % (today_dt.month, today_dt.day)
+        seen_prev = prev_seen_map.get(key) or set()
+        # 优先严格筛选当日帖子；若样本不足再用未曾在历史日计入的新鲜帖子兜底
+        todays = [p for p in posts if p["date"].startswith(md)]
         if len(todays) < 15:
-            todays = posts[:80]  # 兜底：帖子时间字段缺失比例高时取最新一页
+            fresh = [p for p in posts if p["id"] not in seen_prev]
+            todays = (fresh if len(fresh) >= 10 else posts)[:80]
+        new_seen_map[key] = list((seen_prev | {p["id"] for p in todays}))[-600:]
         r = compute_sector(todays)
         r["name"] = cfg["name"]
         r["etf"] = cfg["etf"]
@@ -266,12 +306,6 @@ def main():
     buy_avg = round(sum(r["details"]["momBuyIndex"] for r in sectors.values()) / len(vals), 1) if vals else 0
     sell_avg = round(sum(r["details"]["momSellIndex"] for r in sectors.values()) / len(vals), 1) if vals else 0
 
-    old = {}
-    if os.path.exists(OUT):
-        try:
-            old = json.load(open(OUT, encoding="utf-8"))
-        except Exception:
-            pass
     records = [r for r in (old.get("records") or []) if r.get("date") != date_h]
     records.append({"date": date_h, "asof": today, "overall": overall,
                     "buyAvg": buy_avg, "sellAvg": sell_avg, "sectors": sectors})
@@ -290,7 +324,7 @@ def main():
         "meta": {
             "method": ("参考 github.com/mihang123/mom-index v0.1 公开框架（MIT）："
                        "指数=小白占比×40%+小白强度×25%+情绪极端度×20%+信号纯度×15%；"
-                       "10 类小白/6 类专业信号词库 + 买入卖出意图词库"),
+                       "10 类小白/6 类专业信号词库 + 否定词窗 + 跨日帖子去重"),
             "source": "东方财富股吧公开帖子标题（4 个主题 ETF 吧，当日真实帖子）",
             "sectors": {k: v["name"] for k, v in SECTORS.items()},
             "disclosure": [
@@ -305,6 +339,7 @@ def main():
             "lockedBase": old.get("meta", {}).get("lockedBase") or date_h,
             "recordCount": len(records),
         },
+        "_seenIds": new_seen_map,
         "records": records,
         "history": history,
         "latest": records[-1],
@@ -313,7 +348,10 @@ def main():
                      "buyAvg": buy_avg, "sellAvg": sell_avg,
                      "recordCount": len(records)},
     }
-    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, OUT)
     log("saved %.1f KB · 综合指数 %s（%s）· 样本 %d 日" %
         (os.path.getsize(OUT) / 1024, overall, interpret(overall), len(records)))
 

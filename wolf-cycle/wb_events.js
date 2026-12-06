@@ -1,6 +1,7 @@
 /* ===== 14 筹码供给与事件 ===== */
 (function(){
 const U=(XEV.unlock||[]).filter(x=>x.date), B=(XEV.billboard||[]).filter(x=>x.date);
+const BDATE=XEV.billboardDate||(B[0]?B[0].date:'');
 const uBy={};
 U.forEach(x=>{uBy[x.date]=(uBy[x.date]||0)+(xnum(x.cap)||0);});
 const uDates=Object.keys(uBy).sort().slice(0,18);
@@ -21,7 +22,7 @@ function dec(){
     '当前取到未来 <b>'+xf0(U.length)+'</b> 笔限售解禁记录，合计解禁市值约 <b>'+xf0(cap/1e4)+' 亿元</b>'+
     '（原始单位万元），其中近一个月内 '+xf0(near)+' 笔；单笔最大为 <b>'+esc(maxU.name||'—')+'</b> '+
     xf0((xnum(maxU.cap)||0)/1e4)+' 亿元（'+dateFmt(maxU.date||'')+'）。'+
-    '当日龙虎榜 <b>'+xf0(B.length)+'</b> 条，上榜成交合计约 '+xf0(bAmt)+' 亿元，'+
+    '龙虎榜（'+dateFmt(BDATE)+'）去重后 <b>'+xf0(B.length)+'</b> 只，上榜成交合计约 '+xf0(bAmt)+' 亿元，'+
     '金额最高为 '+esc(top.name||'—')+'。<br>'+
     '解禁是<b>可流通股本增加</b>，不等于实际减持；实际冲击取决于股东意愿、锁定期安排、减持新规与二级市场承接能力。'+
     '龙虎榜只说明个股达到交易所异动阈值，公开的是席位成交金额，<b>不能识别买方身份或资金性质</b>。<br>'+
@@ -36,9 +37,9 @@ function kpi(){
     ['解禁市值合计',xf0(cap/1e4)+' 亿','万元折算'],
     ['最大单笔',xf0((U.slice().sort((a,b)=>(xnum(b.cap)||0)-(xnum(a.cap)||0))[0]||{}).cap/1e4||0)+' 亿','按市值'],
     ['覆盖日期',xf0(uDates.length)+' 天','图上前 18 天'],
-    ['龙虎榜条数',xf0(B.length)+' 条','最近交易日'],
+    ['龙虎榜只数',xf0(B.length)+' 只',BDATE?dateFmt(BDATE)+'（同日去重）':'最近交易日'],
     ['龙虎榜成交额',xf0(B.reduce((s,x)=>s+(xnum(x.amt)||0),0)/1e8)+' 亿','原始单位元'],
-    ['上榜最大涨幅',xf(B.reduce((m,x)=>Math.max(m,xnum(x.chg)||-1e9),-1e9),2)+'%','当日'],
+    ['上榜最大涨幅',xf(B.reduce((m,x)=>Math.max(m,xnum(x.chg)||-1e9),-1e9),2)+'%',BDATE?dateFmt(BDATE):'当日'],
     ['事件口径','公开披露','无 Level-2']
   ]);
 }

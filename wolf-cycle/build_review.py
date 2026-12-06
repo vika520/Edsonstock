@@ -31,15 +31,19 @@ DATA = os.path.join(HERE, "data")
 OUT = os.path.join(DATA, "reviews.json")
 KEEP = 90  # 最多保留 90 篇（约 4 个月交易日）
 
-# 栏目数由 views.json 统一驱动：新增栏目自动进复盘，复盘永远最后一栏
+# 栏目数与编号由 views.json 统一驱动：ai_reports 为研报文档栏，不计入日频数据栏数；review 永远末尾
 _VIEWS = json.load(open(os.path.join(HERE, "views.json"), encoding="utf-8"))
-NCOL = len([v for v in _VIEWS["order"] if v != "review"])
-REVNO = NCOL + 1
+_FIXED = _VIEWS.get("fixedNo") or {}
+def VNO(k):
+    return str(_FIXED.get(k, "??"))
+NCOL = len([v for v in _VIEWS["order"] if v not in ("review", "ai_reports")])
+REVNO = int(_FIXED.get("review") or len(_VIEWS["order"]))
 
 # 与 wb_rotate.js 一致：属性类板块不是可交易主线
 ATTR = re.compile(
-    r"重仓|融资融券|两融|次新|ST|预盈|预增|送转|破净|可转债|股权激励|解禁|减持|增持|回购|"
-    r"MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|基金|QFII|社保|机构|含H股|转融")
+    r"重仓|融资融券|两融|次新|ST|预盈|预增|预降|预亏|预减|送转|破净|破发|可转债|股权激励|解禁|减持|增持|回购|"
+    r"MSCI|富时|标普|沪股通|深股通|陆股通|AH股|B股|高价股|低价股|百元股|高股息|基金|QFII|社保|机构|含H股|转融|"
+    r"超大盘|央企50|科创50|中证|上证|深证|昨日涨停|昨日连板|昨日触板|百亿|千亿")
 WEEK = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 
@@ -101,7 +105,7 @@ def causal_pivots(c, rev=0.08):
             elif p >= lo * (1 + rev):
                 piv.append({"i": lo_i, "t": "L", "p": lo, "confirm": i})
                 trend, hi, hi_i = 1, p, i
-    if piv:
+    if piv and piv[0]["i"] > 0:
         piv.insert(0, {"i": 0, "t": "L" if piv[0]["t"] == "H" else "H",
                        "p": c[0], "confirm": 0, "virtual": True})
     return piv, trend
@@ -195,24 +199,27 @@ def read_rotate(w, mom):
         hot = rank_a[b["code"]] >= 0.5
         b["_quad"] = (("主线·放量领涨" if hot else "缩量上涨") if b["chg"] >= 0
                       else ("退潮·放量下跌" if hot else "冷门·缩量下跌"))
-    main = sorted(pool, key=lambda b: -b["_score"])[:3]
+    pos_pool = [b for b in pool if b["chg"] >= 0]
+    has_pos = bool(pos_pool)
+    main = sorted(pos_pool if has_pos else pool, key=lambda b: -b["_score"])[:3]
     fade = sorted([b for b in pool if b["chg"] < 0], key=lambda b: -b["amount"])[:3]
     crowd = sorted(pool, key=lambda b: -b["amount"])[:3]
     upn = sum(1 for b in pool if b["chg"] > 0)
+    main_lbl = "主线前三" if has_pos else "全市场普跌，相对抗跌前三"
     txt = ("剔除属性类板块后 %d 个可交易板块，上涨 %d 个（%.1f%%）。"
-           "主线前三：%s；放量下跌（退潮）前三：%s；成交额最拥挤：%s。"
+           "%s：%s；放量下跌（退潮）前三：%s；成交额最拥挤：%s。"
            "「退潮」只是当日横截面判断，公开源没有板块指数日度历史，无法确认为趋势反转。" %
-           (len(pool), upn, upn / len(pool) * 100,
+           (len(pool), upn, upn / len(pool) * 100, main_lbl,
             "、".join("%s(%s)" % (b["name"], sgn(b["chg"])) for b in main) or "无",
             "、".join(b["name"] for b in fade) or "无",
             "、".join("%s(%.2f%%)" % (b["name"], b["_amtPct"]) for b in crowd) or "无"))
-    return {"count": len(pool), "up": upn,
+    return {"count": len(pool), "up": upn, "hasPos": has_pos,
             "main": [{"name": b["name"], "chg": b["chg"], "amtPct": b["_amtPct"]} for b in main],
             "fade": [{"name": b["name"], "chg": b["chg"], "amtPct": b["_amtPct"]} for b in fade],
             "crowd": [{"name": b["name"], "chg": b["chg"], "amtPct": b["_amtPct"]} for b in crowd],
             "text": txt,
             "kpis": [{"k": "板块上涨占比", "v": fmt(upn / len(pool) * 100, 1, "%")},
-                     {"k": "首选主线", "v": main[0]["name"] if main else "—"},
+                     {"k": "首选主线" if has_pos else "相对抗跌", "v": main[0]["name"] if main else "—"},
                      {"k": "最拥挤", "v": crowd[0]["name"] if crowd else "—"}]}
 
 
@@ -276,17 +283,18 @@ def read_etf(w, idx):
     exd = jload("extras.json")
     q = ((exd.get("etfFlow") or {}).get("quarterly") or {})
     qnet = 0.0
+    qvalid = 0
     for rows in q.values():
-        if rows:
-            z = rows[0]
-            qnet += (z[1] or 0) - (z[2] or 0)
+        if rows and rows[0][1] is not None and rows[0][2] is not None:
+            qnet += rows[0][1] - rows[0][2]
+            qvalid += 1
     daily = (exd.get("etfFlow") or {}).get("daily") or []
     txt = ("%d 只核心宽基 ETF 合计成交 %.0f 亿，为前 20 日均额的 %.2f×；上证 %s → %s。"
-           "这只是二级市场量能背景，不是份额申赎。季度真实申赎（%d 只核心 ETF 最近一期）净额 %s；"
-           "日度份额估计从入库首日起累积，当前 %d 个交易日，样本不足 2 日时不计算净申赎。"
+           "这只是二级市场量能背景，不是份额申赎。季度真实申赎（%d 只有效核心 ETF 最近一期）净额 %s；"
+           "日度份额快照自入库首日起逐日累积，当前 %d 个交易日，样本不足 2 日时不计算净申赎。"
            "本栏已撤销「国家队护盘」归因，成交额放量无法证明买方身份。" %
-           (len(core), tot[-1], cvr or 0, sgn(chg), level, len(q),
-            sgn(qnet, 2, " 亿份"), len(daily)))
+           (len(core), tot[-1], cvr or 0, sgn(chg), level, qvalid,
+            sgn(qnet, 2, " 亿份") if qvalid else "—", len(daily)))
     return {"coreCount": len(core), "coreAmt": tot[-1], "cvr": cvr, "chg": chg,
             "level": level, "tone": tone, "events": ev, "text": txt,
             "kpis": [{"k": "核心宽基成交", "v": fmt(tot[-1], 0, " 亿")},
@@ -550,10 +558,10 @@ def read_sth(sth):
     f20 = (tg.get("fwd") or {}).get("20")
     f60 = (tg.get("fwd") or {}).get("60")
     text = ("STH80 短持成本 %s vs 收盘 %s，价差 %s → z=%s（%s）。"
-            "−2σ 触发 %s 次；其后 20 日胜率 %s（基准 %s，p=%s）、60 日 %s（p=%s），%s。"
-            "筹码衰减模型（三角分布+自由流通换手），价位未复权、股本跳变检测除权；"
+            "−2σ 触发 %s 次（20 日冷却去重）；其后 20 日胜率 %s（基准 %s，p=%s）、60 日 %s（p=%s），%s。"
+            "筹码衰减模型（解析三角均值+自由流通换手），价格采用腾讯前复权(qfq)消除送转与分红缺口、前 500 日 burn-in 置空；"
             "−2σ 为逆势信号，单边阴跌中连续触发连续失效，须与狼波/威科夫趋势合读。"
-            "篮子为等权 15 只抽样股收益率合成口径（等仓持有损益，与市值加权指数在分化市可方向背离，非指数复刻）。" %
+            "篮子为等权 15 只抽样股日收益率链式净值合成（等仓持有损益，与市值加权指数在分化市可方向背离，非指数复刻）。" %
             (fmt(s.get("sth80"), 2), fmt(s.get("close"), 2), fmt(s.get("spread"), 2),
              fmt(z, 2), tier,
              fmt(f20.get("events"), 0) if f20 else "—",
@@ -706,12 +714,12 @@ def read_extras(ex):
                  {"k": "占流通市值", "v": fmt(a[6] if len(a) > 6 else None, 3, "%")},
                  {"k": "披露频率", "v": "T+1"}],
         "text": ("两融是少数真实可核验的杠杆资金：截至 %s（T+1 披露），余额 %s 万亿元，"
-                 "日变动 %s，融资买入额 %s 亿元，占流通市值 %s%%。"
+                 "日变动 %s，融资买入额 %s 亿元，融资余额占流通市值 %s%%。"
                  "属同步指标且滞后一日，不作领先信号。ETF 份额只采用基金定期报告的季度真实申赎，"
-                 "交易所日度申赎份额无免费公开源；第 07 栏日度曲线是量价反推估计，"
+                 "交易所日度申赎份额无免费公开源；第 %s 栏日度份额曲线自入库首日逐日累积，"
                  "不做「国家队」买方归因。" %
                  (fmt_date(a[0] if a else ""), fmt((bal or 0) / 1e12, 4), sgn(dlt, 0, " 亿元"),
-                  fmt((a[2] or 0) / 1e8, 0), fmt(a[6] if len(a) > 6 else None, 3))),
+                  fmt((a[2] or 0) / 1e8, 0), fmt(a[6] if len(a) > 6 else None, 3), VNO("etf"))),
     }
 
     sf = (ex.get("sentiment") or {}).get("fields") or []
@@ -761,18 +769,19 @@ def read_extras(ex):
     ev = ex.get("events") or {}
     un = ev.get("unlock") or []
     bb = ev.get("billboard") or []
+    bb_date = ev.get("billboardDate") or (bb[0].get("date") if bb else "")
     cap = sum((x.get("cap") or 0) for x in un)
     evt = {
         "kpis": [{"k": "未来解禁", "v": fmt(len(un), 0, " 笔")},
                  {"k": "解禁市值", "v": fmt(cap / 1e4, 0, " 亿")},
-                 {"k": "龙虎榜", "v": fmt(len(bb), 0, " 条")},
+                 {"k": "龙虎榜", "v": fmt(len(bb), 0, " 只")},
                  {"k": "上榜成交额", "v": fmt(sum((x.get("amt") or 0) for x in bb) / 1e8, 0, " 亿")},
-                 {"k": "口径", "v": "公开披露"}],
-        "text": ("未来 %s 笔限售解禁合计约 %s 亿元，当日龙虎榜 %s 条、上榜成交合计约 %s 亿元。"
+                 {"k": "龙虎榜日期", "v": fmt_date(bb_date)}],
+        "text": ("未来 %s 笔限售解禁合计约 %s 亿元，龙虎榜（%s，同日按股去重）%s 只、上榜成交合计约 %s 亿元。"
                  "解禁是可流通股本增加，不等于实际减持；龙虎榜只说明达到交易所异动阈值，"
                  "不能识别买方身份。Level-2 逐笔委托 / 封单 / 主动买卖方向无免费源，未接入。"
                  "事件是「需要留意的条件」，不是因果结论。" %
-                 (fmt(len(un), 0), fmt(cap / 1e4, 0), fmt(len(bb), 0),
+                 (fmt(len(un), 0), fmt(cap / 1e4, 0), fmt_date(bb_date), fmt(len(bb), 0),
                   fmt(sum((x.get("amt") or 0) for x in bb) / 1e8, 0))),
     }
 
@@ -791,12 +800,12 @@ def read_extras(ex):
                  {"k": "USDCNY", "v": fmt(fx.get("usdcny"), 4)},
                  {"k": "中债 10Y", "v": fmt(bond.get("y10"), 4, "%")}],
         "text": ("恒指 %s、纳指 %s、标普 %s；美元指数 %s、COMEX 黄金 %s；在岸人民币 USDCNY %s，"
-                 "中债 10 年期国债收益率 %s%%（与第 12 栏 ERP 固定口径同源）。"
+                 "中债 10 年期国债收益率 %s%%（与第 %s 栏 ERP 固定口径同源）。"
                  "各市场收盘时点不同，不是同步快照，也不是盘中实时；仅作外部语境，"
                  "不作为 A 股次日方向的领先信号。" %
                  (sgn(qchg("HSI"), 2, "%"), sgn(qchg("NDX"), 2, "%"), sgn(qchg("SPX"), 2, "%"),
                   fmt((q.get("UDI") or {}).get("price"), 2), fmt((q.get("GC00Y") or {}).get("price"), 2),
-                  fmt(fx.get("usdcny"), 4), fmt(bond.get("y10"), 4))),
+                  fmt(fx.get("usdcny"), 4), fmt(bond.get("y10"), 4), VNO("erp"))),
     }
     return {"derivatives": deriv, "leverage": lev, "sentiment": sent,
             "valuation": valu, "events": evt, "cross": cross}
@@ -836,21 +845,24 @@ def build(asof):
                    "炸板率 / 跌停家数实测无历史源，仍只有当日快照"},
         {"item": "外部环境逐日累积", "days": cov.get("crossDays"),
          "source": "腾讯外盘指数日线（恒指 / 纳指 / 标普）+ 东财中债 10Y 按日回补"},
-        {"item": "ETF 日度量价（第 07 栏主视觉）", "days": _etf_days,
+        {"item": "ETF 日度量价（第 %s 栏主视觉）" % VNO("etf"), "days": _etf_days,
          "source": "腾讯 ETF 日线成交额 / 量比 / 方向代理 / 宽基分类堆积，真实日线"},
     ]
     HIST_UNAVAIL = [{"item": x.get("label", ""), "reason": x.get("reason", ""),
                      "alternative": x.get("alternative", "")} for x in unavail]
 
+    vix_raw = jload("vix.json")
+    sth_raw = jload("sth.json")
+    mom_raw = jload("mom.json")
     s = {
         "wave": read_wave(idx), "breadth": read_breadth(breadth, idx),
         "rotate": read_rotate(w, mom), "volume": read_volume(w, idx),
         "etf": read_etf(w, idx), "daily": read_daily(w),
         "wyckoff": read_wyckoff(wy, bt), "flow": read_flow(flow, w),
         "tmt": read_tmt(tmt, w), "erp": read_erp(erp),
-        "vix": read_vix(jload("vix.json")),
-        "sth": read_sth(jload("sth.json")),
-        "mom": read_mom(jload("mom.json"), asof),
+        "vix": read_vix(vix_raw),
+        "sth": read_sth(sth_raw),
+        "mom": read_mom(mom_raw, asof),
     }
     s.update(read_extras(ex))
 
@@ -869,27 +881,33 @@ def build(asof):
     names = {"wave": "狼波周期指数", "breadth": "双冰点情绪", "rotate": "板块轮动",
              "volume": "放量信号", "etf": "ETF 日度申赎", "daily": "日度全景",
              "wyckoff": "威科夫吸筹", "sth": "STH 成本基础", "flow": "市场宽度与拥挤度",
-             "tmt": "TMT 交易拥挤度（第 04 栏扩展）", "erp": "股债利差(ERP)区间",
+             "tmt": "TMT 交易拥挤度（第 %s 栏扩展）" % VNO("flow"), "erp": "股债利差(ERP)区间",
              "derivatives": "衍生品 / 对冲压力", "leverage": "杠杆与真实资金",
              "sentiment": "短线情绪与连板", "vix": "波动率与恐慌指数",
              "mom": "散户反向指数",
              "valuation": "行业估值与预期修正",
              "events": "筹码供给与事件", "cross": "跨市场与宏观"}
 
-    # 一句话标题：当日大盘 + 原有栏目各一个短语 + 新增 6 栏摘要（栏数由 views.json 驱动）
+    # 一句话标题：当日大盘 + 原有栏目各一个短语 + 新增 6 栏摘要（数据条件化文案，杜绝放量日说缩量）
     amtchg = s["daily"]["chg"]
-    vol_word = ("放量" if s["volume"]["fired"] else
+    vol_fired = bool(s["volume"]["fired"])
+    vol_word = ("放量" if vol_fired else
                 "环比缩量" if (amtchg is not None and amtchg < -5) else "量能持平")
     ice_word = ("触发双冰点" if s["breadth"]["double"] else
                 "单日冰点" if s["breadth"]["ice"] else "情绪未极")
     wy_word = {"C": "Phase C 候选", "D": "Phase D→E", "B": "Phase B",
                "B0": "Phase B", "A": "Phase A", "X": "区间失效"}.get(s["wyckoff"]["code"], "结构不明")
+    main_prefix = "主线" if s["rotate"].get("hasPos") else "抗跌"
     main_word = s["rotate"]["main"][0]["name"] if s["rotate"]["main"] else "主线不明"
     etf_word = s["etf"]["level"].split("，")[0]
-    summary_word = ("广度与量能双弱，结构仍在确认期"
-                    if (dn > up and (s["flow"]["crowd"] or 50) < 50)
-                    else "多空分歧，等待结构确认")
-    # 新增 6 栏的一句话摘要挂到标题尾部，不改动原有九项短语的参数顺序
+    if dn > up:
+        summary_word = ("普跌伴随放量换手，结构仍在确认期" if vol_fired
+                        else ("广度与量能双弱，结构仍在确认期" if (s["flow"]["crowd"] or 50) < 50
+                              else "广度走弱、多空分歧，等待结构确认"))
+    else:
+        summary_word = ("放量普涨，关注广度与结构延续性" if vol_fired
+                        else "广度修复但量能尚待放大，等待结构确认")
+    # 新增 6 栏的一句话摘要挂到标题尾部
     _k = lambda sec, i: s[sec]["kpis"][i]["v"]
     _exsum = ("；新增六栏：次月年化 %s、涨停 %s / 跌停 %s、两融 %s、"
               "行业 PE 中位 %s、解禁 %s、USDCNY %s" %
@@ -898,16 +916,14 @@ def build(asof):
                _k("cross", 3)))
     summary_word = summary_word + _exsum
     eps = s["erp"]["snapshot"]
-    _vlast = (jload("vix.json").get("rows") or [{}])[-1]
-    _vsnaps = jload("vix.json").get("snapshot") or {}
-    _vio = _vlast.get("IO") or {}
+    _vsnaps = vix_raw.get("snapshot") or {}
     title = ("上证 %s 收 %s，%d/%d 家涨跌、成交 %s（环比 %s）；"
-             "%d栏速览：狼波%s、%s、主线「%s」、量比 %.2f×（%s）、宽基 ETF %.2f×·%s、"
+             "%d栏速览：狼波%s、%s、%s「%s」、量比 %.2f×（%s）、宽基 ETF %.2f×·%s、"
              "方向代理 %s、威科夫 %s、拥挤度 %s·%s、TMT 占比 %s%%、VIX %s（%s%% 分位）、"
              "ERP %s·%s（%s%% 分位） —— %s" %
              (sgn(chg), fmt(close, 2), up, dn, fmt(amount, 0, " 亿"), sgn(amtchg, 1),
               NCOL,
-              s["wave"]["phase"], ice_word, main_word,
+              s["wave"]["phase"], ice_word, main_prefix, main_word,
               s["volume"]["vr"] or 0, vol_word,
               s["etf"]["cvr"] or 0, etf_word,
               sgn(s["daily"]["net"], 0, " 亿"), wy_word,
@@ -917,24 +933,46 @@ def build(asof):
               locked(eps.get("erp")), locked(eps.get("tier")),
               locked(eps.get("historyPercentile")), summary_word))
 
+    if dn > up:
+        digest_core = ("广度承压但两市放量换手，趋势结构尚未获得确认" if vol_fired
+                       else "广度急冻且量能收缩，趋势结构尚未获得确认")
+    else:
+        digest_core = ("广度与量能同步修复，需观察持续性与压力位承接" if vol_fired
+                       else "广度修复，量能配合度需继续观察")
     digest = ("全市场 %d 只标的、成交 %.0f 亿、涨跌 %d/%d/%d。%d 个数据栏目一致指向：%s；"
-              "第 12 栏 ERP 为 %s（历史分位 %s%%），属估值性价比而非择时信号；"
+              "第 %s 栏 ERP 为 %s（历史分位 %s%%），属估值性价比而非择时信号；"
               "新增栏目中，两融 / 中金所行情 / 涨跌停池 / 行业 PE / 解禁 / 跨市场均为公开真实数据，"
-              "其中三类长历史已按日回补；第 06 栏 EdsonVIX 用中金所期权结算价自编（方法同 CBOE），"
-              "非官方 iVIX 复刻；ETF 日度份额仍是量价反推估计，"
+              "其中三类长历史已按日回补；第 %s 栏 EdsonVIX 用中金所期权结算价自编（方法同 CBOE），"
+              "非官方 iVIX 复刻；ETF 日度份额自入库首日逐日累积，"
               "另有 TMT 同口径占比历史、炸板率/跌停家数历史确认不可回补；"
               "本页多项信号经严格因果检验并不显著（双冰点次日、威科夫 Phase C、ERP 分位反弹、VIX 高位后 20 日），"
               "因此结论以「观察与条件」为主，不作为买卖依据。" %
-              (tt, amount, up, dn, fl, NCOL,
-               "广度急冻且量能收缩，趋势结构尚未获得确认" if dn > up else "广度修复，量能配合度需继续观察",
-               locked(eps.get("tier")), locked(eps.get("historyPercentile"))))
-    data_asof = {"workbench": w["meta"].get("asof"), "flow": flow.get("asof"),
-                 "wyckoff": wy.get("asof"), "erp": erp.get("asof"), "tmt": tmt.get("asof")}
-    degraded = any(v and v != asof for v in data_asof.values())
+              (tt, amount, up, dn, fl, NCOL, digest_core,
+               VNO("erp"), locked(eps.get("tier")), locked(eps.get("historyPercentile")),
+               VNO("vix")))
+    _sth_asof = ((sth_raw.get("snapshot") or {}).get("hs300top") or
+                 (sth_raw.get("snapshot") or {}).get("300750") or {}).get("asof")
+    data_asof = {
+        "workbench": w["meta"].get("asof"),
+        "flow": flow.get("asof"),
+        "wyckoff": wy.get("asof"),
+        "erp": erp.get("asof"),
+        "tmt": tmt.get("asof"),
+        "vix": _vsnaps.get("asof"),
+        "sth": _sth_asof,
+        "extras": (ex.get("meta") or {}).get("asof"),
+    }
+    ex_fallbacks = (ex.get("meta") or {}).get("fallbacks") or []
+    stale_items = ["%s %s" % (k, v) for k, v in data_asof.items() if v and v != asof]
+    degraded = bool(stale_items or ex_fallbacks)
     if degraded:
-        digest += ("【数据降级提示】部分数据源未更新到 %s（%s），"
-                   "相关栏目读数沿用上一版，请谨慎使用。" %
-                   (asof, " / ".join("%s %s" % (k, v) for k, v in data_asof.items())))
+        parts_deg = []
+        if stale_items:
+            parts_deg.append("日期落后：" + " / ".join(stale_items))
+        if ex_fallbacks:
+            parts_deg.append("降级沿用 %d 项" % len(ex_fallbacks))
+        digest += ("【数据降级提示】部分数据源未完全更新到 %s（%s），相关栏目读数请谨慎使用。"
+                   % (asof, "；".join(parts_deg)))
 
     sections = []
     for k in ["wave", "breadth", "rotate", "volume", "etf", "daily", "wyckoff", "sth",
@@ -985,13 +1023,20 @@ def build(asof):
     ]
 
     # ---- 中长线（1~3 月）----
+    _nh250 = s["flow"]["nhnl250"]
+    _ew = s["flow"]["ew"]
+    _nh_desc = ("创 250 日新低的个股多于创新高，中期广度尚未修复" if _nh250 < 0
+                else "创 250 日新高的个股多于创新低，中期广度偏强" if _nh250 > 0
+                else "250 日新高与新低家数持平")
+    _ew_desc = ("反映个股整体弱于权重" if (_ew is not None and chg is not None and _ew < chg)
+                else "反映中小盘/个股相对强于权重" if (_ew is not None and chg is not None and _ew > chg)
+                else "与权重指数基本同步")
     lt_points = [
         "ADL 单日 %+d、20 日 %+d，麦克莱伦 SUM %.0f、OSC %.2f；%s" %
         (s["flow"]["adlDay"], s["flow"]["adl20"] or 0, s["flow"]["sum"], s["flow"]["osc"],
          "指数与广度背离，需等待宽度同步" if s["flow"]["diverge"] else "宽度与指数未明显背离"),
-        "NH250−NL250 = %+d 家，创 250 日新低的个股显著多于创新高，"
-        "中期广度尚未修复；等权全 A 当日 %s%% 反映个股整体弱于权重。" %
-        (s["flow"]["nhnl250"], fmt(s["flow"]["ew"], 2)),
+        "NH250−NL250 = %+d 家，%s；等权全 A 当日 %s%%，%s。" %
+        (_nh250, _nh_desc, sgn(_ew, 2, ""), _ew_desc),
         "板块结构：%s；但板块指数无日度历史，只能看当日横截面，"
         "「主线」需连续多日成交额占比与涨幅同时居前才算成立。" %
         ("、".join(b["name"] for b in s["rotate"]["main"][:3]) or "无明确主线"),
@@ -1039,6 +1084,12 @@ def build(asof):
         "本报告由固定规则自动生成，未做参数寻优；若未来调参以贴合历史曲线，即构成过拟合",
     ]
 
+    st_stance = ("偏防御 / 等广度止跌确认" if (dn > up and s["breadth"]["ice"])
+                 else "关注放量延续 / 严控追高" if (up > dn and vol_fired)
+                 else "观望 / 等确认")
+    lt_stance = ("结构转强，跟踪广度延续" if (s["wyckoff"]["code"] == "D" and _nh250 > 0)
+                 else "防御观察，等待广度与结构同步确认" if (_nh250 < 0 and dn > up)
+                 else "等待广度与结构同步确认")
     date_obj = dt.datetime.strptime(asof, "%Y%m%d").date()
     return {
         "date": asof,
@@ -1054,9 +1105,9 @@ def build(asof):
                   "spark": spark},
         "tags": [names[k] for k in names],
         "sections": sections,
-        "shortTerm": {"horizon": "1~3 个交易日", "stance": "观望 / 等确认",
+        "shortTerm": {"horizon": "1~3 个交易日", "stance": st_stance,
                       "points": st_points, "triggers": st_triggers, "falsify": st_falsify},
-        "longTerm": {"horizon": "1~3 个月", "stance": "等待广度与结构同步确认",
+        "longTerm": {"horizon": "1~3 个月", "stance": lt_stance,
                      "points": lt_points, "triggers": lt_triggers, "falsify": lt_falsify},
         "meta": {"engine": "build_review.py · 固定规则 · 本地数据驱动（无大模型、无联网）",
                  "dataAsOf": data_asof, "degraded": degraded, "columns": NCOL,
@@ -1069,7 +1120,7 @@ def build(asof):
                  "caveat": [
                      "本报告是数据汇总结构化描述，不是投资建议，不构成任何证券买卖依据。",
                      "「净流入」「方向代理」「申赎结构」与「TMT 成交占比」均为量价代理；真实资金流需要逐笔成交方向数据。"
-                     "第 07 栏已撤销「国家队护盘」归因，ETF 季度申赎为真实季报、日度份额为量价反推估计，两者不可混用。",
+                     "第 %s 栏已撤销「国家队护盘」归因，ETF 季度申赎为真实季报、日度份额自入库首日逐日累积，两者不可混用。" % VNO("etf"),
                      "新增 6 栏的公开源均为盘后 T / T+1 可得，不是盘中实时；两融 T+1、中金所行情收盘后公布、"
                      "外盘为各自最近收盘，跨时区不同步。",
                      "中金所 XML 无隐含波动率字段，真实 IV / IV skew 未接入；会员净多空只是前 20 席位排名口径，"
@@ -1077,19 +1128,19 @@ def build(asof):
                      "短线情绪已分源回补：涨停 / 连板 / 晋级率用同花顺按日回补 250 日，"
                      "与当日东财涨跌停池是两套口径、家数不混算；炸板率 / 跌停家数因东财三池 date 参数失效、"
                      "同花顺无对应历史池、逐股缓存无最高价，实测无法回补，只有当日快照，不伪造、不插值。",
-                     "行业 PE 当日为 219 个东财二级行业板块 f9 横截面；中位数 / 四分位趋势用东财 "
+                     "行业 PE 当日为东财二级行业板块 f9 横截面；中位数 / 四分位趋势用东财 "
                      "RPT_VALUEINDUSTRY_DET 报表（127 行业）按日回补 250 日，两套口径样本数不同，"
                      "趋势图只用于看方向，不与 KPI 数字直接比较。业绩预告是公告口径代理，"
                      "不是分析师一致预期修正。",
                      "板块快照为当日横截面、股票池为当前全 A 名单，存在选择与幸存者偏差。",
                      "报告不回填历史日期：用当日板块快照反推过去会产生未来函数。",
-                     "第 12 栏 ERP 的全部数字来自 erp.json 锁定快照（fetch_erp.py 一次性计算），"
-                     "复盘只读、不重算、不改口径、不做四舍五入；日频 PE 由月末官方锚点重构，"
-                     "条件概率样本重叠且未做显著性检验，ERP 对短期指数方向无稳定预测力。",
-                     "第 12 栏为工作台独立实现，与既有「每周股债利差(ERP)区间与操作建议」周报的主读数同源同公式，"
-                     "但历史条件概率 / 区间事件 / 建议措辞的定义不同，两者胜率与区间进度不可直接比较，也不互相覆盖。",
+                     "第 %s 栏 ERP 的全部数字来自 erp.json（基准日 ≤2026-11-13 锁定，之后随官方中债10Y与月末PE锚点自动刷新），"
+                     "复盘只读、不重算、不改口径、不做四舍五入；日频 PE 由官方锚点重构，"
+                     "条件概率样本重叠且未做显著性检验，ERP 对短期指数方向无稳定预测力。" % VNO("erp"),
+                     "第 %s 栏为工作台独立实现，与既有「每周股债利差(ERP)区间与操作建议」周报的主读数同源同公式，"
+                     "但历史条件概率 / 区间事件 / 建议措辞的定义不同，两者胜率与区间进度不可直接比较，也不互相覆盖。" % VNO("erp"),
                      "TMT 成交占比同口径历史需东财 push2his 11 个二级行业板块 K 线的每日成交额；"
-                     "实测仅 4 个可取、7 个经 6 轮补齐仍为空，用残缺板块加总会严重低估占比，"
+                     "实测仅部分可取，用残缺板块加总会严重低估占比，"
                      "因此不发布残缺历史，仍只保留当日锁定读数与逐日累积，样本不足 20 日不出分位。",
                      HIST_NOTE,
                      "所有阈值与判读规则为预设固定值，未做参数寻优；建议只给条件与证伪场景。",

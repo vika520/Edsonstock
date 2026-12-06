@@ -551,56 +551,90 @@ def fetch_industry():
 
 
 def fetch_forecast():
-    u = (E + "?reportName=RPT_PUBLIC_OP_NEWPREDICT&columns=ALL&pageSize=200&pageNumber=1"
+    """业绩预告：只保留「归属于上市公司股东的净利润」并按 (code, report_date) 去重，
+    按官方 PREDICT_TYPE 分类（把「减亏」与「预增」分离，避免误归类）。"""
+    u = (E + "?reportName=RPT_PUBLIC_OP_NEWPREDICT&columns=ALL&pageSize=300&pageNumber=1"
          "&sortColumns=notice_date&sortTypes=-1&source=WEB&client=WEB")
     data = ((jget(u, retries=2).get("result") or {}).get("data") or [])
-    rows = []
-    for r in data:
+    net_only = [r for r in data if (r.get("PREDICT_FINANCE") or "") == "归属于上市公司股东的净利润"]
+    src = net_only if net_only else data
+    rows, seen = [], set()
+    for r in src:
+        code = r.get("SECURITY_CODE")
+        rep = (r.get("REPORT_DATE") or "")[:10]
+        key = (code, rep)
+        if code and key in seen:
+            continue
+        seen.add(key)
+        kind = (r.get("PREDICT_TYPE") or r.get("PREDICT_KIND") or "").strip()
         rows.append({
             "date": (r.get("NOTICE_DATE") or "")[:10].replace("-", ""),
-            "code": r.get("SECURITY_CODE"), "name": r.get("SECURITY_NAME_ABBR"),
+            "reportDate": rep.replace("-", ""),
+            "code": code, "name": r.get("SECURITY_NAME_ABBR"),
             "type": r.get("PREDICT_FINANCE"), "content": (r.get("PREDICT_CONTENT") or "")[:80],
             "lo": num(r.get("ADD_AMP_LOWER")), "hi": num(r.get("ADD_AMP_UPPER")),
-            "kind": r.get("PREDICT_KIND") or r.get("PREDICT_TYPE"),
+            "kind": kind,
         })
-    up = sum(1 for r in rows if (r["lo"] or 0) > 0)
-    dn = sum(1 for r in rows if (r["hi"] or 0) < 0)
-    print("  业绩预告:", len(rows), "条 | 预增", up, "预减", dn)
+    UP_KINDS = ("预增", "略增", "扭亏", "续盈")
+    DN_KINDS = ("预减", "略减", "首亏", "续亏", "增亏")
+    up = sum(1 for r in rows if (r["kind"] in UP_KINDS) or (not r["kind"] and (r["lo"] or 0) > 0))
+    dn = sum(1 for r in rows if (r["kind"] in DN_KINDS) or (not r["kind"] and (r["hi"] or 0) < 0))
+    less_loss = sum(1 for r in rows if r["kind"] == "减亏")
+    print("  业绩预告（归母净利去重）:", len(rows), "条 | 预增/扭亏", up, "预减/亏损", dn, "减亏", less_loss)
     if not rows:
         warn("业绩预告抓取失败")
-    return {"rows": rows[:60], "total": len(rows), "up": up, "down": dn}
+    return {"rows": rows[:60], "total": len(rows), "up": up, "down": dn, "lessLoss": less_loss}
 
 
 # ---------------------------------------------------------------- 事件
 def fetch_events():
     out = {}
-    specs = {
-        "unlock": (E + "?reportName=RPT_LIFT_STAGE&columns=ALL&pageSize=120&pageNumber=1"
-                   "&sortColumns=FREE_DATE&sortTypes=1&filter=(FREE_DATE%3E%3D%27{t}%27)&source=WEB&client=WEB",
-                   lambda r: {"date": (r.get("FREE_DATE") or "")[:10].replace("-", ""),
-                              "code": r.get("SECURITY_CODE"), "name": r.get("SECURITY_NAME_ABBR"),
-                              "cap": num(r.get("LIFT_MARKET_CAP")), "ratio": num(r.get("FREE_RATIO")),
-                              "kind": r.get("FREE_SHARES_TYPE")}),
-        "billboard": (E + "?reportName=RPT_DAILYBILLBOARD_DETAILSNEW&columns=ALL&pageSize=80&pageNumber=1"
-                      "&sortColumns=TRADE_DATE&sortTypes=-1&source=WEB&client=WEB",
-                      lambda r: {"date": (r.get("TRADE_DATE") or "")[:10].replace("-", ""),
-                                 "code": r.get("SECURITY_CODE"), "name": r.get("SECURITY_NAME_ABBR"),
-                                 "chg": num(r.get("CHANGE_RATE")),
-                                 "amt": num(r.get("BILLBOARD_DEAL_AMT")),
-                                 "ratio": num(r.get("DEAL_AMOUNT_RATIO")),
-                                 "reason": r.get("EXPLANATION") or r.get("EXPLAIN")}),
-    }
     today = dt.date.today().isoformat()
-    for key, (tpl, fn) in specs.items():
-        url = tpl.format(t=today)
-        data = ((jget(url, retries=2).get("result") or {}).get("data") or [])
-        try:
-            out[key] = [fn(r) for r in data][:60]
-        except Exception:
-            out[key] = []
-        print("  事件", key, len(out[key]))
-        if not out[key]:
-            warn("%s 事件抓取失败" % key)
+    # 1) 限售解禁
+    u_unlock = (E + "?reportName=RPT_LIFT_STAGE&columns=ALL&pageSize=120&pageNumber=1"
+                "&sortColumns=FREE_DATE&sortTypes=1&filter=(FREE_DATE%3E%3D%27" + today + "%27)&source=WEB&client=WEB")
+    udata = ((jget(u_unlock, retries=2).get("result") or {}).get("data") or [])
+    out["unlock"] = [{"date": (r.get("FREE_DATE") or "")[:10].replace("-", ""),
+                      "code": r.get("SECURITY_CODE"), "name": r.get("SECURITY_NAME_ABBR"),
+                      "cap": num(r.get("LIFT_MARKET_CAP")), "ratio": num(r.get("FREE_RATIO")),
+                      "kind": r.get("FREE_SHARES_TYPE")} for r in udata][:60]
+    print("  事件 unlock", len(out["unlock"]))
+    if not out["unlock"]:
+        warn("unlock 事件抓取失败")
+
+    # 2) 龙虎榜：严格限定为最新单个交易日，并按 (date, code) 去重避免同日多原因重复累加成交额
+    u_bb = (E + "?reportName=RPT_DAILYBILLBOARD_DETAILSNEW&columns=ALL&pageSize=120&pageNumber=1"
+            "&sortColumns=TRADE_DATE&sortTypes=-1&source=WEB&client=WEB")
+    bdata = ((jget(u_bb, retries=2).get("result") or {}).get("data") or [])
+    latest_bdate = max(((r.get("TRADE_DATE") or "")[:10].replace("-", "") for r in bdata), default="")
+    dedup = {}
+    for r in bdata:
+        dstr = (r.get("TRADE_DATE") or "")[:10].replace("-", "")
+        if latest_bdate and dstr != latest_bdate:
+            continue
+        code = r.get("SECURITY_CODE")
+        if not code:
+            continue
+        amt = num(r.get("BILLBOARD_DEAL_AMT")) or 0.0
+        reason = (r.get("EXPLANATION") or r.get("EXPLAIN") or "").strip()
+        prev = dedup.get(code)
+        if not prev:
+            dedup[code] = {
+                "date": dstr, "code": code, "name": r.get("SECURITY_NAME_ABBR"),
+                "chg": num(r.get("CHANGE_RATE")), "amt": amt,
+                "ratio": num(r.get("DEAL_AMOUNT_RATIO")), "reason": reason,
+            }
+        else:
+            if amt > (prev["amt"] or 0):
+                prev["amt"] = amt
+            if reason and reason not in prev["reason"]:
+                prev["reason"] = (prev["reason"] + "；" + reason) if prev["reason"] else reason
+    bb_rows = sorted(dedup.values(), key=lambda x: -(x["amt"] or 0))[:60]
+    out["billboard"] = bb_rows
+    out["billboardDate"] = latest_bdate
+    print("  事件 billboard", len(bb_rows), "(交易日 %s，去重自 %d 条)" % (latest_bdate or "-", len(bdata)))
+    if not bb_rows:
+        warn("billboard 事件抓取失败")
     return out
 
 
