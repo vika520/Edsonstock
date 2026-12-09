@@ -117,15 +117,16 @@ def fetch_board(code, pages=2):
             blocks = re.findall(r'<div class="articleh[^"]*">(.*?)</div>', s, re.S)
         for blk in blocks:
             m_t = re.search(r'href="(/news,[^"]*)"[^>]*title="([^"]*)"', blk)
-            m_d = re.search(r'<span class="l5">(.*?)</span>', blk, re.S)
+            m_d = re.search(r'<span class="l5[^"]*">(.*?)</span>', blk, re.S)
             if not m_t:
                 continue
             title = html_mod.unescape(m_t.group(2)).strip()
             if not title or title in ("点击开始搜索", "最后更新"):
                 continue
             dstr = re.sub(r"<[^>]+>", "", m_d.group(1)).strip() if m_d else ""
-            pid_m = re.search(r'(\d{6,})', m_t.group(1))
-            pid = pid_m.group(1) if pid_m else title
+            # 链接形如 /news,sz159941,1807343963.html：必须取末尾帖子 ID，不能误取前面 6 位 ETF 代码
+            nums = re.findall(r'(\d{6,})', m_t.group(1))
+            pid = nums[-1] if nums else title
             if pid in seen or title in seen:
                 continue
             seen.add(pid)
@@ -259,14 +260,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--incremental", action="store_true")
     ap.add_argument("--force", action="store_true", help="非交易日也强制采集")
+    ap.add_argument("--date", default="", help="指定目标日期 YYYY-MM-DD（用于次日早盘重采/修复前一日帖子）")
+    ap.add_argument("--pages", type=int, default=0, help="每个股吧抓取页数（默认增量 2 页，指定 --date 时默认 4 页）")
     ap.add_argument("--backfill", type=int, default=0,
                     help="仅多抓几页（不伪造历史日期）；帖子列表无历史归档，不可回补")
     a = ap.parse_args()
 
-    today_dt = dt.date.today()
+    today_dt = dt.date.fromisoformat(a.date) if a.date else dt.date.today()
     today = today_dt.strftime("%Y%m%d")
     date_h = today_dt.strftime("%Y-%m-%d")
-    if a.incremental and not a.force and today_dt.weekday() >= 5:
+    if a.incremental and not a.force and not a.date and today_dt.weekday() >= 5:
         log("今日 %s 为周末非交易日，跳过增量采集（如需强制请传 --force）" % date_h)
         return
     log("散户反向指数采集 %s（东财股吧真实帖子，词库/权重参考 mom-index v0.1）" % date_h)
@@ -277,18 +280,20 @@ def main():
             old = json.load(open(OUT, encoding="utf-8"))
         except Exception:
             old = {}
-    # 跨日帖子 ID 去重池（保留最近 10 日），避免旧帖翻页后连续多日重复计入
-    prev_seen_map = {k: set(v) for k, v in (old.get("_seenIds") or {}).items()}
+    # 跨日帖子 ID 去重池（保留最近 10 日），并清理旧版正则误写入的 6 位 ETF 代码
+    etf_codes = {cfg["etf"] for cfg in SECTORS.values()}
+    prev_seen_map = {k: (set(v) - etf_codes) for k, v in (old.get("_seenIds") or {}).items()}
     new_seen_map = {}
 
+    pages_n = a.pages if a.pages > 0 else (4 if a.date else (2 if a.backfill <= 1 else min(4, a.backfill)))
     sectors = {}
     for key, cfg in SECTORS.items():
-        posts = fetch_board(cfg["code"], pages=(2 if a.backfill <= 1 else min(4, a.backfill)))
+        posts = fetch_board(cfg["code"], pages=pages_n)
         md = "%02d-%02d" % (today_dt.month, today_dt.day)
         seen_prev = prev_seen_map.get(key) or set()
-        # 优先严格筛选当日帖子；若样本不足再用未曾在历史日计入的新鲜帖子兜底
+        # 优先严格筛选目标日帖子；若样本不足再用未曾在历史日计入的新鲜帖子兜底
         todays = [p for p in posts if p["date"].startswith(md)]
-        if len(todays) < 15:
+        if len(todays) < 15 and not a.date:
             fresh = [p for p in posts if p["id"] not in seen_prev]
             todays = (fresh if len(fresh) >= 10 else posts)[:80]
         new_seen_map[key] = list((seen_prev | {p["id"] for p in todays}))[-600:]
@@ -315,9 +320,11 @@ def main():
     history = {k: [{"date": r["date"], "index": (r["sectors"].get(k) or {}).get("index")}
                    for r in records] for k in SECTORS}
     history["overall"] = [{"date": r["date"], "index": r["overall"]} for r in records]
+    latest_rec = records[-1]
+    latest_overall = latest_rec["overall"]
     # 分位（样本 <20 日不出，披露）
     overall_hist = [r["overall"] for r in records]
-    percentile = round(100 * sum(1 for v in overall_hist if v <= overall) / len(overall_hist), 1) \
+    percentile = round(100 * sum(1 for v in overall_hist if v <= latest_overall) / len(overall_hist), 1) \
         if len(overall_hist) >= 20 else None
 
     out = {
@@ -342,10 +349,10 @@ def main():
         "_seenIds": new_seen_map,
         "records": records,
         "history": history,
-        "latest": records[-1],
-        "snapshot": {"asof": today, "date": date_h, "overall": overall,
-                     "interpretation": interpret(overall), "percentile": percentile,
-                     "buyAvg": buy_avg, "sellAvg": sell_avg,
+        "latest": latest_rec,
+        "snapshot": {"asof": latest_rec["asof"], "date": latest_rec["date"], "overall": latest_overall,
+                     "interpretation": interpret(latest_overall), "percentile": percentile,
+                     "buyAvg": latest_rec["buyAvg"], "sellAvg": latest_rec["sellAvg"],
                      "recordCount": len(records)},
     }
     tmp = OUT + ".tmp"

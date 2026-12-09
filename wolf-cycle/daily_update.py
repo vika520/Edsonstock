@@ -958,7 +958,11 @@ def git_run(args, timeout=120):
     if os.name != "nt":
         for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
             env.pop(k, None)
-        prefix += ["-c", "http.proxy=", "-c", "https.proxy=", "-c", "http.version=HTTP/1.1"]
+        prefix += [
+            "-c", "http.proxy=", "-c", "https.proxy=",
+            "-c", "http.version=HTTP/1.1",
+            "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=30",
+        ]
     return subprocess.run(prefix + args, cwd=ROOT, env=env,
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=timeout)
@@ -993,18 +997,22 @@ def git_sync(asof):
         if r.returncode != 0:
             raise RuntimeError("git commit 失败: %s" % (r.stderr or r.stdout)[-200:])
         last_err = ""
-        for attempt in range(3):
-            r = git_run(["push", GIT_REMOTE, "HEAD:%s" % GIT_BRANCH], 300)
-            if r.returncode == 0:
-                last_err = ""
-                break
-            last_err = (r.stderr or r.stdout)[-200:]
+        for attempt in range(5):
+            try:
+                r = git_run(["push", GIT_REMOTE, "HEAD:%s" % GIT_BRANCH], 120)
+                if r.returncode == 0:
+                    last_err = ""
+                    break
+                last_err = (r.stderr or r.stdout)[-200:]
+            except subprocess.TimeoutExpired:
+                last_err = "git push timed out (120s)"
             if "non-fast-forward" in last_err or "fetch first" in last_err or "rejected" in last_err:
                 log("GitHub push 检测到远端领先，尝试 rebase 后重试（第 %d 次）" % (attempt + 1))
-                git_run(["pull", "--rebase", "--autostash", GIT_REMOTE, GIT_BRANCH], 180)
+                git_run(["pull", "--rebase", "--autostash", GIT_REMOTE, GIT_BRANCH], 120)
             else:
-                log("GitHub push 第 %d 次失败，5 秒后重试：%s" % (attempt + 1, last_err[:120]))
-                time.sleep(5)
+                wait_s = 5 * (attempt + 1)
+                log("GitHub push 第 %d 次失败，%d 秒后重试：%s" % (attempt + 1, wait_s, last_err[:120]))
+                time.sleep(wait_s)
         if last_err:
             raise RuntimeError("git push 失败: %s" % last_err)
         sha = git_run(["rev-parse", "--short", "HEAD"], 30).stdout.strip()
