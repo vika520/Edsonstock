@@ -392,6 +392,49 @@ document.addEventListener('edson-theme',()=>{
   if(MODS[v]) MODS[v].draw();
 });
 
+/* ---- 首页首次打开弹窗：引导进入题材轮动信号台（https://vip.edson.hk） ---- */
+(function(){
+  if(window.EDSON_STANDALONE) return;
+  const modal = document.getElementById('VIP_MODAL');
+  if(!modal) return;
+  const KEY = 'edson_vip_promo_seen_v1';
+  const markSeen = ()=>{ try{ localStorage.setItem(KEY, '1'); }catch(e){} };
+  const open = ()=>{
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  const close = ()=>{
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    markSeen();
+  };
+  const closeBtn = document.getElementById('VIP_CLOSE');
+  const skipBtn = document.getElementById('VIP_SKIP');
+  const ctaBtn = document.getElementById('VIP_CTA');
+  const mediaLink = document.getElementById('VIP_MEDIA_LINK');
+  if(closeBtn) closeBtn.addEventListener('click', close);
+  if(skipBtn) skipBtn.addEventListener('click', close);
+  if(ctaBtn) ctaBtn.addEventListener('click', close);
+  if(mediaLink) mediaLink.addEventListener('click', close);
+  modal.addEventListener('click', e=>{
+    if(e.target === modal || (e.target && e.target.classList && e.target.classList.contains('vip-shell'))) close();
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && modal.classList.contains('open')) close();
+  });
+  window.EDSON_VIP_MODAL = {
+    open,
+    close,
+    reset: ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} },
+  };
+  let seen = false;
+  try{ seen = localStorage.getItem(KEY) === '1'; }catch(e){}
+  const forcePreview = /[?&]vip_promo=1(?:&|$)/.test(location.search || '');
+  if(!seen || forcePreview){
+    setTimeout(open, 450);
+  }
+})();
+
 /* ==== wb_extras.js ==== */
 /* ===== 6 类补充栏目共享内核：数据、通用 KPI / 判读 / 时序图 / 横条图 ===== */
 'use strict';

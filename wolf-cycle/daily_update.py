@@ -609,12 +609,14 @@ def build():
 def stage(asof, stats):
     import shutil
     os.makedirs(DEPLOY, exist_ok=True)
-    # 品牌资源：SVG/ICO 小图标 + 附件 logo（HTML 已内嵌 base64，此处供站点直链 / 根目录请求）
-    for name in ("favicon.svg", "edsonstock-logo.png"):
+    # 品牌资源：SVG/ICO 小图标 + 附件 logo + 首页弹窗视觉图（供站点直链 / 根目录请求）
+    for name in ("favicon.svg", "edsonstock-logo.png", "vip-promo-modal.jpg"):
         src = os.path.join(HERE, "assets", name)
         if not os.path.isfile(src):
             raise RuntimeError("品牌资源缺失: %s" % src)
         shutil.copy2(src, os.path.join(DEPLOY, name))
+        if name == "vip-promo-modal.jpg":
+            shutil.copy2(src, os.path.join(ROOT, name))
     ico_src = os.path.join(ROOT, "favicon.ico")
     if not os.path.isfile(ico_src):
         ico_src = os.path.join(HERE, "assets", "favicon.ico")
@@ -641,7 +643,7 @@ def stage(asof, stats):
         with open(os.path.join(DEPLOY, name), "w", encoding="utf-8") as f:
             f.write(_rev_html)
     names = ["index.html", "workbench.html", "wolf-cycle.html", "breadth-sentiment.html",
-             "favicon.ico", "favicon.svg", "edsonstock-logo.png",
+             "favicon.ico", "favicon.svg", "edsonstock-logo.png", "vip-promo-modal.jpg",
              "review-latest.html", "review-%s.html" % asof]
     status = {
         "asof": asof,
@@ -802,7 +804,7 @@ def deploy():
     arc = "review-%s.html" % (st.get("asof") or "")
     names = ["wolf-cycle.html", "breadth-sentiment.html",
              "workbench.html", "status.json", "index.html", "favicon.ico",
-             "favicon.svg", "edsonstock-logo.png", "review-latest.html"]
+             "favicon.svg", "edsonstock-logo.png", "vip-promo-modal.jpg", "review-latest.html"]
     if os.path.isfile(os.path.join(DEPLOY, arc)):
         names.append(arc)
     paths = [os.path.join(DEPLOY, n) for n in names]
@@ -920,7 +922,7 @@ def sync_project():
                 p = os.path.join(DATA, d)
                 if os.path.isfile(p):
                     shutil.copy2(p, os.path.join(dst_data, d))
-            assets = [a for a in ("favicon.svg", "edsonstock-logo.png")
+            assets = [a for a in ("favicon.svg", "edsonstock-logo.png", "vip-promo-modal.jpg")
                       if os.path.isfile(os.path.join(HERE, "assets", a))]
             if assets:
                 os.makedirs(dst_assets, exist_ok=True)
@@ -938,7 +940,7 @@ def sync_project():
         subprocess.run(["scp"] + base + b + ["%s:%s/wolf-cycle/data/" % (NAS, NAS_PROJECT)],
                        check=True, capture_output=True, text=True)
         assets = [os.path.join(HERE, "assets", a)
-                  for a in ("favicon.svg", "edsonstock-logo.png")
+                  for a in ("favicon.svg", "edsonstock-logo.png", "vip-promo-modal.jpg")
                   if os.path.isfile(os.path.join(HERE, "assets", a))]
         if assets:
             subprocess.run(["ssh"] + base + [NAS, "mkdir -p %s/wolf-cycle/assets" % NAS_PROJECT],
